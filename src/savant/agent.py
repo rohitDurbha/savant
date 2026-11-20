@@ -46,8 +46,9 @@ emit("rows", len(df))</Code>
 <Answer>The average price is {{r1.mean_price}} across {{r1.rows}} orders.</Answer>"""
 
 FEEDBACK_CHARS = 1500
-GUIDED_RULE = """Prefer the guarded findings listed below, which already passed false discovery
-   control, confirmation on held-out rows and a stability check. Treat the rest as exploratory."""
+GUIDED_RULE = """Report all confirmed guarded findings listed below — they passed false discovery
+   control, confirmation on held-out rows and a stability check. Leave out near-deterministic
+   pairs and any pair the checks did not confirm."""
 BLIND_RULE = """Report a relationship only when your own code shows clear evidence for it, and say
    nothing when the evidence is weak. Reporting noise as a finding is the worst mistake."""
 PAIR = re.compile(r"^\s*PAIR:\s*(.+?)\s*\|\s*(.+?)\s*$", re.I | re.M)
@@ -148,6 +149,7 @@ class Opening:
     messages: list[dict[str, str]]
     card: DataCard
     guarded: set[frozenset[str]]
+    confirmed: set[frozenset[str]] = field(default_factory=set)
     analysis: Analysis | None = None
 
 
@@ -161,6 +163,7 @@ def prepare(
     guarded: set[frozenset[str]] = set()
     analysis = None
     layout = detect(df) if show_findings else None
+    confirmed: set[frozenset[str]] = set()
     if layout is not None:
         # A long table is analyzed one measure at a time, and the model is told so.
         by_measure = analyze_long(df, settings)
@@ -175,6 +178,12 @@ def prepare(
             for f in a.findings
             if f.status in ("confirmed", "leakage")
         }
+        confirmed = {
+            frozenset(f.test.columns)
+            for a in by_measure.values()
+            for f in a.findings
+            if f.status == "confirmed"
+        }
     elif show_findings:
         analysis = analyze(df, settings)
         card = analysis.card
@@ -183,6 +192,11 @@ def prepare(
             frozenset(f.test.columns)
             for f in analysis.findings
             if f.status in ("confirmed", "leakage")
+        }
+        confirmed = {
+            frozenset(f.test.columns)
+            for f in analysis.findings
+            if f.status == "confirmed"
         }
     else:
         card, context = build_card(df), ""
@@ -198,7 +212,7 @@ def prepare(
             "content": f"Data card\n{card.to_text()}\n\n{context}Question\n{question}",
         },
     ]
-    return Opening(messages, card, guarded, analysis)
+    return Opening(messages, card, guarded, confirmed, analysis)
 
 
 HINTS = [
@@ -309,11 +323,13 @@ def ask(
     # A prepared opening lets several samples of one table share a single engine scan.
     opening = opening or prepare(df, question, settings, show_findings)
     card, guarded, messages = opening.card, opening.guarded, list(opening.messages)
+    confirmed_pairs = opening.confirmed
     run = Run(question, guarded=set(guarded))
     allowed = _allowed_tokens(card)
     results: dict[str, dict[str, object]] = {}
     last_error = ""
     warned = False
+    warned_missing = False
     with tempfile.TemporaryDirectory(prefix="savant-data-") as tmp:
         data_path = Path(tmp) / "data.parquet"
         df.write_parquet(data_path)
@@ -379,6 +395,21 @@ def ask(
                             "content": f"These pairs did not pass the guarded checks: {listed}. "
                             "Remove their PAIR lines, or mention them only as exploratory "
                             "without a PAIR line, then reply with <Answer>.",
+                        }
+                    )
+                    continue
+            if show_findings and not warned_missing and round_no < max_rounds and confirmed_pairs:
+                # A confirmed pair the model left out of its PAIR lines goes back once, so
+                # the model learns to name every relationship the engine certified.
+                missing = confirmed_pairs - parse_pairs(body, df.columns)
+                if missing:
+                    warned_missing = True
+                    listed = "; ".join(" | ".join(sorted(p)) for p in sorted(missing, key=sorted))
+                    messages.append(
+                        {
+                            "role": "user",
+                            "content": f"These confirmed pairs are missing from your answer: "
+                            f"{listed}. Add their PAIR lines, then reply with <Answer>.",
                         }
                     )
                     continue

@@ -1,7 +1,7 @@
 import pytest
 
 from savant import sandbox
-from savant.agent import ask
+from savant.agent import ask, prepare
 from savant.planted import make_task
 from savant.report import MissingResult, render, ungrounded_numbers
 
@@ -188,27 +188,63 @@ def test_an_untagged_final_reply_counts_as_the_answer():
 
 def test_guided_claims_without_a_guarded_finding_are_marked_unverified():
     task = make_task("v", 3000, 3, seed=7)
+    opening = prepare(task.table, "What matters?")
     real = [p for p in task.plants if p.kind != "leak"][0]
     a, b = real.columns
-    answer = f"<Answer>PAIR: {a} | {b}\nPAIR: price | rating</Answer>"
-    client = Scripted([answer, answer])  # the model keeps the pair after one warning
-    run = ask(task.table, "What matters?", client)
-    assert run.verified_pairs == {frozenset({a, b})}
+    # Include all confirmed pairs plus one fake pair. Model keeps the fake after one warning.
+    pairs_text = "\n".join(
+        f"PAIR: {' | '.join(sorted(p))}" for p in sorted(opening.confirmed, key=sorted)
+    )
+    answer_with_extra = f"<Answer>{pairs_text}\nPAIR: price | rating</Answer>"
+    client = Scripted([answer_with_extra, answer_with_extra])  # keeps extra after one warning
+    run = ask(task.table, "What matters?", client, opening=opening)
+    assert frozenset({a, b}) in run.verified_pairs
     assert run.unverified_pairs == {frozenset({"price", "rating"})}
     assert "not confirmed by the checks" in run.rendered
 
 
 def test_guided_answer_with_an_unconfirmed_pair_is_sent_back_once():
     task = make_task("v", 3000, 3, seed=7)
+    opening = prepare(task.table, "What matters?")
     real = [p for p in task.plants if p.kind != "leak"][0]
     a, b = real.columns
+    # Second answer names all confirmed pairs and drops the unguarded one.
+    pairs_text = "\n".join(
+        f"PAIR: {' | '.join(sorted(p))}" for p in sorted(opening.confirmed, key=sorted)
+    )
     client = Scripted(
         [
             f"<Answer>PAIR: {a} | {b}\nPAIR: price | rating</Answer>",
-            f"<Answer>PAIR: {a} | {b}</Answer>",
+            f"<Answer>{pairs_text}</Answer>",
         ]
     )
-    run = ask(task.table, "What matters?", client)
+    run = ask(task.table, "What matters?", client, opening=opening)
     assert "price | rating" in client.seen[-1] and "did not pass" in client.seen[-1]
-    assert run.verified_pairs == {frozenset({a, b})} and run.unverified_pairs == set()
+    assert frozenset({a, b}) in run.verified_pairs and run.unverified_pairs == set()
     assert "not confirmed" not in run.rendered
+
+
+def test_missing_confirmed_pair_is_sent_back_once():
+    """Model omits a confirmed pair → one correction round; model adds it and passes."""
+    task = make_task("v", 3000, 3, seed=7)
+    opening = prepare(task.table, "What matters?")
+    if len(opening.confirmed) < 2:
+        pytest.skip("need at least 2 confirmed pairs")
+    pairs = sorted(tuple(sorted(p)) for p in opening.confirmed)
+    # Answer names all confirmed pairs except the last one.
+    named = pairs[:-1]
+    missing_a, missing_b = pairs[-1]
+    answer_partial = "<Answer>" + "\n".join(f"PAIR: {a} | {b}" for a, b in named) + "</Answer>"
+    answer_full = "<Answer>" + "\n".join(f"PAIR: {a} | {b}" for a, b in pairs) + "</Answer>"
+    client = Scripted([answer_partial, answer_full])
+    run = ask(task.table, "What matters?", client, opening=opening)
+    assert "missing from your answer" in client.seen[-1]
+    assert missing_a in client.seen[-1] or missing_b in client.seen[-1]
+    assert run.grounded and run.rounds == 2
+
+
+def test_prepare_confirmed_is_subset_of_guarded():
+    """Opening.confirmed is always a subset of opening.guarded (confirmed ⊆ guarded)."""
+    task = make_task("v", 3000, 3, seed=7)
+    opening = prepare(task.table, "What matters?")
+    assert opening.confirmed <= opening.guarded
