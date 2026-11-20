@@ -194,9 +194,7 @@ def prepare(
             if f.status in ("confirmed", "leakage")
         }
         confirmed = {
-            frozenset(f.test.columns)
-            for f in analysis.findings
-            if f.status == "confirmed"
+            frozenset(f.test.columns) for f in analysis.findings if f.status == "confirmed"
         }
     else:
         card, context = build_card(df), ""
