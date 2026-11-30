@@ -28,6 +28,8 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    permissions:
+      contents: write # pushes the checked build to the gh-pages branch
     steps:
       - uses: actions/checkout@v4
 
@@ -60,9 +62,22 @@ jobs:
         with:
           path: _site
 
+      - name: Push the checked build to the gh-pages branch
+        if: github.ref == 'refs/heads/main'
+        run: |
+          cd _site
+          git init -q -b gh-pages
+          git add -A
+          git -c user.name="Rohit Durbha" -c user.email="rohitdurbha@gmail.com" \
+            commit -q -m "Build the demo site from ${GITHUB_SHA::7}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" gh-pages
+
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    # Pages has to be switched on once in the repository settings, which the workflow
+    # token is not allowed to do. Until then the gh-pages branch serves the demo.
+    continue-on-error: true
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -78,9 +93,10 @@ jobs:
         uses: actions/deploy-pages@v4
 
   live-check:
-    needs: deploy
+    needs: [build, deploy]
+    if: always() && needs.build.result == 'success'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
 
@@ -93,14 +109,19 @@ jobs:
           pip install -q playwright
           python -m playwright install --with-deps chromium
 
-      - name: Check the live link
+      - name: Check the gh-pages link
+        if: github.ref == 'refs/heads/main'
         run: |
           sleep 30
-          python scripts/check_site.py "${{ needs.deploy.outputs.url }}" live.png
+          python scripts/check_site.py "https://raw.githack.com/${{ github.repository }}/gh-pages/index.html" branch.png
+
+      - name: Check the GitHub Pages link
+        if: needs.deploy.outputs.url != ''
+        run: python scripts/check_site.py "${{ needs.deploy.outputs.url }}" live.png
 
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: live-screenshot
-          path: live.png
+          name: live-screenshots
+          path: "*.png"
           if-no-files-found: ignore
