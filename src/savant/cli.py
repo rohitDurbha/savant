@@ -70,6 +70,14 @@ def cmd_analyze(a: argparse.Namespace) -> None:
     if not res.confirmed_split:
         print("The file is too small for a confirmation split, so every finding is exploratory.")
     print("\nInsights\n" + insights_text(rank(res.findings, time_column=res.card.time_column)))
+    if not res.confirmed_split:
+        from .insights import leads
+        from .report_html import leads_note
+
+        loose = leads(res.findings, time_column=res.card.time_column)
+        if loose:
+            print("\nLeads that could not be confirmed\n" + leads_note(df.height, settings))
+            print(insights_text(loose))
     print("\nAll guarded findings\n" + findings_text(res, limit=50))
 
 

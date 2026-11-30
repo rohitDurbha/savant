@@ -10,7 +10,7 @@ import polars as pl
 
 from .charts import _jsonable, chart
 from .engine import Settings, analyze
-from .insights import Insight, headline, rank
+from .insights import Insight, headline, leads, rank
 from .longform import detect, split
 
 SCRIPTS = (
@@ -32,25 +32,47 @@ NOTE = (
 )
 
 
+def leads_note(rows: int, settings: Settings) -> str:
+    return (
+        f"This table has {rows} rows, fewer than {settings.min_rows_confirm} rows, which is too "
+        "few to set rows aside for a held-out check. These links passed false discovery "
+        "control and the effect size bar, but nothing has confirmed them, so treat them as "
+        "leads to test on more data."
+    )
+
+
+def payload(ins: Insight, df: pl.DataFrame) -> dict:
+    """Headline, related sentences, status and a linted Vega-Lite spec for one insight."""
+    spec = chart(ins.lead, df)
+    if spec:
+        spec.pop("title", None)  # the insight heading already says it
+        spec = _jsonable(spec)
+    return {
+        "headline": ins.headline,
+        "related": [headline(f) for f in ins.related[:3]],
+        "status": ins.lead.status,
+        "columns": list(ins.lead.test.columns),
+        "spec": spec,
+    }
+
+
 def _section(insights: list[Insight], df: pl.DataFrame, prefix: str) -> tuple[str, list[str]]:
     parts, scripts = [], []
     if not insights:
         return "<p>No finding survived the checks.</p>", []
     for n, ins in enumerate(insights):
-        related = "".join(f"<div>{html.escape(headline(f))}</div>" for f in ins.related[:3])
-        spec = chart(ins.lead, df)
-        if spec:
-            spec.pop("title", None)  # the insight heading above already says it
+        item = payload(ins, df)
+        related = "".join(f"<div>{html.escape(r)}</div>" for r in item["related"])
         div = f"{prefix}{n}"
         parts.append(
-            f'<div class="insight"><h3>{html.escape(ins.headline)}</h3>'
+            f'<div class="insight"><h3>{html.escape(item["headline"])}</h3>'
             + (f'<div class="related">Related. {related}</div>' if related else "")
-            + (f'<div id="{div}"></div>' if spec else "")
+            + (f'<div id="{div}"></div>' if item["spec"] else "")
             + "</div>"
         )
-        if spec:
-            payload = json.dumps(_jsonable(spec)).replace("</", "<\\/")
-            scripts.append(f'vegaEmbed("#{div}", {payload}, {{"actions": false}});')
+        if item["spec"]:
+            spec = json.dumps(item["spec"]).replace("</", "<\\/")
+            scripts.append(f'vegaEmbed("#{div}", {spec}, {{"actions": false}});')
     return "".join(parts), scripts
 
 
@@ -78,6 +100,14 @@ def write_report(
         ranked = rank(res.findings, time_column=res.card.time_column)
         section, scripts = _section(ranked, df, "c")
         body.append(f"<h2>Insights</h2>{section}")
+        loose = [] if res.confirmed_split else leads(res.findings, time_column=res.card.time_column)
+        if loose:
+            section, js = _section(loose, df, "l")
+            note = html.escape(leads_note(df.height, s))
+            body.append(
+                f"<h2>Leads that could not be confirmed</h2><p class='note'>{note}</p>{section}"
+            )
+            scripts += js
     if cleaning:
         body.append(f"<h2>Cleaning</h2><pre>{html.escape(cleaning)}</pre>")
     page = (

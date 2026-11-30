@@ -246,8 +246,13 @@ def _clean_text(s: pl.Series, report: Report) -> pl.Series:
             report.add(name, "ambiguous dates", len(ambiguous), ambiguous[:3])
             return pl.Series(name, values, dtype=pl.String)
         if hits >= SHARE * len(present):
-            formats = {re.sub(r"\d", "9", v) for v in present}
-            report.add(name, f"parsed dates from {len(formats)} formats", hits, sorted(formats)[:3])
+            # One real value per format, since a digit mask such as 9999-99-99 reads like
+            # a bad value in the report rather than a format.
+            first: dict[str, str] = {}
+            for v, d in zip(present, dates, strict=True):
+                if d is not None:
+                    first.setdefault(re.sub(r"\d", "9", v), v)
+            report.add(name, f"parsed dates from {len(first)} formats", hits, list(first.values()))
             bad = [v for v, d in zip(present, dates, strict=True) if d is None]
             report.add(name, "unreadable dates set to missing", len(bad), list(dict.fromkeys(bad)))
             parsed = [_parse_date(v, order) if v is not None else None for v in values]
