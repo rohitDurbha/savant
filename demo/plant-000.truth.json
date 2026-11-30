@@ -1,0 +1,29 @@
+{
+ "id": "plant-000",
+ "plants": [
+  {
+   "kind": "association",
+   "columns": [
+    "tier0",
+    "status0"
+   ],
+   "strength": 0.34911292891837886
+  },
+  {
+   "kind": "shift",
+   "columns": [
+    "order_date",
+    "level1"
+   ],
+   "strength": 0.4566611953591311
+  },
+  {
+   "kind": "correlation",
+   "columns": [
+    "signal_x2",
+    "signal_y2"
+   ],
+   "strength": 0.45652710607219393
+  }
+ ]
+}
