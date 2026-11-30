@@ -8,3 +8,4 @@ build/
 data/
 kaggle/bench/tasks/
 kaggle/bench/*.whl
+_site/

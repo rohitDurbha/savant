@@ -1,0 +1,106 @@
+name: pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "src/**"
+      - "site/**"
+      - "results/**"
+      - "scripts/build_site.py"
+      - "scripts/check_site.py"
+      - "pyproject.toml"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+  schedule:
+    - cron: "17 13 * * 1" # weekly live check, since the page depends on public CDNs
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install
+        run: |
+          pip install -q -e . playwright
+          python -m playwright install --with-deps chromium
+
+      - name: Build the site
+        run: python scripts/build_site.py _site
+
+      - name: Check the built site in Chromium before deploying
+        run: |
+          python -m http.server 8000 --directory _site >/dev/null 2>&1 &
+          sleep 2
+          python scripts/check_site.py http://localhost:8000/ local.png
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: local-screenshot
+          path: local.png
+          if-no-files-found: ignore
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    outputs:
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Enable Pages if it is not on yet
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
+      - id: deployment
+        uses: actions/deploy-pages@v4
+
+  live-check:
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install
+        run: |
+          pip install -q playwright
+          python -m playwright install --with-deps chromium
+
+      - name: Check the live link
+        run: |
+          sleep 30
+          python scripts/check_site.py "${{ needs.deploy.outputs.url }}" live.png
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: live-screenshot
+          path: live.png
+          if-no-files-found: ignore

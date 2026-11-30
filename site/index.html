@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Savant demo</title>
+<meta name="description" content="Savant reads a table and reports only the findings that survive strict statistical checks. This demo runs the engine in your browser.">
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/vega@5.30.0"></script>
+<script src="https://cdn.jsdelivr.net/npm/vega-lite@5.21.0"></script>
+<script src="https://cdn.jsdelivr.net/npm/vega-embed@6.26.0"></script>
+</head>
+<body>
+<header class="wrap">
+  <p class="eyebrow">Savant</p>
+  <h1>Findings that survive the checks, and nothing else</h1>
+  <p class="lede">Savant reads a table and reports only the relationships that pass false discovery control, an effect size bar, a check on rows the scan never saw and a bootstrap stability check. This page runs the same statistics engine in your browser with Pyodide, so your file never leaves your machine.</p>
+  <p class="links"><a href="https://github.com/rohitDurbha/savant">Source on GitHub</a> · <a href="https://github.com/rohitDurbha/savant/blob/main/docs/PLAN.md">Plan and measured results</a></p>
+</header>
+
+<main class="wrap">
+  <section aria-labelledby="try">
+    <h2 id="try">Try the engine</h2>
+    <p id="status" class="status" role="status">Loading the engine…</p>
+
+    <div class="pickers">
+      <div class="picker">
+        <h3>Demo tables with known answers</h3>
+        <p class="hint">Each table was generated with planted relationships, or none at all, so the page can score the engine against the truth.</p>
+        <div id="demos" class="buttons"></div>
+      </div>
+      <div class="picker">
+        <h3>A public table</h3>
+        <p class="hint">Pick an example, or paste the address of any small CSV, TSV, JSON or Parquet file whose server allows cross-origin requests, such as raw GitHub files or many open data portals.</p>
+        <div id="public" class="buttons"></div>
+        <form id="url-form" class="row">
+          <label class="sr-only" for="url">Table address</label>
+          <input id="url" type="url" placeholder="https://…/table.csv" required>
+          <button type="submit">Analyze</button>
+        </form>
+      </div>
+      <div class="picker">
+        <h3>Your own file</h3>
+        <p class="hint">CSV, TSV, JSON, JSON Lines or Parquet up to 20 MB. It is read in this tab and never uploaded.</p>
+        <label class="file">
+          <input id="file" type="file" accept=".csv,.tsv,.json,.jsonl,.parquet">
+          <span>Choose a file</span>
+        </label>
+      </div>
+    </div>
+
+    <div id="output" class="output" hidden></div>
+  </section>
+
+  <section aria-labelledby="bench">
+    <h2 id="bench">Measured on held-out tables</h2>
+    <p class="hint">These numbers come from the files in <code>results/</code>. The bench tables use a seed that is never used to choose a setting.</p>
+    <div id="bench-body"><p class="hint">Loading results…</p></div>
+  </section>
+</main>
+
+<footer class="wrap">
+  <p id="build" class="hint"></p>
+</footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>
