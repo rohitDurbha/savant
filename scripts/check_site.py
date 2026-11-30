@@ -38,8 +38,19 @@ def run_one(page, selector: str, label: str, expect_insights: bool) -> str:
     return f"{label}: {status} {insights} insights, {charts} charts. {truth}".strip()
 
 
+def _diagnose(page, errors: list[str], responses: list[str]) -> str:
+    try:
+        status = page.inner_text("#status", timeout=2000)
+    except Exception as e:  # the page may not even have the element
+        status = f"(no status: {e})"
+    return "\n".join(
+        [f"status: {status}", "responses:", *responses[-25:], "errors:", *errors[-25:]]
+    )
+
+
 def main(url: str, shot: str | None) -> None:
     errors: list[str] = []
+    responses: list[str] = []
     with sync_playwright() as p:
         browser = p.chromium.launch()
         page = browser.new_page(viewport={"width": 1200, "height": 900})
@@ -48,13 +59,24 @@ def main(url: str, shot: str | None) -> None:
             "console",
             lambda m: errors.append(f"console: {m.text}") if m.type == "error" else None,
         )
+        page.on(
+            "response",
+            lambda r: responses.append(
+                f"{r.status} {r.headers.get('content-type', '?')} {r.url[:120]}"
+            ),
+        )
+        page.on("requestfailed", lambda r: errors.append(f"failed: {r.url[:120]} {r.failure}"))
         started = time.time()
         page.goto(url, wait_until="domcontentloaded")
-        page.wait_for_function(
-            "() => ['ready', 'error'].includes(document.body.dataset.state)", timeout=BOOT_MS
-        )
+        try:
+            page.wait_for_function(
+                "() => ['ready', 'error'].includes(document.body.dataset.state)", timeout=BOOT_MS
+            )
+        except Exception as e:
+            msg = f"engine did not start: {e}\n{_diagnose(page, errors, responses)}"
+            raise SystemExit(msg) from e
         if page.evaluate("document.body.dataset.state") != "ready":
-            raise SystemExit(f"engine failed to load: {page.inner_text('#status')}")
+            raise SystemExit(f"engine failed to load\n{_diagnose(page, errors, responses)}")
         print(f"engine ready in {time.time() - started:.0f} s: {page.inner_text('#status')}")
 
         print(run_one(page, "[data-demo='plant-000']", "planted demo", True))
