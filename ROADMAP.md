@@ -25,5 +25,5 @@ The `pages` workflow builds the site, checks it in headless Chromium before publ
 
 ## Needs Rohit
 
-1. **Turn on GitHub Pages.** Open the repository settings, then Pages, and set Source to GitHub Actions. The workflow token is not allowed to do this, and after it is on, every push deploys to rohitdurbha.github.io/savant with no further steps. The `gh-pages` branch is already up to date.
+1. **Turn on GitHub Pages.** Done on 2026-12-09. Open the repository settings, then Pages, and set Source to GitHub Actions. The workflow token is not allowed to do this, and after it is on, every push deploys to rohitdurbha.github.io/savant with no further steps. The `gh-pages` branch is already up to date.
 2. **Add an `HF_TOKEN` repository secret** with write access before Phase 4, so the model-backed demo can deploy to a Hugging Face Space. The in-browser demo does not need it.
