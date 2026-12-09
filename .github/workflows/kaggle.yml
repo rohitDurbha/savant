@@ -95,6 +95,13 @@ jobs:
           for dir in kaggle/notebooks/*/; do
             name=$(basename "$dir")
             if [ "$target" = "all" ] || [ "$target" = "$name" ]; then
-              kaggle kernels push -p "$dir"
+              # The CLI exits with 0 even when Kaggle refuses the push, for example
+              # when the weekly GPU quota is used up, so read its output as well.
+              out=$(kaggle kernels push -p "$dir" 2>&1) || { echo "$out"; exit 1; }
+              echo "$out"
+              if grep -qiE "error|quota|refused|failed" <<< "$out"; then
+                echo "::error::Kaggle did not start ${name}: ${out}"
+                exit 1
+              fi
             fi
           done

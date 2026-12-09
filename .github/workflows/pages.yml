@@ -109,11 +109,12 @@ jobs:
           pip install -q playwright
           python -m playwright install --with-deps chromium
 
-      - name: Check the gh-pages link
-        if: github.ref == 'refs/heads/main'
+      # raw.githack now puts an ad page in front of the branch, so it can never pass
+      # as a live link. Only the GitHub Pages address counts.
+      - name: Say when GitHub Pages is still switched off
+        if: needs.deploy.outputs.url == ''
         run: |
-          sleep 30
-          python scripts/check_site.py "https://raw.githack.com/${{ github.repository }}/gh-pages/index.html" branch.png
+          echo "::warning::GitHub Pages is not on yet. In Settings, then Pages, set Source to GitHub Actions and rerun this workflow."
 
       - name: Check the GitHub Pages link
         if: needs.deploy.outputs.url != ''
