@@ -8,8 +8,6 @@ The demo runs the statistics engine in the browser with Pyodide. It analyzes fou
 
 The `pages` workflow builds the site, checks it in headless Chromium before publishing, then checks the live link the same way after every push and once a week.
 
-**Note:** The link above will work once Rohit enables GitHub Pages from the repository settings. See the Needs Rohit section.
-
 ## Bugs found on the live site
 
 1. Fixed. Tables under 500 rows, such as the 406-row cars table, said that nothing survived the checks, even when 31 of 33 tests passed false discovery control. They are too small for a held-out split, so nothing can be confirmed. Those findings now appear as grouped leads under their own heading and never as insights.
