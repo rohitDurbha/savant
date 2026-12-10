@@ -29,3 +29,4 @@ Each row below records one Kaggle run. A run starts only when `kaggle/RUN` chang
 | 2026-11-12 | 07-eval, version 4 | Completed, chose the round two checkpoint at epoch 1.5, which named no false pair on any null table and needed the fewest rounds but still missed the 97% target for confirmed pairs, results in results/eval-04.json |
 | 2026-12-04 | 08-eval-feedback, version 1 | Never started, because Kaggle refused the push after the weekly GPU quota of 30 hours ran out, while the workflow still reported success |
 | 2026-12-09 | 08-eval-feedback, version 1 | Completed, with the missing confirmed pairs feedback the round two adapter named 111 of 114 confirmed pairs across the three bench groups, up from 97 in eval-04, with no false pair on any null table, results in results/eval-05.json |
+| 2026-12-10 | 05-selfplay, version 4 | Round three sampling from the round two epoch-1.5 adapter with seeds from 5,200,000, feedback active during sampling |

@@ -311,3 +311,13 @@ The Phase 2 gate asks for all four targets on every bench group, so it is still 
 
 Round three of self-play is the next step, with the feedback active during sampling, so that kept runs teach the model to add the missing pairs directly without rechecking them in code. The full numbers are in results/eval-05.json.
 
+### Phase 2 round three design
+
+The eval-05 results showed that the confirmed pairs feedback lifts confirmed_named from 85.1% to 97.4% at inference time, with 100% on the fresh group. The remaining problem is how the model responds to the correction. On fresh tables, it rechecks the missing pairs with scipy code instead of adding them directly, and 50% of those code steps fail because of missing imports, nonexistent columns or single-group Kruskal-Wallis calls. Round three is designed to fix that by training on trajectories where the feedback fires and the model handles the correction cleanly.
+
+The sampling recipe is the same as round two. The round two epoch-1.5 adapter runs on 600 new development tables with seeds from 5,200,000, with six samples per table, greedy decoding and a cap of two kept runs per table. The confirmed pairs feedback is already integrated in the agent loop, so it fires automatically during sampling whenever the model leaves out confirmed pairs. Runs where the model adds the missing pairs directly, without writing a code step that fails, will be preferred by the judge because they finish in fewer rounds and have no failed steps. The training data therefore selects for the right behavior without any change to the sampling code.
+
+Training uses the same recipe as round two: a fresh LoRA adapter from the base model, rank 16, learning rate 5e-5, two epochs with checkpoints at 0.5, 1.0, 1.5 and 2.0 epochs. The evaluation notebook scores every checkpoint on the full bench against the round two adapter and picks the one with the highest confirmed_named that also meets the other three targets.
+
+The hypothesis is that confirmed_named will stay at or above the 97% target on all three bench groups, since the feedback already brought it there in eval-05, and that the failed steps rate on fresh tables will drop well below 15% because the training data no longer rewards scipy rechecks. If both of those hold, the Phase 2 gate is passed and the project moves to Phase 3.
+
