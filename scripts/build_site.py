@@ -31,15 +31,22 @@ DEMOS = [
 ]
 PUBLIC = [
     (
-        "Seattle weather, 2012 to 2015",
+        "Seattle weather",
         "https://cdn.jsdelivr.net/npm/vega-datasets@2.8.0/data/seattle-weather.csv",
+        "Daily rain, wind and temperature from 2012 to 2015",
     ),
-    ("Cars, 1970 to 1982", "https://cdn.jsdelivr.net/npm/vega-datasets@2.8.0/data/cars.json"),
+    (
+        "Cars",
+        "https://cdn.jsdelivr.net/npm/vega-datasets@2.8.0/data/cars.json",
+        "406 cars from 1970 to 1982, too small to confirm anything",
+    ),
     (
         "Palmer penguins",
         "https://cdn.jsdelivr.net/npm/vega-datasets@2.8.0/data/penguins.json",
+        "Body measurements of three penguin species in Antarctica",
     ),
 ]
+PLANTED_COUNT = {"plant-000": 3, "plant-001": 3, "null-000": 0, "hard-null-000": 0}
 BENCH_KEYS = [
     "confirmed_named",
     "recall",
@@ -81,6 +88,7 @@ def build(out: Path) -> None:
             "about": about,
             "file": f"demo/{i}.csv",
             "truth": f"demo/{i}.truth.json",
+            "planted": PLANTED_COUNT.get(i),
         }
         for i, label, about in DEMOS
         if i in ids
@@ -114,13 +122,146 @@ def build(out: Path) -> None:
         "pyodide": PYODIDE,
         "wheel": f"wheel/{wheel}",
         "demos": demos,
-        "public": [{"label": label, "url": url} for label, url in PUBLIC],
+        "public": [{"label": label, "url": url, "about": about} for label, url, about in PUBLIC],
         "commit": _git("rev-parse", "--short", "HEAD"),
         "built": datetime.now(UTC).strftime("%Y-%m-%d %H:%M UTC"),
     }
     (out / "manifest.json").write_text(json.dumps(manifest, indent=1))
+    (out / "data" / "progress.json").write_text(json.dumps(progress(results), indent=1))
+    (out / "data" / "runs.json").write_text(json.dumps(kaggle_runs(), indent=1))
     (out / ".nojekyll").write_text("")
     print(f"built {out} with {wheel} and {len(demos)} demo tables")
+
+
+def _pick(d: dict, keys: list[str]) -> dict:
+    return {k: d.get(k) for k in keys}
+
+
+MODEL_KEYS = [
+    "tables",
+    "recall",
+    "confirmed_named",
+    "failed_step_share",
+    "mean_rounds",
+    "false_per_null_table",
+    "false_per_hard_null_table",
+]
+
+
+def progress(results: Path) -> dict:
+    """Collect the measured numbers that the Learn page charts, straight from results/."""
+    load = lambda name: json.loads((results / f"{name}.json").read_text())  # noqa: E731
+    b0, b1 = load("baseline-00"), load("baseline-01")
+    g2, f1, f2 = load("guided-02"), load("finetune-01"), load("finetune-02")
+    e3, e4 = load("eval-03"), load("eval-04")
+    phase1 = load("bench-phase1")
+
+    # Guided mode on held-out bench tables, in the order the runs happened. The table
+    # slices differ between runs, so each step names its slice.
+    steps = [
+        (
+            "Nov 9",
+            "Untrained, guided",
+            "Blind and guided baseline, 10 tables",
+            b1["agent"]["guided"],
+        ),
+        ("Nov 10", "Better prompts", "Guided fixes, 30 tables", g2["agent"]["base guided"]),
+        ("Nov 10", "First adapter", "LoRA pilot, 10 tables", f1["agent"]["guided"]),
+        (
+            "Nov 10",
+            "Second adapter",
+            "Learned the planted mistakes, 30 tables",
+            f2["agent"]["adapter guided"],
+        ),
+        (
+            "Nov 11",
+            "Self-play round one",
+            "Unseen bench, 40 tables",
+            e3["bench"]["epoch-1.0"]["unseen"],
+        ),
+        (
+            "Nov 12",
+            "Self-play round two",
+            "Fresh bench, 30 tables",
+            e4["bench"][e4["chosen"]]["fresh"],
+        ),
+    ]
+    journey = [{"date": d, "name": n, "slice": sl, **_pick(m, MODEL_KEYS)} for d, n, sl, m in steps]
+
+    fresh = {
+        "base": _pick(e4["bench"]["base"]["fresh"], MODEL_KEYS),
+        "round1": _pick(e4["bench"]["round1-epoch-1.0"]["fresh"], MODEL_KEYS),
+        "round2": _pick(e4["bench"][e4["chosen"]]["fresh"], MODEL_KEYS),
+    }
+    losses = {}
+    for name, label in [("train-03", "Round one"), ("train-04", "Round two")]:
+        t = load(name)
+        losses[label] = {
+            "curve": t["loss_curve"],
+            "checkpoints": t["checkpoints"],
+            "hours": round(t.get("seconds", 0) / 3600, 1),
+        }
+    selfplay = []
+    for name, label in [
+        ("selfplay-probe", "Probe"),
+        ("selfplay-full", "Round one"),
+        ("selfplay-round2", "Round two"),
+    ]:
+        sp = load(name)
+        selfplay.append(
+            {
+                "label": label,
+                "tables": sp["tables"],
+                # The probe file has no run count, and the run log records 71 of 96 runs kept.
+                "kept_share": round(sp["kept_runs"] / sp.get("runs", 96), 3),
+                "failed_step_share": sp["failed_step_share"],
+                "fidelity": sp["mean_fidelity_planted"],
+                "chosen": sp["chosen"],
+            }
+        )
+    engine = {
+        "phase0": {
+            "recall": b1["engine"]["recall"],
+            "hard_null_any": b1["engine"]["hard_null_files_with_any_false_finding"],
+            "null_any": b0["engine"]["null_files_with_any_false_finding"],
+        },
+        "phase1": {
+            "recall": phase1["recall"],
+            "hard_null_any": phase1["hard_null_files_with_any_false_finding"],
+            "null_any": phase1["null_files_with_any_false_finding"],
+        },
+        "recall_by_kind": phase1["recall_by_kind"],
+        "leaks_flagged": phase1["leaks_flagged"],
+        "seconds": phase1["seconds"],
+        "null_files": phase1["null_files"],
+        "hard_null_files": phase1["hard_null_files"],
+    }
+    return {
+        "journey": journey,
+        "fresh": fresh,
+        "losses": losses,
+        "selfplay": selfplay,
+        "engine": engine,
+        "chosen": e4["chosen"],
+    }
+
+
+def kaggle_runs() -> list[dict]:
+    """Read the run log in docs/kaggle-runs.md into rows for the timeline."""
+    rows = []
+    for line in (ROOT / "docs" / "kaggle-runs.md").read_text().splitlines():
+        parts = [p.strip() for p in line.strip().strip("|").split("|")]
+        if len(parts) == 3 and parts[0][:4].isdigit():
+            date, notebook, reason = parts
+            low = reason.lower()
+            if low.startswith("pending"):
+                state = "wait"
+            elif low.startswith("completed"):
+                state = "ok"
+            else:
+                state = "bad"
+            rows.append({"date": date, "notebook": notebook, "reason": reason, "state": state})
+    return rows
 
 
 if __name__ == "__main__":

@@ -19,6 +19,9 @@ RUN_MS = 240_000
 
 
 def run_one(page, selector: str, label: str, expect_insights: bool) -> str:
+    tab = "#tab-public" if "data-public" in selector else "#tab-demos"
+    page.click(tab)
+    page.wait_for_timeout(500)
     page.click(selector)
     page.wait_for_function(
         "() => { const s = document.querySelector('#status');"
@@ -83,15 +86,12 @@ def main(url: str, shot: str | None) -> None:
         print(run_one(page, "[data-demo='null-000']", "null demo", False))
         print(run_one(page, "[data-public*='seattle-weather']", "Seattle weather", True))
         print(run_one(page, "[data-public*='cars.json']", "cars", False))
-        leads = page.locator("#output .tag.warn").count()
+        leads = page.locator("#output .lead-card").count()
         print(f"cars leads shown: {leads}")
 
-        bench_rows = page.locator("#bench-body table tr").count()
-        if bench_rows < 5:
-            raise SystemExit(f"results tables missing ({bench_rows} rows)")
-        print(f"results tables: {bench_rows} rows")
-
         if shot:
+            page.click("#tab-demos")
+            page.wait_for_timeout(500)
             page.click("[data-demo='plant-000']")
             page.wait_for_function(
                 "() => document.querySelector('#status').textContent.startsWith('Done.')",
@@ -99,6 +99,16 @@ def main(url: str, shot: str | None) -> None:
             )
             page.wait_for_timeout(1500)
             page.screenshot(path=shot, full_page=True)
+        learn = browser.new_page(viewport={"width": 1200, "height": 900})
+        learn.on("pageerror", lambda e: errors.append(f"learn page error: {e}"))
+        learn.goto(url.rstrip("/").removesuffix("index.html") + "/learn.html")
+        learn.wait_for_function("document.body.dataset.learn", timeout=60_000)
+        if learn.evaluate("document.body.dataset.learn") != "ready":
+            raise SystemExit("the Learn page could not load its results")
+        charts = learn.locator(".viz svg").count()
+        if charts < 5:
+            raise SystemExit(f"the Learn page drew only {charts} charts")
+        print(f"learn page: {charts} charts")
         browser.close()
     real = [e for e in errors if "favicon" not in e]
     if real:
