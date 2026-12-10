@@ -227,6 +227,7 @@ function fresh(f) {
     ["Untrained", "base", "var(--drop)"],
     ["Round one", "round1", "var(--lead)"],
     ["Round two", "round2", "var(--keep)"],
+    ["Round two with feedback", "feedback", "var(--found)"],
   ];
   return (w) => {
     const cols = w > 860 ? 5 : w > 520 ? 3 : 2;
@@ -236,11 +237,12 @@ function fresh(f) {
       const h = 190;
       const svg = s("svg", { viewBox: `0 0 ${cw} ${h}`, role: "img", "aria-label": title });
       const base = h - 26;
-      const bw = Math.min(34, (cw - 20) / 3 - 8);
+      const n = models.length;
+      const bw = Math.min(30, (cw - 20) / n - 8);
       models.forEach(([name, mk, color], i) => {
         const v = f[mk][key] ?? 0;
         const bh = Math.max(2, (base - 22) * Math.min(1, v / max));
-        const bx = cw / 2 + (i - 1) * (bw + 10) - bw / 2;
+        const bx = cw / 2 + (i - (n - 1) / 2) * (bw + 8) - bw / 2;
         const r = s("rect", { class: "grow", x: bx, y: base - bh, width: bw, height: bh, rx: 6, style: `fill:${color};--i:${mi * 3 + i}` });
         hover(r, `${name}<br>${title} ${fmt(v)}`);
         svg.append(r, s("text", { x: bx + bw / 2, y: base - bh - 6, "text-anchor": "middle", style: "fill:var(--ink);font-size:12px" }, fmt(v)));
@@ -363,18 +365,24 @@ function timeline(runs) {
   }
 }
 
-function phases(chosen, fresh) {
-  const named = Math.round((fresh.round2.confirmed_named ?? 0) * 100);
+function phases(latest, runs) {
+  const named = Math.round((latest.named / latest.confirmed) * 1000) / 10;
+  // Name the groups that still miss a Phase 2 target, so the card never claims more than the results show.
+  const gaps = Object.entries(latest.groups)
+    .filter(([, g]) => g.confirmed_named < 0.97 || g.failed_step_share > 0.15 || g.mean_rounds >= 2)
+    .map(([name, g]) => (g.confirmed_named < 0.97 ? `${name} tables name ${Math.round(g.confirmed_named * 1000) / 10}%` : `${name} tables fail ${Math.round(g.failed_step_share * 100)}% of code steps`));
+  const pending = runs.filter((r) => r.state === "wait").map((r) => r.notebook.split(",")[0]);
+  const gapText = gaps.length ? ` Still short of the gate: ${gaps.join(" and ")}.` : " Every group meets the gate.";
+  const nowText = pending.length ? ` Running now on Kaggle: ${pending.join(", ")}.` : "";
   const items = [
     ["done", "Done", "Harness", "Ingest, cleaning, the agent loop, the table generator and the Kaggle pipeline, with honest baseline scores."],
     ["done", "Done", "Statistics", "Drivers, time trends, level shifts and the insight ranker, with false findings under 5% on null tables."],
-    ["now", "In progress", "Fine-tuning", `Two rounds of self-play. The model names ${named}% of confirmed findings on fresh tables, and the goal is 97%.`],
+    ["now", "In progress", "Fine-tuning", `Two rounds of self-play and a correction for findings the model leaves out. It now names ${named}% of confirmed findings across ${latest.tables} held-out tables, against a goal of 97% on every group.${gapText}${nowText}`],
     ["", "Next", "Rewards", "Reinforcement learning that rewards answers which run, match the data and invent nothing."],
     ["", "Later", "Launch", "A smaller distilled model behind a public demo, with a model card and an analyst comparison."],
   ];
   const box = document.getElementById("phases");
   for (const [cls, tag, title, text] of items) box.append(el("div", { class: `phase ${cls}` }, el("span", { class: "tag", text: tag }), el("h3", { text: title }), el("p", { text })));
-  void chosen;
 }
 
 async function main() {
@@ -389,7 +397,7 @@ async function main() {
   mount("loss", loss(p.losses));
   mount("selfplay", selfplay(p.selfplay));
   timeline(runs);
-  phases(p.chosen, p.fresh);
+  phases(p.latest, runs);
   document.body.dataset.learn = "ready";
 }
 

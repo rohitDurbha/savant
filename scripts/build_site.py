@@ -198,6 +198,7 @@ def progress(results: Path) -> dict:
         "base": _pick(e4["bench"]["base"]["fresh"], MODEL_KEYS),
         "round1": _pick(e4["bench"]["round1-epoch-1.0"]["fresh"], MODEL_KEYS),
         "round2": _pick(e4["bench"][e4["chosen"]]["fresh"], MODEL_KEYS),
+        "feedback": _pick(e5["bench"][e5["adapter"]]["fresh"], MODEL_KEYS),
     }
     losses = {}
     for name, label in [("train-03", "Round one"), ("train-04", "Round two")]:
@@ -247,7 +248,15 @@ def progress(results: Path) -> dict:
     confirmed = sum(g["confirmed_pairs"] for g in groups)
     named = sum(round(g["confirmed_named"] * g["confirmed_pairs"]) for g in groups)
     tables = sum(g["tables"] for g in groups)
-    latest = {"named": named, "confirmed": confirmed, "tables": tables}
+    latest = {
+        "named": named,
+        "confirmed": confirmed,
+        "tables": tables,
+        # The Phase 2 gate asks for every target on every group, so the page names the gaps.
+        "groups": {
+            g: _pick(e5["bench"][e5["adapter"]][g], MODEL_KEYS) for g in ("seen", "unseen", "fresh")
+        },
+    }
     return {
         "latest": latest,
         "journey": journey,
