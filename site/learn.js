@@ -66,7 +66,7 @@ function glance(p, runs) {
   const items = [
     [e.phase1.recall * 100, "%", "of planted relationships found by the engine on unseen tables", "gold"],
     [e.phase1.null_any, ` of ${e.null_files}`, "null tables where the engine reported anything false", ""],
-    [(p.fresh.round2.confirmed_named ?? 0) * 100, "%", "of confirmed findings named by the trained model, up from " + Math.round((p.fresh.base.confirmed_named ?? 0) * 100) + "%", "gold"],
+    [(p.latest.named / p.latest.confirmed) * 100, "%", `of confirmed findings named by the trained model on ${p.latest.tables} held-out tables, ${p.latest.named} of ${p.latest.confirmed}`, "gold"],
     [runs.length, "", "experiments logged on free Kaggle GPUs, failures included", ""],
   ];
   for (const [v, suffix, label, cls] of items) {

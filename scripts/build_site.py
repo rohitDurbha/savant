@@ -153,7 +153,7 @@ def progress(results: Path) -> dict:
     load = lambda name: json.loads((results / f"{name}.json").read_text())  # noqa: E731
     b0, b1 = load("baseline-00"), load("baseline-01")
     g2, f1, f2 = load("guided-02"), load("finetune-01"), load("finetune-02")
-    e3, e4 = load("eval-03"), load("eval-04")
+    e3, e4, e5 = load("eval-03"), load("eval-04"), load("eval-05")
     phase1 = load("bench-phase1")
 
     # Guided mode on held-out bench tables, in the order the runs happened. The table
@@ -175,15 +175,21 @@ def progress(results: Path) -> dict:
         ),
         (
             "Nov 11",
-            "Self-play round one",
+            "Self-play one",
             "Unseen bench, 40 tables",
             e3["bench"]["epoch-1.0"]["unseen"],
         ),
         (
             "Nov 12",
-            "Self-play round two",
+            "Self-play two",
             "Fresh bench, 30 tables",
             e4["bench"][e4["chosen"]]["fresh"],
+        ),
+        (
+            "Dec 9",
+            "Pair feedback",
+            "Same fresh bench, 30 tables",
+            e5["bench"][e5["adapter"]]["fresh"],
         ),
     ]
     journey = [{"date": d, "name": n, "slice": sl, **_pick(m, MODEL_KEYS)} for d, n, sl, m in steps]
@@ -236,7 +242,14 @@ def progress(results: Path) -> dict:
         "null_files": phase1["null_files"],
         "hard_null_files": phase1["hard_null_files"],
     }
+    # Pooled over the seen, unseen and fresh bench groups of the newest evaluation.
+    groups = [e5["bench"][e5["adapter"]][g] for g in ("seen", "unseen", "fresh")]
+    confirmed = sum(g["confirmed_pairs"] for g in groups)
+    named = sum(round(g["confirmed_named"] * g["confirmed_pairs"]) for g in groups)
+    tables = sum(g["tables"] for g in groups)
+    latest = {"named": named, "confirmed": confirmed, "tables": tables}
     return {
+        "latest": latest,
         "journey": journey,
         "fresh": fresh,
         "losses": losses,
