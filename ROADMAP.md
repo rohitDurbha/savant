@@ -18,8 +18,8 @@ The `pages` workflow builds the site, checks it in headless Chromium before publ
 ## Work items
 
 1. Done. Publish an in-browser demo of the engine with the bench results.
-2. In progress. Measure the missing confirmed pairs feedback on Kaggle. The agent loop now sends back confirmed pairs the answer left out, symmetric with the existing unverified pairs check. Notebook 08-eval-feedback started 2026-12-04. Results will be in `results/eval-05.json`.
-3. Round three of self-play from the round two adapter, as planned at the end of Phase 2 in `docs/PLAN.md`, with seeds from 5,200,000.
+2. Done on 2026-12-09. Measure the missing confirmed pairs feedback on Kaggle. With the feedback, the round two adapter named 111 of 114 confirmed pairs (97.4%, up from 85.1%) with no false pair on any null table. The seen group sits at 95.7% and the fresh group fails half of its few code steps, so the Phase 2 gate is close but not yet passed. Results are in `results/eval-05.json`.
+3. Next. Round three of self-play from the round two adapter with the feedback active during sampling, as planned at the end of Phase 2 in `docs/PLAN.md`, with seeds from 5,200,000.
 4. Phase 3, rewards with GRPO, once the Phase 2 gate of 97% of confirmed pairs named is met.
 5. Phase 4, the model-backed demo on a Hugging Face Space with a model card, after the distilled 2B model exists.
 

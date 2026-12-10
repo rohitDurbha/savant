@@ -1,0 +1,102 @@
+{
+ "note": "Summary of eval.json from the savant-08-eval-feedback Kaggle notebook, run 2026-12-09. The per-run transcripts in runs.jsonl stay on Kaggle.",
+ "notebook": "savant-08-eval-feedback",
+ "adapter": "round2-epoch-1.5",
+ "bench": {
+  "base": {
+   "seen": {
+    "tables": 30,
+    "grounded_answers": 1.0,
+    "mean_rounds": 1.67,
+    "failed_step_share": 0.2,
+    "planted_pairs": 51,
+    "recall": 0.765,
+    "confirmed_pairs": 46,
+    "confirmed_named": 0.848,
+    "false_per_null_table": 0.0,
+    "false_per_hard_null_table": 0.0,
+    "false_per_planted_table": 0.0,
+    "errors": 0,
+    "seconds": 159
+   },
+   "unseen": {
+    "tables": 40,
+    "grounded_answers": 1.0,
+    "mean_rounds": 2.4,
+    "failed_step_share": 0.323,
+    "planted_pairs": 48,
+    "recall": 0.688,
+    "confirmed_pairs": 46,
+    "confirmed_named": 0.717,
+    "false_per_null_table": 0.0,
+    "false_per_hard_null_table": 0.0,
+    "false_per_planted_table": 0.1,
+    "errors": 0,
+    "seconds": 195
+   },
+   "fresh": {
+    "tables": 30,
+    "grounded_answers": 1.0,
+    "mean_rounds": 1.57,
+    "failed_step_share": 0.231,
+    "planted_pairs": 25,
+    "recall": 0.84,
+    "confirmed_pairs": 22,
+    "confirmed_named": 0.955,
+    "false_per_null_table": 0.0,
+    "false_per_hard_null_table": 0.0,
+    "false_per_planted_table": 0.0,
+    "errors": 0,
+    "seconds": 164
+   }
+  },
+  "round2-epoch-1.5": {
+   "seen": {
+    "tables": 30,
+    "grounded_answers": 1.0,
+    "mean_rounds": 1.33,
+    "failed_step_share": 0.0,
+    "planted_pairs": 51,
+    "recall": 0.863,
+    "confirmed_pairs": 46,
+    "confirmed_named": 0.957,
+    "false_per_null_table": 0.0,
+    "false_per_hard_null_table": 0.0,
+    "false_per_planted_table": 0.0,
+    "errors": 0,
+    "seconds": 101
+   },
+   "unseen": {
+    "tables": 40,
+    "grounded_answers": 1.0,
+    "mean_rounds": 1.38,
+    "failed_step_share": 0.0,
+    "planted_pairs": 48,
+    "recall": 0.938,
+    "confirmed_pairs": 46,
+    "confirmed_named": 0.978,
+    "false_per_null_table": 0.0,
+    "false_per_hard_null_table": 0.0,
+    "false_per_planted_table": 0.0,
+    "errors": 0,
+    "seconds": 122
+   },
+   "fresh": {
+    "tables": 30,
+    "grounded_answers": 1.0,
+    "mean_rounds": 1.2,
+    "failed_step_share": 0.5,
+    "planted_pairs": 25,
+    "recall": 0.88,
+    "confirmed_pairs": 22,
+    "confirmed_named": 1.0,
+    "false_per_null_table": 0.0,
+    "false_per_hard_null_table": 0.0,
+    "false_per_planted_table": 0.0,
+    "errors": 0,
+    "seconds": 104
+   }
+  }
+ },
+ "vllm_extra": []
+}

@@ -295,4 +295,19 @@ Both changes go through the existing test suite. The two tests that scripted a m
 
 The round three sampling run should be designed to measure whether this feedback narrows the gap. The plan is to run the round two adapter on 600 new tables with seeds from 5,200,000, using the same sampling and training recipe as round two, and to score the chosen checkpoint on the full bench against the round two adapter.
 
-The 08-eval-feedback notebook was started on 2026-12-04. It compares the base model and the round two epoch-1.5 adapter on the same SEEN, UNSEEN and FRESH bench groups as eval-04.json with the confirmed pairs feedback active. The result will go in results/eval-05.json once the run finishes. If confirmed_named rises toward the 97% target on the fresh group, the feedback is working and round three sampling can begin. If it stays near the round two numbers, the feedback alone is not enough and the sampling data is the lever that matters.
+The 08-eval-feedback notebook was first pushed on 2026-12-04, but Kaggle refused it because the weekly GPU quota had run out, so it actually ran on 2026-12-09. It compares the base model and the round two epoch-1.5 adapter on the same SEEN, UNSEEN and FRESH bench groups as eval-04.json with the confirmed pairs feedback active. The result will go in results/eval-05.json once the run finishes. If confirmed_named rises toward the 97% target on the fresh group, the feedback is working and round three sampling can begin. If it stays near the round two numbers, the feedback alone is not enough and the sampling data is the lever that matters.
+
+### Missing confirmed pairs feedback, result
+
+The feedback worked. With it active, the round two epoch-1.5 adapter named 111 of the 114 confirmed pairs across the seen, unseen and fresh bench groups, which is 97.4%, up from 97 of 114 (85.1%) in eval-04.json on the same tables. Planted recall rose on every group, the mean number of rounds fell on every group, and no null or hard null table received a false pair. The base model with the same feedback moved far less, from 91 to 93 of 114, so most of the gain comes from the adapter acting on the correction.
+
+| Group | Confirmed named, eval-04 | Confirmed named, eval-05 | Recall, eval-05 | Failed steps, eval-05 | Mean rounds, eval-05 |
+| --- | --- | --- | --- | --- | --- |
+| Seen, 30 tables | 87.0% | 95.7% | 0.863 | 0% | 1.33 |
+| Unseen, 40 tables | 80.4% | 97.8% | 0.938 | 0% | 1.38 |
+| Fresh, 30 tables | 90.9% | 100% | 0.880 | 50% | 1.20 |
+
+The Phase 2 gate asks for all four targets on every bench group, so it is still not passed, although it is now close. The seen group names 95.7% of confirmed pairs, just under the 97% target. The fresh group fails half of its code steps, which breaks the 15% target. Its answers needed only 1.2 rounds on average, so there were few code steps in all and a handful of failures moves the share a long way. The failed steps in runs.jsonl show the pattern. When the correction lists pairs the model left out, the model sometimes doubts the engine and writes its own recheck with scipy, which then fails on a missing import, a column that does not exist or a Kruskal-Wallis test called with a single group.
+
+Round three of self-play is the next step, with the feedback active during sampling, so that kept runs teach the model to add the missing pairs directly without rechecking them in code. The full numbers are in results/eval-05.json.
+
