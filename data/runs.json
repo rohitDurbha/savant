@@ -1,0 +1,158 @@
+[
+ {
+  "date": "2026-11-05",
+  "notebook": "00-baseline, versions 1 and 2",
+  "reason": "First baseline, cancelled because the time split hid trends and version 2 was started by mistake",
+  "state": "bad"
+ },
+ {
+  "date": "2026-11-05",
+  "notebook": "00-baseline, version 3",
+  "reason": "Baseline with the interleaved time split, failed with out of memory after five tables",
+  "state": "bad"
+ },
+ {
+  "date": "2026-11-05",
+  "notebook": "00-baseline, version 4",
+  "reason": "Failed in its first minute because it mounted the previous dataset version",
+  "state": "bad"
+ },
+ {
+  "date": "2026-11-05",
+  "notebook": "00-baseline, version 5",
+  "reason": "Completed, results in results/baseline-00.json",
+  "state": "ok"
+ },
+ {
+  "date": "2026-11-09",
+  "notebook": "00-baseline, version 6",
+  "reason": "Completed, blind and guided results in results/baseline-01.json",
+  "state": "ok"
+ },
+ {
+  "date": "2026-11-10",
+  "notebook": "01-real, version 1",
+  "reason": "Completed, exposed six problems listed in PLAN.md, results in results/real-01.json",
+  "state": "ok"
+ },
+ {
+  "date": "2026-11-10",
+  "notebook": "01-real, version 2",
+  "reason": "Completed, results in results/real-02.json",
+  "state": "ok"
+ },
+ {
+  "date": "2026-11-10",
+  "notebook": "02-reports, version 1",
+  "reason": "Completed, CDC table missed as long, range placeholder zeros noted",
+  "state": "ok"
+ },
+ {
+  "date": "2026-11-10",
+  "notebook": "02-reports, version 2",
+  "reason": "Completed, CDC table analyzed by measure, counts noted as a problem",
+  "state": "ok"
+ },
+ {
+  "date": "2026-11-10",
+  "notebook": "03-finetune, version 1",
+  "reason": "First LoRA pilot, failed before training because the image had an old torchao that peft refuses, after the generator kept 357 of 358 conversations",
+  "state": "bad"
+ },
+ {
+  "date": "2026-11-10",
+  "notebook": "03-finetune, version 2",
+  "reason": "Completed, adapter trained, guided recall fell below the base model, results in results/finetune-01.json",
+  "state": "ok"
+ },
+ {
+  "date": "2026-11-10",
+  "notebook": "03-finetune, version 3",
+  "reason": "Completed, adapter fell behind the base model in guided mode after learning the planted mistakes, results in results/finetune-02.json",
+  "state": "ok"
+ },
+ {
+  "date": "2026-11-10",
+  "notebook": "04-guided, version 1",
+  "reason": "Completed, failed steps fell to 31% and date errors vanished, but two hard null tables gave many false pairs, results in results/guided-01.json",
+  "state": "ok"
+ },
+ {
+  "date": "2026-11-10",
+  "notebook": "04-guided, version 2",
+  "reason": "Completed, no false pairs on null or hard null tables and recall 0.784, results in results/guided-02.json",
+  "state": "ok"
+ },
+ {
+  "date": "2026-11-10",
+  "notebook": "05-selfplay, version 1",
+  "reason": "Completed probe, vLLM ran on both T4 cards at 745 runs per hour and kept 71 of 96 runs, results in results/selfplay-probe.json",
+  "state": "ok"
+ },
+ {
+  "date": "2026-11-10",
+  "notebook": "05-selfplay, version 2",
+  "reason": "Completed, kept 1,482 of 2,000 runs and chose 621 conversations from 462 tables, results in results/selfplay-full.json",
+  "state": "ok"
+ },
+ {
+  "date": "2026-11-11",
+  "notebook": "06-train, version 1",
+  "reason": "Completed, held-out loss fell from 0.20 to 0.116 over two epochs in 2.6 hours, results in results/train-03.json",
+  "state": "ok"
+ },
+ {
+  "date": "2026-11-11",
+  "notebook": "07-eval, version 1",
+  "reason": "Stopped after the base model, because the newest peft refused to import beside the torchao that Kaggle preinstalls",
+  "state": "bad"
+ },
+ {
+  "date": "2026-11-11",
+  "notebook": "07-eval, version 2",
+  "reason": "Stopped after the base model again, because the engine process of the first vLLM server outlived it and still held the GPU when the merged checkpoint started",
+  "state": "bad"
+ },
+ {
+  "date": "2026-11-11",
+  "notebook": "07-eval, version 3",
+  "reason": "Completed, chose the epoch 1.0 checkpoint, which beat the base model on seen and unseen bench tables but missed the Phase 2 gate, results in results/eval-03.json",
+  "state": "ok"
+ },
+ {
+  "date": "2026-11-11",
+  "notebook": "05-selfplay, version 3",
+  "reason": "Completed round two from the round one adapter, kept 1,933 of 2,400 runs and chose 722 conversations from 550 tables, results in results/selfplay-round2.json",
+  "state": "ok"
+ },
+ {
+  "date": "2026-11-11",
+  "notebook": "06-train, version 2",
+  "reason": "Completed round two training, held-out loss fell from 0.20 to 0.078 over two epochs in 3.1 hours, results in results/train-04.json",
+  "state": "ok"
+ },
+ {
+  "date": "2026-11-12",
+  "notebook": "07-eval, version 4",
+  "reason": "Completed, chose the round two checkpoint at epoch 1.5, which named no false pair on any null table and needed the fewest rounds but still missed the 97% target for confirmed pairs, results in results/eval-04.json",
+  "state": "ok"
+ },
+ {
+  "date": "2026-12-04",
+  "notebook": "08-eval-feedback, version 1",
+  "reason": "Never started, because Kaggle refused the push after the weekly GPU quota of 30 hours ran out, while the workflow still reported success",
+  "state": "bad"
+ },
+ {
+  "date": "2026-12-09",
+  "notebook": "08-eval-feedback, version 1",
+  "reason": "Completed, with the missing confirmed pairs feedback the round two adapter named 111 of 114 confirmed pairs across the three bench groups, up from 97 in eval-04, with no false pair on any null table, results in results/eval-05.json",
+  "state": "ok"
+ },
+ {
+  "date": "2026-12-10",
+  "notebook": "05-selfplay, version 4",
+  "reason": "Pending, round three sampling from the round two epoch-1.5 adapter with seeds from 5,200,000, feedback active during sampling",
+  "state": "wait"
+ }
+]

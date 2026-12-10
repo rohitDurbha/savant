@@ -1,0 +1,57 @@
+{
+ "pyodide": "314.0.8",
+ "wheel": "wheel/savant-0.1.0-py3-none-any.whl",
+ "demos": [
+  {
+   "id": "plant-000",
+   "label": "Planted table A",
+   "about": "2,000 orders with three planted relationships",
+   "file": "demo/plant-000.csv",
+   "truth": "demo/plant-000.truth.json",
+   "planted": 3
+  },
+  {
+   "id": "plant-001",
+   "label": "Planted table B",
+   "about": "2,000 orders with three different planted relationships",
+   "file": "demo/plant-001.csv",
+   "truth": "demo/plant-001.truth.json",
+   "planted": 3
+  },
+  {
+   "id": "null-000",
+   "label": "Null table",
+   "about": "2,000 orders where no two columns are related",
+   "file": "demo/null-000.csv",
+   "truth": "demo/null-000.truth.json",
+   "planted": 0
+  },
+  {
+   "id": "hard-null-000",
+   "label": "Hard null table",
+   "about": "Repeat customers, drifting sensors, heavy tails and no real relationship",
+   "file": "demo/hard-null-000.csv",
+   "truth": "demo/hard-null-000.truth.json",
+   "planted": 0
+  }
+ ],
+ "public": [
+  {
+   "label": "Seattle weather",
+   "url": "https://cdn.jsdelivr.net/npm/vega-datasets@2.8.0/data/seattle-weather.csv",
+   "about": "Daily rain, wind and temperature from 2012 to 2015"
+  },
+  {
+   "label": "Cars",
+   "url": "https://cdn.jsdelivr.net/npm/vega-datasets@2.8.0/data/cars.json",
+   "about": "406 cars from 1970 to 1982, too small to confirm anything"
+  },
+  {
+   "label": "Palmer penguins",
+   "url": "https://cdn.jsdelivr.net/npm/vega-datasets@2.8.0/data/penguins.json",
+   "about": "Body measurements of three penguin species in Antarctica"
+  }
+ ],
+ "commit": "2a3f85e",
+ "built": "2026-12-10 23:30 UTC"
+}

@@ -1,0 +1,514 @@
+{
+ "latest": {
+  "named": 111,
+  "confirmed": 114,
+  "tables": 100,
+  "groups": {
+   "seen": {
+    "tables": 30,
+    "recall": 0.863,
+    "confirmed_named": 0.957,
+    "failed_step_share": 0.0,
+    "mean_rounds": 1.33,
+    "false_per_null_table": 0.0,
+    "false_per_hard_null_table": 0.0
+   },
+   "unseen": {
+    "tables": 40,
+    "recall": 0.938,
+    "confirmed_named": 0.978,
+    "failed_step_share": 0.0,
+    "mean_rounds": 1.38,
+    "false_per_null_table": 0.0,
+    "false_per_hard_null_table": 0.0
+   },
+   "fresh": {
+    "tables": 30,
+    "recall": 0.88,
+    "confirmed_named": 1.0,
+    "failed_step_share": 0.5,
+    "mean_rounds": 1.2,
+    "false_per_null_table": 0.0,
+    "false_per_hard_null_table": 0.0
+   }
+  }
+ },
+ "journey": [
+  {
+   "date": "Nov 9",
+   "name": "Untrained, guided",
+   "slice": "Blind and guided baseline, 10 tables",
+   "tables": null,
+   "recall": 0.7,
+   "confirmed_named": null,
+   "failed_step_share": 0.286,
+   "mean_rounds": 2.5,
+   "false_per_null_table": 0.0,
+   "false_per_hard_null_table": 0.0
+  },
+  {
+   "date": "Nov 10",
+   "name": "Better prompts",
+   "slice": "Guided fixes, 30 tables",
+   "tables": 30,
+   "recall": 0.784,
+   "confirmed_named": null,
+   "failed_step_share": 0.333,
+   "mean_rounds": 2.833,
+   "false_per_null_table": 0.0,
+   "false_per_hard_null_table": 0.0
+  },
+  {
+   "date": "Nov 10",
+   "name": "First adapter",
+   "slice": "LoRA pilot, 10 tables",
+   "tables": 10,
+   "recall": 0.364,
+   "confirmed_named": null,
+   "failed_step_share": 0.32,
+   "mean_rounds": 4.2,
+   "false_per_null_table": 0.0,
+   "false_per_hard_null_table": 0.0
+  },
+  {
+   "date": "Nov 10",
+   "name": "Second adapter",
+   "slice": "Learned the planted mistakes, 30 tables",
+   "tables": 30,
+   "recall": 0.275,
+   "confirmed_named": null,
+   "failed_step_share": 0.533,
+   "mean_rounds": 5.5,
+   "false_per_null_table": 0.0,
+   "false_per_hard_null_table": 0.0
+  },
+  {
+   "date": "Nov 11",
+   "name": "Self-play one",
+   "slice": "Unseen bench, 40 tables",
+   "tables": 40,
+   "recall": 0.792,
+   "confirmed_named": 0.826,
+   "failed_step_share": 0.083,
+   "mean_rounds": 2.2,
+   "false_per_null_table": 0.1,
+   "false_per_hard_null_table": 0.0
+  },
+  {
+   "date": "Nov 12",
+   "name": "Self-play two",
+   "slice": "Fresh bench, 30 tables",
+   "tables": 30,
+   "recall": 0.8,
+   "confirmed_named": 0.909,
+   "failed_step_share": 0.125,
+   "mean_rounds": 1.87,
+   "false_per_null_table": 0.0,
+   "false_per_hard_null_table": 0.0
+  },
+  {
+   "date": "Dec 9",
+   "name": "Pair feedback",
+   "slice": "Same fresh bench, 30 tables",
+   "tables": 30,
+   "recall": 0.88,
+   "confirmed_named": 1.0,
+   "failed_step_share": 0.5,
+   "mean_rounds": 1.2,
+   "false_per_null_table": 0.0,
+   "false_per_hard_null_table": 0.0
+  }
+ ],
+ "fresh": {
+  "base": {
+   "tables": 30,
+   "recall": 0.64,
+   "confirmed_named": 0.727,
+   "failed_step_share": 0.271,
+   "mean_rounds": 3.1,
+   "false_per_null_table": 0.0,
+   "false_per_hard_null_table": 0.0
+  },
+  "round1": {
+   "tables": 30,
+   "recall": 0.8,
+   "confirmed_named": 0.909,
+   "failed_step_share": 0.311,
+   "mean_rounds": 2.63,
+   "false_per_null_table": 0.0,
+   "false_per_hard_null_table": 3.3
+  },
+  "round2": {
+   "tables": 30,
+   "recall": 0.8,
+   "confirmed_named": 0.909,
+   "failed_step_share": 0.125,
+   "mean_rounds": 1.87,
+   "false_per_null_table": 0.0,
+   "false_per_hard_null_table": 0.0
+  },
+  "feedback": {
+   "tables": 30,
+   "recall": 0.88,
+   "confirmed_named": 1.0,
+   "failed_step_share": 0.5,
+   "mean_rounds": 1.2,
+   "false_per_null_table": 0.0,
+   "false_per_hard_null_table": 0.0
+  }
+ },
+ "losses": {
+  "Round one": {
+   "curve": [
+    [
+     5,
+     0.1724
+    ],
+    [
+     10,
+     0.128
+    ],
+    [
+     15,
+     0.1271
+    ],
+    [
+     20,
+     0.1475
+    ],
+    [
+     25,
+     0.1268
+    ],
+    [
+     30,
+     0.153
+    ],
+    [
+     35,
+     0.1203
+    ],
+    [
+     40,
+     0.1118
+    ],
+    [
+     45,
+     0.1205
+    ],
+    [
+     50,
+     0.1408
+    ],
+    [
+     55,
+     0.1197
+    ],
+    [
+     60,
+     0.1282
+    ],
+    [
+     65,
+     0.113
+    ],
+    [
+     70,
+     0.1143
+    ],
+    [
+     75,
+     0.1076
+    ],
+    [
+     80,
+     0.0955
+    ],
+    [
+     85,
+     0.0979
+    ],
+    [
+     90,
+     0.1078
+    ],
+    [
+     95,
+     0.0994
+    ],
+    [
+     100,
+     0.1296
+    ],
+    [
+     105,
+     0.1066
+    ],
+    [
+     110,
+     0.091
+    ],
+    [
+     115,
+     0.0993
+    ],
+    [
+     120,
+     0.1139
+    ],
+    [
+     125,
+     0.0987
+    ],
+    [
+     130,
+     0.1106
+    ],
+    [
+     135,
+     0.0972
+    ],
+    [
+     140,
+     0.0944
+    ],
+    [
+     142,
+     0.1045
+    ]
+   ],
+   "checkpoints": [
+    {
+     "name": "epoch-0.5",
+     "step": 36,
+     "held_out_loss": 0.1273
+    },
+    {
+     "name": "epoch-1.0",
+     "step": 71,
+     "held_out_loss": 0.1235
+    },
+    {
+     "name": "epoch-1.5",
+     "step": 106,
+     "held_out_loss": 0.1182
+    },
+    {
+     "name": "epoch-2.0",
+     "step": 142,
+     "held_out_loss": 0.1163
+    }
+   ],
+   "hours": 2.6
+  },
+  "Round two": {
+   "curve": [
+    [
+     5,
+     0.17
+    ],
+    [
+     10,
+     0.1428
+    ],
+    [
+     15,
+     0.1076
+    ],
+    [
+     20,
+     0.1053
+    ],
+    [
+     25,
+     0.1267
+    ],
+    [
+     30,
+     0.0883
+    ],
+    [
+     35,
+     0.1163
+    ],
+    [
+     40,
+     0.1115
+    ],
+    [
+     45,
+     0.0964
+    ],
+    [
+     50,
+     0.1048
+    ],
+    [
+     55,
+     0.0878
+    ],
+    [
+     60,
+     0.0869
+    ],
+    [
+     65,
+     0.0924
+    ],
+    [
+     70,
+     0.099
+    ],
+    [
+     75,
+     0.0995
+    ],
+    [
+     80,
+     0.0813
+    ],
+    [
+     85,
+     0.0784
+    ],
+    [
+     90,
+     0.0727
+    ],
+    [
+     95,
+     0.0692
+    ],
+    [
+     100,
+     0.0635
+    ],
+    [
+     105,
+     0.08
+    ],
+    [
+     110,
+     0.0703
+    ],
+    [
+     115,
+     0.0845
+    ],
+    [
+     120,
+     0.0833
+    ],
+    [
+     125,
+     0.0783
+    ],
+    [
+     130,
+     0.0698
+    ],
+    [
+     135,
+     0.0717
+    ],
+    [
+     140,
+     0.0591
+    ],
+    [
+     145,
+     0.0771
+    ],
+    [
+     150,
+     0.0726
+    ],
+    [
+     155,
+     0.081
+    ],
+    [
+     160,
+     0.0619
+    ],
+    [
+     162,
+     0.0749
+    ]
+   ],
+   "checkpoints": [
+    {
+     "name": "epoch-0.5",
+     "step": 40,
+     "held_out_loss": 0.0922
+    },
+    {
+     "name": "epoch-1.0",
+     "step": 81,
+     "held_out_loss": 0.082
+    },
+    {
+     "name": "epoch-1.5",
+     "step": 122,
+     "held_out_loss": 0.0809
+    },
+    {
+     "name": "epoch-2.0",
+     "step": 162,
+     "held_out_loss": 0.0782
+    }
+   ],
+   "hours": 3.1
+  }
+ },
+ "selfplay": [
+  {
+   "label": "Probe",
+   "tables": 24,
+   "kept_share": 0.74,
+   "failed_step_share": 0.265,
+   "fidelity": 0.859,
+   "chosen": 31
+  },
+  {
+   "label": "Round one",
+   "tables": 500,
+   "kept_share": 0.741,
+   "failed_step_share": 0.274,
+   "fidelity": 0.796,
+   "chosen": 621
+  },
+  {
+   "label": "Round two",
+   "tables": 600,
+   "kept_share": 0.805,
+   "failed_step_share": 0.217,
+   "fidelity": 0.838,
+   "chosen": 722
+  }
+ ],
+ "engine": {
+  "phase0": {
+   "recall": 0.882,
+   "hard_null_any": 2,
+   "null_any": 0
+  },
+  "phase1": {
+   "recall": 0.9193548387096774,
+   "hard_null_any": 1,
+   "null_any": 0
+  },
+  "recall_by_kind": {
+   "association": 0.92,
+   "correlation": 1.0,
+   "segment": 0.84,
+   "shift": 0.818,
+   "trend": 1.0
+  },
+  "leaks_flagged": "26 of 26",
+  "seconds": 30,
+  "null_files": 50,
+  "hard_null_files": 50
+ },
+ "chosen": "round2-epoch-1.5"
+}
