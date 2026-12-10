@@ -1,36 +1,40 @@
-// Page logic for the Savant demo. The engine itself runs in worker.js.
+// The Try page. The engine itself runs in worker.js under Pyodide.
+import { initChrome, el, ticker, css, splitWords } from "./common.js";
+import { Sieve, countsFromResult, GATES } from "./sieve.js";
+
 const $ = (sel) => document.querySelector(sel);
 const statusEl = $("#status");
 const output = $("#output");
-const dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+const sieve = new Sieve($("#sieve"));
+const charts = [];
 
 let worker = null;
 let ready = false;
 let pending = null;
 let nextId = 1;
+let activeTile = null;
+
+// An example run so the hero shows the idea before the engine has loaded.
+const EXAMPLE = { tests: 123, gates: [109, 6, 1, 2, 1, 1], kept: 3, leads: 0 };
 
 function setStatus(text, isError = false) {
   statusEl.textContent = text;
   statusEl.classList.toggle("error", isError);
-  document.body.dataset.state = isError ? "error" : ready ? "ready" : "loading";
 }
 
-function el(tag, attrs = {}, ...children) {
-  const node = document.createElement(tag);
-  for (const [k, v] of Object.entries(attrs)) {
-    if (k === "class") node.className = v;
-    else if (k === "text") node.textContent = v;
-    else node.setAttribute(k, v);
-  }
-  for (const c of children.flat()) {
-    if (c == null) continue;
-    node.append(c instanceof Node ? c : document.createTextNode(String(c)));
-  }
-  return node;
+function setState(state) {
+  document.body.dataset.state = state;
 }
 
 function setBusy(busy) {
-  document.querySelectorAll("button, input").forEach((b) => (b.disabled = busy || !ready));
+  document.querySelectorAll(".tile, #url-form button, #url, #file").forEach((b) => (b.disabled = busy || !ready));
+  setState(!ready ? document.body.dataset.state : busy ? "busy" : "ready");
+}
+
+function markTile(tile) {
+  document.querySelectorAll(".tile").forEach((t) => t.classList.remove("running", "chosen"));
+  activeTile = tile;
+  if (tile) tile.classList.add("running");
 }
 
 function analyze(bytes, name, truth = null, label = name) {
@@ -38,14 +42,19 @@ function analyze(bytes, name, truth = null, label = name) {
   const id = nextId++;
   pending = { id, label, started: performance.now() };
   setBusy(true);
-  setStatus(`Analyzing ${label}…`);
-  output.hidden = true;
+  setStatus(`Analyzing ${label}`);
+  sieve.scan(`Reading ${label}`);
+  $("#sieve-label").textContent = `Running ${label}`;
+  $("#sieve-hint").textContent = "Cleaning, then testing every pair of columns";
+  if (window.innerWidth < 960) $("#sieve").scrollIntoView({ behavior: "smooth", block: "center" });
+  else window.scrollTo({ top: 0, behavior: "smooth" });
   worker.postMessage({ type: "run", id, bytes, name, truth }, [bytes.buffer]);
 }
 
 async function fetchTable(url, label, truthUrl = null) {
   try {
-    setStatus(`Fetching ${label}…`);
+    setStatus(`Fetching ${label}`);
+    setBusy(true);
     const res = await fetch(url);
     if (!res.ok) throw new Error(`the server answered ${res.status}`);
     const bytes = new Uint8Array(await res.arrayBuffer());
@@ -55,9 +64,10 @@ async function fetchTable(url, label, truthUrl = null) {
   } catch (err) {
     const hint =
       err instanceof TypeError
-        ? " The server may not allow cross-origin requests. Download the file and choose it under Your own file instead."
+        ? " The server may block requests from other sites. Download the file and drop it in instead."
         : "";
-    setStatus(`Could not fetch ${label}: ${err.message}.${hint}`, true);
+    setStatus(`Could not fetch ${label} because ${err.message}.${hint}`, true);
+    markTile(null);
     setBusy(false);
   }
 }
@@ -65,234 +75,460 @@ async function fetchTable(url, label, truthUrl = null) {
 function fmt(x, digits = 2) {
   if (x == null) return "–";
   if (typeof x !== "number") return String(x);
-  return Number.isInteger(x) ? String(x) : x.toFixed(digits);
+  return Number.isInteger(x) ? x.toLocaleString() : x.toFixed(digits);
 }
 
-function pct(x) {
-  return x == null ? "–" : `${Math.round(x * 100)}%`;
+// ---------- charts ----------
+
+function theme() {
+  const ink = css("--ink");
+  const mute = css("--mute");
+  const line = css("--line");
+  const font = css("--font");
+  return {
+    background: null,
+    font,
+    view: { stroke: null },
+    axis: {
+      labelColor: mute,
+      titleColor: mute,
+      gridColor: line,
+      gridDash: [2, 4],
+      domainColor: line,
+      tickColor: line,
+      labelFont: font,
+      titleFont: font,
+      titleFontWeight: 500,
+      labelFontSize: 12,
+      titleFontSize: 12,
+    },
+    legend: { labelColor: mute, titleColor: mute, labelFont: font, titleFont: font },
+    title: { color: ink, font },
+    range: {
+      category: [css("--keep"), css("--found"), css("--lead"), css("--drop"), "#c9b6f2", "#9fd4ef", mute],
+      ramp: [css("--keep-soft"), css("--keep-ink")],
+      heatmap: [css("--keep-soft"), css("--keep-ink")],
+    },
+    mark: { color: css("--keep") },
+    bar: { color: css("--keep"), cornerRadiusEnd: 4 },
+    point: { color: css("--keep-ink"), filled: true, opacity: 0.55, size: 26 },
+    circle: { color: css("--keep-ink"), opacity: 0.55 },
+    line: { color: css("--keep-ink"), strokeWidth: 2.2 },
+    area: { color: css("--keep") },
+    rect: { color: css("--keep") },
+    tick: { color: css("--keep-ink") },
+    rule: { color: mute },
+  };
 }
 
-function chart(spec, holder) {
+// The engine's specs carry their own blue accent, so swap it for the page palette.
+function recolor(node) {
+  if (Array.isArray(node)) return node.map(recolor);
+  if (node && typeof node === "object") {
+    const out = {};
+    for (const [k, v] of Object.entries(node)) {
+      if (k === "scheme" && v === "blues") {
+        out.range = [css("--keep-soft"), css("--keep-ink")];
+        continue;
+      }
+      out[k] = recolor(v);
+    }
+    return out;
+  }
+  if (typeof node === "string") {
+    const low = node.toLowerCase();
+    if (low === "#2f6fdf") return css("--keep-ink");
+    if (low === "#9aa3ad") return css("--drop");
+  }
+  return node;
+}
+
+function embed(spec, holder) {
   if (!spec || !window.vegaEmbed) return;
-  const s = { ...spec, background: "transparent" };
+  const base = recolor(spec);
+  const s = { ...base, background: "transparent", config: { ...(base.config || {}), ...theme() } };
+  if (typeof s.width === "number" && !s.hconcat && !s.vconcat && !s.concat && !s.facet && !s.repeat) {
+    s.width = "container";
+    s.autosize = { type: "fit-x", contains: "padding" };
+  }
+  holder.replaceChildren();
   window
-    .vegaEmbed(holder, s, { actions: false, theme: dark ? "dark" : undefined, renderer: "svg" })
-    .catch((e) => holder.append(el("p", { class: "hint", text: `Chart could not render: ${e.message}` })));
+    .vegaEmbed(holder, s, { actions: false, renderer: "svg" })
+    .catch((e) => holder.append(el("p", { class: "empty", text: `This chart could not be drawn because ${e.message}` })));
 }
 
-function insightList(items, statusTag) {
-  return items.map((ins) => {
+document.addEventListener("themechange", () => charts.forEach(({ spec, holder }) => embed(spec, holder)));
+
+function insightCards(items, lead = false) {
+  return items.map((ins, i) => {
     const holder = el("div", { class: "chart" });
+    const cols = (ins.columns || []).map((c) => el("span", { class: "chip", text: c }));
     const node = el(
-      "div",
-      { class: "insight" },
-      el("h4", {}, ins.headline, statusTag ? el("span", { class: "tag warn", text: "lead" }) : null),
-      ins.related.length ? el("div", { class: "related" }, "Related: ", ins.related.join(" ")) : null,
+      "article",
+      { class: `insight${lead ? " lead-card" : ""}`, style: `animation-delay:${120 + i * 90}ms` },
+      el("div", { class: "cols" }, lead ? el("span", { class: "chip lead", text: "Unconfirmed lead" }) : el("span", { class: "chip keep", text: "Confirmed" }), cols),
+      el("h4", { text: ins.headline }),
+      ins.related && ins.related.length ? el("p", { class: "related", text: `Also linked ${ins.related.join(" ")}` }) : null,
       holder,
     );
-    queueMicrotask(() => chart(ins.spec, holder));
+    if (ins.spec) {
+      charts.push({ spec: ins.spec, holder });
+      queueMicrotask(() => embed(ins.spec, holder));
+    }
     return node;
   });
 }
 
-function table(headers, rows, numeric = []) {
+function dataTable(headers, rows, numeric = []) {
   return el(
     "div",
     { class: "table-wrap" },
     el(
       "table",
       {},
-      el("thead", {}, el("tr", {}, headers.map((h, i) => el("th", { class: numeric.includes(i) ? "num" : "" }, h)))),
-      el(
-        "tbody",
-        {},
-        rows.map((r) => el("tr", {}, r.map((c, i) => el("td", { class: numeric.includes(i) ? "num" : "" }, c)))),
-      ),
+      el("thead", {}, el("tr", {}, headers.map((h, i) => el("th", { class: numeric.includes(i) ? "num" : null }, h)))),
+      el("tbody", {}, rows.map((r) => el("tr", {}, r.map((c, i) => el("td", { class: numeric.includes(i) ? "num" : null }, c))))),
     ),
   );
 }
 
+const STATUS_WORDS = {
+  confirmed: "Confirmed",
+  leakage: "Likely leakage",
+  explained_by_time: "Explained by time",
+  zero_artifact: "Rests on blank zeros",
+  exploratory: "Unconfirmed lead",
+};
+
+// ---------- results ----------
+
 function render(result, label, ms) {
+  charts.length = 0;
   output.replaceChildren();
   if (result.error) {
     setStatus(result.error, true);
+    sieve.counts = null;
+    sieve.mode = "idle";
+    sieve.dots = [];
+    sieve.draw();
     return;
   }
-  const facts = el(
-    "div",
-    { class: "facts" },
-    el("span", {}, el("b", { text: result.rows.toLocaleString() }), " rows"),
-    el("span", {}, el("b", { text: result.columns }), " columns"),
-    result.tests != null ? el("span", {}, el("b", { text: result.tests }), " tests run") : null,
-    el("span", {}, el("b", { text: (ms / 1000).toFixed(1) }), " seconds in your browser"),
+
+  const counts = result.measures ? null : countsFromResult(result);
+  const kept = result.measures
+    ? result.measures.reduce((a, m) => a + m.insights.length, 0)
+    : (result.findings || []).filter((f) => f.status === "confirmed").length;
+
+  if (counts) sieve.play(counts);
+  else sieve.play({ tests: result.tests || kept, gates: [Math.max(0, (result.tests || kept) - kept), 0, 0, 0, 0, 0], kept, leads: 0 });
+  $("#sieve-label").textContent = label;
+  $("#sieve-hint").textContent = `${fmt(result.tests || 0)} tests in ${(ms / 1000).toFixed(1)} seconds`;
+
+  const secs = (ms / 1000).toFixed(1);
+  output.append(
+    el(
+      "div",
+      { class: "result-title" },
+      el("h2", { text: label }),
+      el("p", { text: `${fmt(result.rows)} rows and ${fmt(result.columns)} columns, analyzed in ${secs} seconds inside your browser` }),
+    ),
   );
-  output.append(el("h3", { text: label }), facts);
+
+  const tests = result.tests ?? 0;
+  const leadCount = (result.leads || []).length;
+  let sentence;
+  if (kept > 0)
+    sentence = [`Savant ran ${fmt(tests)} tests on this table and `, el("b", { text: `${kept} finding${kept === 1 ? "" : "s"} held up` }), ` through every check.`];
+  const cards = result.insights ? result.insights.length : kept;
+  if (kept > 0 && cards > 0 && cards < kept) sentence.push(` Findings that share a column are grouped, so they appear as ${cards} insight${cards === 1 ? "" : "s"} below.`);
+  else if (leadCount > 0)
+    sentence = [`Savant ran ${fmt(tests)} tests. The table is too small to confirm anything, so it shows `, el("b", { text: `${leadCount} lead${leadCount === 1 ? "" : "s"}` }), " worth a second look instead."];
+  else sentence = [`Savant ran ${fmt(tests)} tests and `, el("b", { text: "nothing held up" }), ", so it reports nothing rather than guessing."];
+  output.append(el("p", { class: "headline" }, sentence));
+
+  const stat = (value, text, cls = "", digits = 0) => {
+    const b = el("b", { text: "0" });
+    queueMicrotask(() => ticker(b, value, { digits }));
+    return el("div", { class: `stat ${cls}` }, b, el("span", { text }));
+  };
+  const statCard = el(
+    "div",
+    { class: "card" },
+    el("h3", { text: "The run in numbers" }),
+    el("p", { class: "note", text: "Every number here comes from code that ran in this tab." }),
+    el(
+      "div",
+      { class: "stats" },
+      stat(result.rows, "Rows read"),
+      stat(result.columns, "Columns"),
+      stat(tests, "Tests run"),
+      stat(kept, kept === 1 ? "Finding kept" : "Findings kept", "keep"),
+    ),
+  );
+  const overview = el("div", { class: "overview" });
+  if (counts && counts.tests > 0) {
+    const max = Math.max(1, counts.tests);
+    const row = (cls, labelText, n, i) =>
+      el(
+        "li",
+        { class: `${cls}${n === 0 ? " zero" : ""}` },
+        el("span", { class: "lbl", text: labelText }),
+        el("span", { class: "track" }, el("span", { class: "fill", style: `--w:${Math.max(n ? 1.5 : 0, (n / max) * 100)}%;--i:${i}` })),
+        el("span", { class: "n", text: fmt(n) }),
+      );
+    overview.append(
+      el(
+        "div",
+        { class: "card" },
+        el("h3", { text: "Where the tests went" }),
+        el("p", { class: "note", text: "Each check removes the tests that fail it. Gold is what survived all of them." }),
+        el(
+          "ol",
+          { class: "funnel" },
+          row("total", "Tests run", counts.tests, 0),
+          GATES.map((g, i) => row("", g.label, counts.gates[i], i + 1)),
+          counts.leads ? row("leads", "Leads, not confirmed", counts.leads, 7) : null,
+          row("kept", "Held up", counts.kept, 8),
+        ),
+      ),
+      statCard,
+    );
+  } else overview.append(statCard);
+  output.append(overview);
 
   if (result.truth) {
     const t = result.truth;
+    const share = t.planted ? t.found / t.planted : t.false_findings === 0 ? 1 : 0;
+    const R = 26;
+    const C = 2 * Math.PI * R;
+    const ring = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    ring.setAttribute("viewBox", "0 0 64 64");
+    ring.setAttribute("class", "ring");
+    ring.setAttribute("aria-hidden", "true");
+    ring.innerHTML = `<circle class="track" cx="32" cy="32" r="${R}"/><circle class="fill" cx="32" cy="32" r="${R}" stroke-dasharray="${C}" stroke-dashoffset="${C}"/>`;
+    requestAnimationFrame(() => requestAnimationFrame(() => (ring.querySelector(".fill").style.strokeDashoffset = String(C * (1 - share)))));
+    const falseText = `${t.false_findings} false finding${t.false_findings === 1 ? "" : "s"}`;
     const summary =
       t.planted === 0
-        ? `No relationship was planted in this table. The engine reported ${t.false_findings} false finding${t.false_findings === 1 ? "" : "s"}.`
-        : `The engine found ${t.found} of ${t.planted} planted relationships and reported ${t.false_findings} false finding${t.false_findings === 1 ? "" : "s"}.`;
-    output.append(el("h3", { text: "Score against the planted truth" }), el("p", { text: summary }));
-    if (t.plants.length) {
-      output.append(
-        table(
-          ["Planted", "Columns", "Strength", "Found"],
-          t.plants.map((p) => [
-            p.kind,
-            p.columns.join(" and "),
-            fmt(p.strength),
-            el("span", { class: `tag ${p.found ? "good" : "bad"}`, text: p.found ? "found" : "missed" }),
-          ]),
-          [2],
+        ? `Nothing was planted in this table, and Savant reported ${falseText}. Staying quiet is the right answer here.`
+        : `Savant found ${t.found} of the ${t.planted} relationships planted in this table and reported ${falseText}.`;
+    output.append(
+      el(
+        "div",
+        { class: `verdict${share < 1 ? " miss" : ""}` },
+        ring,
+        el(
+          "div",
+          {},
+          el("span", { class: "key", text: "Graded against the hidden answer key" }),
+          el("p", { text: summary }),
+          t.plants.length
+            ? el(
+                "div",
+                { class: "plants" },
+                t.plants.map((p) =>
+                  el("span", { class: `chip ${p.found ? "found" : "missed"}`, text: `${p.found ? "Found" : "Missed"} ${p.kind} in ${p.columns.join(" and ")}` }),
+                ),
+              )
+            : null,
         ),
-      );
-    }
+      ),
+    );
   }
 
   if (result.measures) {
-    output.append(el("p", { class: "hint", text: `This is a ${result.layout}, so each measure is analyzed on its own.` }));
+    output.append(
+      el("h3", { class: "subhead", text: "What Savant found" }),
+      el("p", { class: "note", text: `This is a ${result.layout}, so Savant analyzed each measure on its own.` }),
+    );
     for (const m of result.measures) {
-      output.append(el("h3", { text: m.measure }));
-      if (m.notes.length) output.append(el("p", { class: "hint", text: m.notes.join("; ") }));
-      output.append(...(m.insights.length ? insightList(m.insights) : [el("p", { text: "No finding survived the checks." })]));
+      output.append(el("h3", { class: "subhead", text: m.measure }));
+      if (m.notes.length) output.append(el("p", { class: "note", text: m.notes.join(". ") }));
+      output.append(
+        m.insights.length
+          ? el("div", { class: "insights" }, insightCards(m.insights))
+          : el("p", { class: "empty", text: "No finding for this measure survived the checks." }),
+      );
     }
   } else {
-    output.append(el("h3", { text: "Insights" }));
-    if (result.insights.length) output.append(...insightList(result.insights));
+    output.append(el("h3", { class: "subhead", text: "What held up" }));
+    if (result.insights.length) output.append(el("div", { class: "insights" }, insightCards(result.insights)));
     else
       output.append(
         el("p", {
+          class: "empty",
           text: result.confirmed_split
-            ? "No finding survived the checks."
-            : "Nothing could be confirmed, because the table is too small to hold rows back for a check.",
+            ? "No relationship in this table survived the checks, so Savant reports nothing rather than guessing."
+            : "This table is too small to hold rows back for a second check, so nothing could be confirmed.",
         }),
       );
     if (result.leads && result.leads.length) {
       output.append(
-        el("h3", { text: "Leads that could not be confirmed" }),
-        el("p", { class: "hint", text: result.leads_note }),
-        ...insightList(result.leads, true),
+        el("h3", { class: "subhead", text: "Leads worth a second look" }),
+        el("p", { class: "note", text: result.leads_note }),
+        el("div", { class: "insights" }, insightCards(result.leads, true)),
       );
     }
     if (result.findings && result.findings.length) {
-      const d = el("details", {}, el("summary", { text: `Every guarded finding (${result.findings.length})` }));
-      d.append(
-        table(
-          ["Status", "Kind", "Columns", "Effect", "p", "Note"],
-          result.findings.map((f) => [
-            f.status.replaceAll("_", " "),
-            f.kind,
-            f.columns.join(", "),
-            `${f.effect_name} ${fmt(f.effect, 3)}`,
-            fmt(f.p_value, 3),
-            f.note,
-          ]),
-          [4],
+      output.append(
+        el(
+          "details",
+          { class: "more" },
+          el("summary", { text: `Every finding that reached the final checks (${result.findings.length})` }),
+          el(
+            "div",
+            { class: "body" },
+            dataTable(
+              ["Outcome", "Kind", "Columns", "Effect", "p value", "Note"],
+              result.findings.map((f) => [
+                el("span", { class: `chip ${f.status === "confirmed" ? "keep" : "lead"}`, text: STATUS_WORDS[f.status] || f.status.replaceAll("_", " ") }),
+                f.kind,
+                f.columns.join(", "),
+                `${f.effect_name} ${fmt(f.effect, 3)}`,
+                fmt(f.p_value, 3),
+                f.note,
+              ]),
+              [4],
+            ),
+          ),
         ),
       );
-      output.append(d);
     }
   }
-  output.append(el("details", {}, el("summary", { text: "Cleaning report" }), el("pre", { text: result.cleaning })));
+
+  const lines = String(result.cleaning || "")
+    .split("\n")
+    .map((s) => s.replace(/^- /, "").trim())
+    .filter(Boolean);
+  output.append(
+    el(
+      "details",
+      { class: "more" },
+      el("summary", { text: "How Savant cleaned the table" }),
+      el("div", { class: "body" }, el("ul", { class: "cleaning" }, lines.map((l) => el("li", { text: l[0].toUpperCase() + l.slice(1) })))),
+    ),
+  );
+
   output.hidden = false;
+  if (activeTile) {
+    activeTile.classList.remove("running");
+    activeTile.classList.add("chosen");
+  }
   setStatus(`Done. ${label} took ${(ms / 1000).toFixed(1)} seconds.`);
+  setTimeout(() => output.scrollIntoView({ behavior: "smooth", block: "start" }), counts ? 2600 : 600);
 }
 
-function renderBench(b) {
-  const body = $("#bench-body");
-  body.replaceChildren();
-  const e = b.engine;
-  body.append(
-    el("h3", { text: "The statistics engine alone" }),
-    table(
-      ["Measure", "Held-out bench"],
-      [
-        ["Easy null tables with any false finding", `${e.null_files_with_any_false_finding} of ${e.null_files}`],
-        ["Hard null tables with any false finding", `${e.hard_null_files_with_any_false_finding} of ${e.hard_null_files}`],
-        ["Recall on planted tables", pct(e.recall)],
-        ["Planted leaks flagged", e.leaks_flagged],
-        ["Seconds for all 150 tables", e.seconds],
-      ],
-      [1],
-    ),
-    el(
-      "p",
-      { class: "hint" },
-      "Recall by kind: ",
-      Object.entries(e.recall_by_kind)
-        .map(([k, v]) => `${k} ${pct(v)}`)
-        .join(", "),
-      ". Source: ",
-      el("code", { text: b.sources.engine }),
-    ),
-  );
+// ---------- start ----------
 
-  const names = Object.keys(b.models);
-  const label = (n) => (n === "base" ? "Base model" : n === b.chosen ? "Round two adapter" : "Round one adapter");
-  const rows = [
-    ["Confirmed pairs named", "confirmed_named", pct],
-    ["Recall on planted pairs", "recall", pct],
-    ["Mean rounds", "mean_rounds", (x) => fmt(x)],
-    ["Failed code steps", "failed_step_share", pct],
-    ["False pairs per null table", "false_per_null_table", (x) => fmt(x)],
-    ["False pairs per hard null table", "false_per_hard_null_table", (x) => fmt(x)],
-  ];
-  body.append(
-    el("h3", { text: "The model in guided mode, on 30 tables it had never seen" }),
-    el(
-      "p",
-      { class: "hint" },
-      "The model plans the analysis, writes code and explains the guarded findings. It is never allowed to type a number. These are the fresh bench tables, which no model had answered before this run.",
-    ),
-    table(
-      ["Measure", ...names.map(label)],
-      rows.map(([title, key, f]) => [title, ...names.map((n) => f(b.models[n].fresh?.[key]))]),
-      names.map((_, i) => i + 1),
-    ),
-    el("p", { class: "hint" }, "The model-backed demo comes later. Source: ", el("code", { text: b.sources.models })),
-  );
+function tile(attrs, name, about, planted = null) {
+  const dots =
+    planted == null
+      ? null
+      : el(
+          "span",
+          { class: "dotline", "aria-hidden": "true" },
+          Array.from({ length: 3 }, (_, i) => el("i", { class: i < planted ? "k" : null })),
+          el("span", { text: planted ? `${planted} relationships planted` : "Nothing planted, so the right answer is silence" }),
+        );
+  const t = el("button", { class: "tile", type: "button", ...attrs }, el("span", { class: "name", text: name }), el("span", { class: "about", text: about }), dots);
+  t.disabled = true;
+  t.addEventListener("pointermove", (e) => {
+    const r = t.getBoundingClientRect();
+    t.style.setProperty("--mx", `${e.clientX - r.left}px`);
+    t.style.setProperty("--my", `${e.clientY - r.top}px`);
+  });
+  return t;
+}
+
+function tabs() {
+  const seg = $(".seg");
+  const thumb = seg.querySelector(".thumb");
+  const buttons = [...seg.querySelectorAll("[role=tab]")];
+  const place = (btn) => {
+    thumb.style.width = `${btn.offsetWidth}px`;
+    thumb.style.transform = `translateX(${btn.offsetLeft}px)`;
+  };
+  const select = (btn, focus = false) => {
+    for (const b of buttons) {
+      const on = b === btn;
+      b.setAttribute("aria-selected", String(on));
+      b.tabIndex = on ? 0 : -1;
+      document.getElementById(b.getAttribute("aria-controls")).hidden = !on;
+    }
+    place(btn);
+    if (focus) btn.focus();
+  };
+  buttons.forEach((b, i) => {
+    b.addEventListener("click", () => select(b));
+    b.addEventListener("keydown", (e) => {
+      const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+      if (d) select(buttons[(i + d + buttons.length) % buttons.length], true);
+    });
+  });
+  new ResizeObserver(() => place(buttons.find((b) => b.getAttribute("aria-selected") === "true"))).observe(seg);
+  select(buttons[0]);
 }
 
 async function main() {
+  initChrome();
+  splitWords($("#hero-title"));
+  tabs();
+  sieve.play(EXAMPLE);
   const manifest = await (await fetch("manifest.json")).json();
-  $("#build").textContent = `Engine build ${manifest.commit || "local"}, ${manifest.built}, running on Pyodide ${manifest.pyodide}.`;
+  $("#build").textContent = `Engine build ${manifest.commit || "local"} from ${manifest.built}`;
 
   for (const d of manifest.demos) {
-    const b = el("button", { type: "button", title: d.about, "data-demo": d.id, text: d.label });
-    b.addEventListener("click", () => fetchTable(d.file, d.label, d.truth));
-    $("#demos").append(b);
+    const t = tile({ "data-demo": d.id }, d.label, d.about, d.planted ?? null);
+    t.addEventListener("click", () => {
+      markTile(t);
+      fetchTable(d.file, d.label, d.truth);
+    });
+    $("#demos").append(t);
   }
   for (const p of manifest.public) {
-    const b = el("button", { type: "button", "data-public": p.url, text: p.label });
-    b.addEventListener("click", () => fetchTable(p.url, p.label));
-    $("#public").append(b);
+    const t = tile({ "data-public": p.url }, p.label, p.about || "");
+    t.addEventListener("click", () => {
+      markTile(t);
+      fetchTable(p.url, p.label);
+    });
+    $("#public").append(t);
   }
   $("#url-form").addEventListener("submit", (ev) => {
     ev.preventDefault();
     const url = $("#url").value.trim();
-    if (url) fetchTable(url, new URL(url).pathname.split("/").pop() || url);
+    if (url) {
+      markTile(null);
+      fetchTable(url, new URL(url).pathname.split("/").pop() || url);
+    }
   });
-  $("#file").addEventListener("change", async (ev) => {
-    const f = ev.target.files[0];
+  const readFile = async (f) => {
     if (!f) return;
+    markTile(null);
     analyze(new Uint8Array(await f.arrayBuffer()), f.name, null, f.name);
+  };
+  $("#file").addEventListener("change", async (ev) => {
+    await readFile(ev.target.files[0]);
     ev.target.value = "";
   });
+  const drop = $("#drop");
+  ["dragenter", "dragover"].forEach((n) => drop.addEventListener(n, () => drop.classList.add("over")));
+  ["dragleave", "drop"].forEach((n) => drop.addEventListener(n, () => drop.classList.remove("over")));
 
-  fetch("data/bench.json")
-    .then((r) => r.json())
-    .then(renderBench)
-    .catch((e) => ($("#bench-body").textContent = `Results could not load: ${e.message}`));
+  const bootLine = $("#boot-line");
+  const bootSteps = { "Starting Python": 25, "Loading polars, numpy and scipy": 60, "Installing the Savant engine": 90 };
+  bootLine.style.width = "8%";
 
   setBusy(true);
   worker = new Worker("worker.js", { type: "module" });
   worker.onmessage = (ev) => {
     const msg = ev.data;
-    if (msg.type === "progress") setStatus(`${msg.text}…`);
-    else if (msg.type === "ready") {
+    if (msg.type === "progress") {
+      setStatus(`${msg.text} in your browser`);
+      bootLine.style.width = `${bootSteps[msg.text] || 50}%`;
+    } else if (msg.type === "ready") {
       ready = true;
+      bootLine.style.width = "100%";
+      setState("ready");
       setBusy(false);
       setStatus(`The engine is ready, running Python ${msg.python} in your browser. Pick a table.`);
     } else if (msg.type === "result" && pending && msg.id === pending.id) {
@@ -302,15 +538,24 @@ async function main() {
       render(JSON.parse(msg.json), label, msg.ms);
     } else if (msg.type === "error") {
       pending = null;
-      setBusy(false);
-      setStatus(
-        ready ? `The analysis failed: ${msg.text}` : `The engine could not load: ${msg.text}`,
-        true,
-      );
+      markTile(null);
+      if (ready) {
+        setBusy(false);
+        setStatus(`The analysis stopped because ${msg.text}`, true);
+      } else {
+        setState("error");
+        setStatus(`The engine could not load because ${msg.text}`, true);
+      }
     }
   };
-  worker.onerror = (e) => setStatus(`The engine could not start: ${e.message}`, true);
+  worker.onerror = (e) => {
+    setState("error");
+    setStatus(`The engine could not start because ${e.message}`, true);
+  };
   worker.postMessage({ type: "boot", manifest });
 }
 
-main().catch((e) => setStatus(`The page could not start: ${e.message}`, true));
+main().catch((e) => {
+  setState("error");
+  setStatus(`The page could not start because ${e.message}`, true);
+});
