@@ -121,6 +121,8 @@ function theme() {
   };
 }
 
+const TOKENS = { "@ink": "--ink", "@ink2": "--ink-2", "@keep": "--keep", "@keepink": "--keep-ink", "@soft": "--keep-soft", "@drop": "--drop", "@mute": "--mute", "@lead": "--lead" };
+
 // The engine's specs carry their own blue accent, so swap it for the page palette.
 function recolor(node) {
   if (Array.isArray(node)) return node.map(recolor);
@@ -136,6 +138,8 @@ function recolor(node) {
     return out;
   }
   if (typeof node === "string") {
+    if (node === "@series") return [css("--keep"), css("--lead"), css("--ink-2"), css("--found"), css("--danger"), css("--drop-ink"), "#9b7fd4", "#3fa7c9"];
+    if (node.startsWith("@") && TOKENS[node]) return css(TOKENS[node]);
     const low = node.toLowerCase();
     if (low === "#2f6fdf") return css("--keep-ink");
     if (low === "#9aa3ad") return css("--drop");
@@ -147,7 +151,7 @@ function embed(spec, holder) {
   if (!spec || !window.vegaEmbed) return;
   const base = recolor(spec);
   const s = { ...base, background: "transparent", config: { ...(base.config || {}), ...theme() } };
-  if (typeof s.width === "number" && !s.hconcat && !s.vconcat && !s.concat && !s.facet && !s.repeat) {
+  if ((typeof s.width === "number" || s.width === "container") && !s.hconcat && !s.vconcat && !s.concat && !s.facet && !s.repeat) {
     s.width = "container";
     s.autosize = { type: "fit-x", contains: "padding" };
   }
@@ -168,6 +172,7 @@ function insightCards(items, lead = false) {
       { class: `insight${lead ? " lead-card" : ""}`, style: `animation-delay:${120 + i * 90}ms` },
       el("div", { class: "cols" }, lead ? el("span", { class: "chip lead", text: "Unconfirmed lead" }) : el("span", { class: "chip keep", text: "Confirmed" }), cols),
       el("h4", { text: ins.headline }),
+      ins.takeaway ? el("p", { class: "takeaway", text: ins.takeaway }) : null,
       ins.related && ins.related.length ? el("p", { class: "related", text: `Also linked ${ins.related.join(" ")}` }) : null,
       holder,
     );
@@ -199,6 +204,82 @@ const STATUS_WORDS = {
   zero_artifact: "Rests on blank zeros",
   exploratory: "Unconfirmed lead",
 };
+
+// ---------- dashboard ----------
+
+function arrow(change, text) {
+  const up = change >= 0;
+  return el("span", { class: `delta ${up ? "up" : "down"}` }, el("i", { "aria-hidden": "true", text: up ? "▲" : "▼" }), el("b", { text: text ?? `${Math.abs(change * 100).toFixed(Math.abs(change) < 0.1 ? 1 : 0)}%` }));
+}
+
+function kpiTile(k, i) {
+  const notes = (k.notes || []).map((n) => el("span", { class: "kpi-note", text: n }));
+  let delta = null;
+  if (k.delta) {
+    const d = k.delta;
+    const shown = d.change != null ? arrow(d.change) : arrow(d.diff, d.diff_text);
+    delta = el("span", { class: "kpi-note" }, shown, ` ${d.label}`);
+  }
+  return el(
+    "div",
+    { class: `kpi-tile${k.text ? " text" : ""}`, style: `--i:${i}` },
+    el("span", { class: "kpi-label", text: k.label }),
+    el("b", { class: "kpi-value", text: k.value }),
+    delta,
+    notes,
+  );
+}
+
+function ranked(items) {
+  const max = Math.max(...items.map((x) => x.share));
+  return el(
+    "ol",
+    { class: "ranked" },
+    items.map((x, i) =>
+      el(
+        "li",
+        { style: `--i:${i}` },
+        el("span", { class: "rk-name", text: x.name }),
+        el("span", { class: "rk-value", text: x.value }),
+        x.change != null ? arrow(x.change) : el("span", { class: "delta none" }),
+        el("span", { class: "rk-bar" }, el("span", { style: `--w:${Math.max(1.5, (x.share / max) * 100)}%` })),
+      ),
+    ),
+  );
+}
+
+function panelCard(p) {
+  const body = [];
+  if (p.ranked) body.push(ranked(p.ranked));
+  if (p.spec) {
+    const holder = el("div", { class: "chart dash-chart" });
+    charts.push({ spec: p.spec, holder });
+    queueMicrotask(() => embed(p.spec, holder));
+    body.push(holder);
+  }
+  const table = p.table
+    ? el(
+        "details",
+        { class: "numbers" },
+        el("summary", { text: "Show the numbers as a table" }),
+        p.table_note ? el("p", { class: "note", text: p.table_note }) : null,
+        dataTable(p.table.columns, p.table.rows, p.table.columns.map((_, i) => i).slice(1)),
+      )
+    : null;
+  return el("article", { class: "panel-card" }, el("h4", { text: p.title }), el("p", { class: "takeaway", text: p.takeaway }), body, table);
+}
+
+function dashboard(ov) {
+  if (!ov || !ov.kpis) return null;
+  return el(
+    "section",
+    { class: "dash", "aria-label": "The table at a glance" },
+    el("div", { class: "dash-head" }, el("h3", { class: "subhead", text: "The table at a glance" }), el("p", { class: "note", text: "Descriptive numbers first, before any check. Every figure is computed from the table in this tab." })),
+    el("div", { class: "kpi-row" }, ov.kpis.map(kpiTile)),
+    ov.notes && ov.notes.length ? el("p", { class: "note dash-note", text: ov.notes.join(". ") + "." }) : null,
+    ov.panels.length ? el("div", { class: "panels" }, ov.panels.map(panelCard)) : null,
+  );
+}
 
 // ---------- results ----------
 
@@ -234,14 +315,15 @@ function render(result, label, ms) {
     ),
   );
 
+  let checksSection = null;
   const tests = result.tests ?? 0;
   const leadCount = (result.leads || []).length;
   let sentence;
-  if (kept > 0)
-    sentence = [`Savant ran ${fmt(tests)} tests on this table and `, el("b", { text: `${kept} finding${kept === 1 ? "" : "s"} held up` }), ` through every check.`];
   const cards = result.insights ? result.insights.length : kept;
-  if (kept > 0 && cards > 0 && cards < kept) sentence.push(` Findings that share a column are grouped, so they appear as ${cards} insight${cards === 1 ? "" : "s"} below.`);
-  else if (leadCount > 0)
+  if (kept > 0) {
+    sentence = [`Savant ran ${fmt(tests)} tests on this table and `, el("b", { text: `${kept} finding${kept === 1 ? "" : "s"} held up` }), ` through every check.`];
+    if (cards > 0 && cards < kept) sentence.push(` Findings that share a column are grouped, so they appear as ${cards} insight${cards === 1 ? "" : "s"} below.`);
+  } else if (leadCount > 0)
     sentence = [`Savant ran ${fmt(tests)} tests. The table is too small to confirm anything, so it shows `, el("b", { text: `${leadCount} lead${leadCount === 1 ? "" : "s"}` }), " worth a second look instead."];
   else sentence = [`Savant ran ${fmt(tests)} tests and `, el("b", { text: "nothing held up" }), ", so it reports nothing rather than guessing."];
   output.append(el("p", { class: "headline" }, sentence));
@@ -294,7 +376,7 @@ function render(result, label, ms) {
       statCard,
     );
   } else overview.append(statCard);
-  output.append(overview);
+  checksSection = overview;
 
   if (result.truth) {
     const t = result.truth;
@@ -336,6 +418,9 @@ function render(result, label, ms) {
     );
   }
 
+  const dash = dashboard(result.overview);
+  if (dash) output.append(dash);
+
   if (result.measures) {
     output.append(
       el("h3", { class: "subhead", text: "What Savant found" }),
@@ -351,7 +436,7 @@ function render(result, label, ms) {
       );
     }
   } else {
-    output.append(el("h3", { class: "subhead", text: "What held up" }));
+    output.append(el("h3", { class: "subhead", text: "What held up through every check" }));
     if (result.insights.length) output.append(el("div", { class: "insights" }, insightCards(result.insights)));
     else
       output.append(
@@ -395,6 +480,8 @@ function render(result, label, ms) {
       );
     }
   }
+
+  if (checksSection) output.append(el("h3", { class: "subhead", text: "How Savant checked it" }), checksSection);
 
   const lines = String(result.cleaning || "")
     .split("\n")
