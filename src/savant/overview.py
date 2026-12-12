@@ -104,6 +104,14 @@ class Plan:
     panel: bool = False  # each group appears once per period, as countries by year
     entity: str | None = None  # a repeated name column, such as country
     notes: list[str] | None = None
+    adds: dict[str, bool] | None = None  # set by a written plan, otherwise guessed from names
+
+
+def adds(p: Plan, m: str, df: pl.DataFrame) -> bool:
+    """Whether measure m adds up, as the plan says or as its name and values suggest."""
+    if p.adds and m in p.adds:
+        return p.adds[m]
+    return additive(m, df[m])
 
 
 def _year_column(df: pl.DataFrame, card: DataCard) -> str | None:
@@ -179,36 +187,45 @@ def _cadence(t: pl.Series) -> str | None:
     return None
 
 
+def trim_time(df: pl.DataFrame, time: str) -> tuple[pl.DataFrame, list[str], bool]:
+    """Leave out future and stray dates, and spot a date that only ever holds a year."""
+    notes: list[str] = []
+    yearly_only = False
+    t = df[time]
+    if t.dtype == pl.Datetime or t.dtype == pl.Date:
+        late = t.drop_nulls().dt.year() > NOW_YEAR
+        if late.any():
+            notes.append(f"{int(late.sum())} rows dated after {NOW_YEAR} were left out")
+            df = df.filter(pl.col(time).is_null() | (pl.col(time).dt.year() <= NOW_YEAR))
+        tt = df[time].drop_nulls()
+        if len(tt) > 200:
+            # A few stray dates far from the rest, such as typos, would stretch every chart.
+            secs = tt.cast(pl.Datetime).dt.epoch("s")
+            lo, hi = secs.quantile(0.005), secs.quantile(0.995)
+            span = (secs.max() - secs.min()) or 1
+            col = pl.col(time).cast(pl.Datetime).dt.epoch("s")
+            before = df.height
+            for keep, edge in ((col >= lo, lo - secs.min()), (col <= hi, secs.max() - hi)):
+                if edge > 0.1 * span:
+                    df = df.filter(pl.col(time).is_null() | keep)
+            if df.height < before:
+                notes.append(
+                    f"{before - df.height} rows with dates far from the rest were left out"
+                )
+            tt = df[time].drop_nulls()
+        if len(tt) and ((tt.dt.month() == 1) & (tt.dt.day() == 1)).all():
+            df = df.with_columns(pl.col(time).dt.year().alias(time))
+            yearly_only = True
+    return df, notes, yearly_only
+
+
 def plan(df: pl.DataFrame, card: DataCard) -> tuple[Plan, pl.DataFrame]:
     notes: list[str] = []
     time = card.time_column
     yearly_only = False
     if time is not None:
-        t = df[time]
-        if t.dtype == pl.Datetime or t.dtype == pl.Date:
-            late = t.drop_nulls().dt.year() > NOW_YEAR
-            if late.any():
-                notes.append(f"{int(late.sum())} rows dated after {NOW_YEAR} were left out")
-                df = df.filter(pl.col(time).is_null() | (pl.col(time).dt.year() <= NOW_YEAR))
-            tt = df[time].drop_nulls()
-            if len(tt) > 200:
-                # A few stray dates far from the rest, such as typos, would stretch every chart.
-                secs = tt.cast(pl.Datetime).dt.epoch("s")
-                lo, hi = secs.quantile(0.005), secs.quantile(0.995)
-                span = (secs.max() - secs.min()) or 1
-                col = pl.col(time).cast(pl.Datetime).dt.epoch("s")
-                before = df.height
-                for keep, edge in ((col >= lo, lo - secs.min()), (col <= hi, secs.max() - hi)):
-                    if edge > 0.1 * span:
-                        df = df.filter(pl.col(time).is_null() | keep)
-                if df.height < before:
-                    notes.append(
-                        f"{before - df.height} rows with dates far from the rest were left out"
-                    )
-                tt = df[time].drop_nulls()
-            if len(tt) and ((tt.dt.month() == 1) & (tt.dt.day() == 1)).all():
-                df = df.with_columns(pl.col(time).dt.year().alias(time))
-                yearly_only = True
+        df, more, yearly_only = trim_time(df, time)
+        notes += more
     else:
         time = _year_column(df, card)
         yearly_only = time is not None
@@ -459,7 +476,7 @@ def kpis(df: pl.DataFrame, p: Plan) -> list[dict]:
 
     for m in p.measures[:2]:
         s = df[m].drop_nulls().cast(pl.Float64)
-        add = additive(m, s)
+        add = adds(p, m, df)
         money = money_like(m)
         name = label(m, add)
         k: dict = {"label": name[0].upper() + name[1:], "notes": []}
@@ -508,7 +525,7 @@ def kpis(df: pl.DataFrame, p: Plan) -> list[dict]:
 
 def _yearly(df: pl.DataFrame, p: Plan, m: str | None) -> dict | None:
     dfy = _with_year(df, p)
-    add = additive(m, df[m]) if m else True
+    add = adds(p, m, df) if m else True
     expr = (_agg(m, add) if m else pl.len()).alias("value")
     g = dfy.group_by("_year").agg(expr).drop_nulls().sort("_year")
     if g.height < 3 or g.height > 90:
@@ -592,7 +609,7 @@ def _yearly(df: pl.DataFrame, p: Plan, m: str | None) -> dict | None:
 def _monthly(df: pl.DataFrame, p: Plan, m: str | None) -> dict | None:
     if p.yearly_only:
         return None
-    add = additive(m, df[m]) if m else True
+    add = adds(p, m, df) if m else True
     expr = (_agg(m, add) if m else pl.len()).alias("value")
     g = (
         df.drop_nulls(p.time)
@@ -835,7 +852,7 @@ def _rhythm(df: pl.DataFrame, p: Plan, m: str | None) -> dict | None:
         }
     if sub[p.time].dt.year().n_unique() < 2:
         return None
-    add = additive(m, df[m]) if m else True
+    add = adds(p, m, df) if m else True
     money = bool(m) and money_like(m)
     expr = (_agg(m, add) if m else pl.len()).alias("value")
     g = sub.group_by(t.dt.year().alias("y"), t.dt.month().alias("mo")).agg(expr).drop_nulls()
@@ -913,7 +930,7 @@ def _top(df: pl.DataFrame, p: Plan, d: str, m: str | None) -> dict | None:
     sub = df.drop_nulls(d).with_columns(pl.col(d).cast(pl.String))
     if sub[d].n_unique() < 4:
         return None
-    add = bool(m) and additive(m, df[m]) and _zero_heavy(df[m]) < 0.97
+    add = bool(m) and adds(p, m, df) and _zero_heavy(df[m]) < 0.97
     money = add and money_like(m)
     note = ""
     if p.panel and p.time and add:
@@ -1167,9 +1184,9 @@ def overview(df: pl.DataFrame, card: DataCard) -> dict:
                     time_b.append(lambda: _rhythm(df, p, None))
             if m:
                 time_b += [lambda: _yearly(df, p, m), lambda: _monthly(df, p, m)]
-                if not additive(m, df[m]) or p.cadence:
+                if not adds(p, m, df) or p.cadence:
                     time_b.append(lambda: _rhythm(df, p, m))
-            if m2 and not additive(m2, df[m2]):
+            if m2 and not adds(p, m2, df):
                 time_b.append(lambda: _yearly(df, p, m2))
     group_b: list = []
     dims = [d for d in p.dims if d != p.series]

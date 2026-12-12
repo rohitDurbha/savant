@@ -20,6 +20,7 @@ from .grade import grade
 from .insights import Insight, leads, rank
 from .longform import detect, split
 from .overview import overview, takeaway
+from .plan import execute, public, rule_plan
 from .planted import Plant, Task
 from .profile import build_card
 from .report_html import leads_note, payload
@@ -121,9 +122,16 @@ def run(data: bytes, name: str, truth: str | None = None, stability_runs: int = 
         "cleaning": cleaning.to_text(),
     }
     try:
-        out["overview"] = overview(df, build_card(df))
-    except Exception as e:  # noqa: BLE001 - the dashboard is extra, the checks still run
+        # The engine executes an analysis plan. The built-in rules write it for now, and
+        # the trained model will write it once it beats them on the analyst bench.
+        out["overview"] = public(execute(rule_plan(df), df))
+        out["overview"]["planner"] = "rules"
+    except Exception as e:  # noqa: BLE001 - fall back to the direct dashboard
         out["overview_error"] = str(e)
+        try:
+            out["overview"] = overview(df, build_card(df))
+        except Exception as e2:  # noqa: BLE001 - the dashboard is extra, the checks still run
+            out["overview_error"] += f"; {e2}"
     layout = detect(df)
     if layout is not None:
         out["layout"] = layout.describe()
