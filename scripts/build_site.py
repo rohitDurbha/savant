@@ -36,6 +36,31 @@ PUBLIC = [
         "Daily rain, wind and temperature from 2012 to 2015",
     ),
     (
+        "Bird strikes",
+        "https://cdn.jsdelivr.net/npm/vega-datasets@2.8.0/data/birdstrikes.csv",
+        "9,975 wildlife strikes on US aircraft, with costs, 1990 to 2002",
+    ),
+    (
+        "Movies",
+        "https://cdn.jsdelivr.net/npm/vega-datasets@2.8.0/data/movies.json",
+        "3,201 films with budgets, box office, ratings and genres",
+    ),
+    (
+        "CO₂ at Mauna Loa",
+        "https://cdn.jsdelivr.net/npm/vega-datasets@2.8.0/data/co2-concentration.csv",
+        "Monthly carbon dioxide readings since 1958",
+    ),
+    (
+        "Gapminder",
+        "https://cdn.jsdelivr.net/npm/vega-datasets@2.8.0/data/gapminder.json",
+        "Population, life expectancy and fertility for 63 countries",
+    ),
+    (
+        "Tech stocks",
+        "https://cdn.jsdelivr.net/npm/vega-datasets@2.8.0/data/stocks.csv",
+        "Monthly prices for Apple, Amazon, Google, IBM and Microsoft",
+    ),
+    (
         "Cars",
         "https://cdn.jsdelivr.net/npm/vega-datasets@2.8.0/data/cars.json",
         "406 cars from 1970 to 1982, too small to confirm anything",

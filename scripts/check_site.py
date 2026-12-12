@@ -85,6 +85,15 @@ def main(url: str, shot: str | None) -> None:
         print(run_one(page, "[data-demo='plant-000']", "planted demo", True))
         print(run_one(page, "[data-demo='null-000']", "null demo", False))
         print(run_one(page, "[data-public*='seattle-weather']", "Seattle weather", True))
+        page.wait_for_timeout(1500)
+        kpis = page.locator("#output .kpi-tile").count()
+        panels = page.locator("#output .panel-card").count()
+        drawn = page.locator("#output .dash-chart svg").count()
+        if kpis < 3 or panels < 4 or drawn < 3:
+            thin = f"{kpis} numbers, {panels} panels, {drawn} charts"
+            raise SystemExit(f"the dashboard is thin: {thin}")
+        print(f"Seattle dashboard: {kpis} numbers, {panels} panels, {drawn} charts")
+        print(run_one(page, "[data-public*='birdstrikes']", "Bird strikes", True))
         print(run_one(page, "[data-public*='cars.json']", "cars", False))
         leads = page.locator("#output .lead-card").count()
         print(f"cars leads shown: {leads}")
