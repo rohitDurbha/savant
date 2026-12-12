@@ -39,7 +39,7 @@ The `kaggle` workflow builds the package, writes the held-out bench tables, publ
 
 ## Status
 
-The project is in Phase 0, which builds the harness and records an honest baseline. The phases and their gates are in `docs/PLAN.md`.
+Savant is being widened from one skill to the whole job of an analyst, which covers cleaning, understanding columns, building a dashboard, finding relationships, forecasting and prediction. The engine, the analyst bench and the rule baseline are in place, and the model is trained on them next. The phases and their gates are in `docs/PLAN.md`.
 
 ## License
 

@@ -1,6 +1,56 @@
 # Savant plan
 
-Savant ships in five phases over about sixteen weeks, and each phase ends with a gate that is measured on held-out data with the output committed to this repository. The week counts are estimates for part-time work and will be reset once real Kaggle throughput is measured.
+## What Savant is for
+
+Savant is meant to work the way a good analyst does. Handed a raw table, it should clean it, work out what every column is and how the columns relate, decide which numbers matter, chart them as a dashboard, and judge where forecasting or prediction makes sense. A statistics engine computes every number, so every figure in a Savant report traces back to code that ran. A small open model makes the analyst decisions, and it is never allowed to type a number.
+
+Until December 2026 the model was trained on one narrow skill. It read the relationships that the engine had already confirmed and named them back without inventing false ones. That work is recorded below as the relationship skill, and it stays part of Savant. The plan from December 12, 2026 widens the model to the whole job, as five skills with their own benchmarks.
+
+## The five analyst skills
+
+| Skill | What the model decides | What the engine does | How it is graded |
+| --- | --- | --- | --- |
+| Clean | Fixes the engine cannot guess, such as a missing code like -999, zeros that stand for missing values and repeated rows | Fixes formats on its own, then applies the model's fixes | Planted damage that was fixed, with wrong fixes counted against it |
+| Understand | The role of every column, such as time, a measure that adds up, a level that is averaged, a group, an entity or an id | Profiles every column and shows the model a data card | Columns given the right role, with half credit for a near miss |
+| Dashboard | Headline measures and up to eight panels, such as trends, the shape of a typical year, ranked groups, comparisons and distributions | Builds every number, chart and sentence | Whether the dashboard leads with the measure that matters and shows the planted season, trend and leading group |
+| Relationships | Which confirmed relationships to report and how to explain them | Runs every test through the five guarded checks | Planted pairs named, no false pairs, as before |
+| Forecast and predict | Which measures are worth forecasting, at what grain and horizon, and which column is worth predicting | Compares forecasting methods on a backtest and tests prediction on held-out rows | Forecast skill against the real future held back from the table, and whether the predictable column was chosen |
+
+The model answers in analyst mode (`savant/analyst.py`). It sees the data card and plain checks on the raw values, may run short code to look closer, and then writes one JSON plan (`savant/plan.py`). The engine validates the plan, sends back plain errors at most twice, and executes it.
+
+## The analyst bench
+
+The analyst tasks (`savant/atasks.py`) are raw tables in three shapes, which are an event log of orders, a regular daily series and a panel of stores tracked month by month. Each one carries the truth about its columns, planted damage, a planted season, trend and leading group, three months of real future values held back for the forecast, and a column that can be predicted. About half of the tables have their columns renamed to col_1, col_2 and so on, so a planner has to read the values and cannot lean on names.
+
+The bench is 60 tables from seed 20261212, 20 of each shape, and it is never used to choose a setting. Self-play uses development tables from seed 7,000,000 upward.
+
+## Baseline from the built-in rules
+
+The dashboard on the website is built by hand-written rules today. They are graded on the bench as the baseline the model has to beat (`results/analyst-baseline.json`).
+
+| Tables | Clean | Understand | Dashboard | Forecast | Predict | Overall |
+| --- | --- | --- | --- | --- | --- | --- |
+| Real column names, 31 tables | 0.69 | 0.92 | 0.77 | 0.48 | 0.19 | 0.61 |
+| Renamed columns, 29 tables | 0.48 | 0.75 | 0.47 | 0.08 | 0.29 | 0.41 |
+| All 60 tables | 0.59 | 0.84 | 0.63 | 0.29 | 0.24 | 0.52 |
+
+The rules lose a third of their score once the names are gone, and they do worst on the order log at 0.37 overall, where they lead with the unit price over the revenue. These are the gaps the model is trained to close.
+
+## Phases from December 2026
+
+| Phase | Scope | Gate |
+| --- | --- | --- |
+| A Analyst harness | Analyst tasks, plan format, plan executor, forecasting with backtests, graders, rule baseline, analyst mode loop and self-play judge | Done on December 12, 2026. The rules are graded and the loop runs end to end in tests |
+| B Analyst baseline | Score the untrained model on the analyst bench with notebook 09-analyst-eval | The base model's score per skill is recorded in `results/analyst-eval-00.json` |
+| C Analyst self-play | Sample plans on development tables, keep runs that grade well, train a LoRA adapter, and repeat as in ReST-EM, mixed with the relationship conversations so that skill is kept | The adapter beats the rules overall on the renamed tables and does not lose ground on the relationship bench |
+| D Rewards | GRPO with the analyst grades as rewards, plus the grounding and execution rewards | Overall analyst score rises on both named and renamed tables while no number is ever typed |
+| E Launch | The model writes the plan on the website in place of the rules, through a Hugging Face Space, with a model card and the analyst results | The public demo shows dashboards planned by the model |
+
+Prediction runs in the full engine with scikit-learn. The in-browser demo skips it until those packages are added to the browser build.
+
+## History of the relationship skill
+
+The original phases are kept as a record of the relationship work. Their table follows, then every result in the order it happened.
 
 | Phase | Weeks | Scope | Gate |
 | --- | --- | --- | --- |
