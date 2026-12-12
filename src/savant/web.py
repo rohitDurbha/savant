@@ -19,7 +19,9 @@ from .engine import Analysis, Finding, Settings, analyze
 from .grade import grade
 from .insights import Insight, leads, rank
 from .longform import detect, split
+from .overview import overview, takeaway
 from .planted import Plant, Task
+from .profile import build_card
 from .report_html import leads_note, payload
 
 SUFFIXES = (".csv", ".tsv", ".json", ".jsonl", ".parquet")
@@ -30,7 +32,12 @@ def _items(insights: list[Insight], df: pl.DataFrame) -> list[dict]:
     out = []
     for ins in insights:
         try:
-            out.append(payload(ins, df))
+            item = payload(ins, df)
+            t = ins.lead.test
+            sentence = takeaway(t.kind, list(t.columns), t.note, df)
+            if sentence:
+                item["takeaway"] = sentence
+            out.append(item)
         except ValueError as e:  # a chart that breaks the lint rules is left out, not drawn
             out.append(
                 {
@@ -113,6 +120,10 @@ def run(data: bytes, name: str, truth: str | None = None, stability_runs: int = 
         "columns": df.width,
         "cleaning": cleaning.to_text(),
     }
+    try:
+        out["overview"] = overview(df, build_card(df))
+    except Exception as e:  # noqa: BLE001 - the dashboard is extra, the checks still run
+        out["overview_error"] = str(e)
     layout = detect(df)
     if layout is not None:
         out["layout"] = layout.describe()
