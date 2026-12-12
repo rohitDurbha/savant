@@ -1,0 +1,62 @@
+name: kaggle-archive
+
+# Copies the chosen adapter out of the latest 06-train output into a private Kaggle
+# dataset before the next round of training replaces that output. 07-eval reads the
+# archived adapter as the previous round to compare against.
+
+on:
+  workflow_dispatch:
+    inputs:
+      round:
+        description: Round number the current 06-train output belongs to
+        required: true
+        default: "2"
+      checkpoint:
+        description: Checkpoint folder to keep, such as epoch-1.5
+        required: true
+        default: epoch-1.5
+
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+      KAGGLE_SECRET: ${{ secrets.KAGGLE_TOKEN || secrets.KAGGLE_KEY }}
+      ROUND: ${{ inputs.round }}
+      CHECKPOINT: ${{ inputs.checkpoint }}
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Download the 06-train output and publish the chosen adapter
+        run: |
+          set -euo pipefail
+          if [[ "$KAGGLE_SECRET" == KGAT_* ]]; then export KAGGLE_API_TOKEN="$KAGGLE_SECRET"; else export KAGGLE_KEY="$KAGGLE_SECRET"; fi
+          pip install -q kaggle six
+          kaggle kernels output "${KAGGLE_USERNAME}/savant-06-train" -p out -q
+          src="out/adapters/${CHECKPOINT}"
+          test -f "${src}/adapter_config.json" || { echo "::error::no ${CHECKPOINT} adapter in the 06-train output"; ls -R out | head -50; exit 1; }
+          python -c "import json; d=json.load(open('out/train.json')); print('archiving a run trained on', d['conversations'], 'conversations')"
+          mkdir -p "pkg/round${ROUND}"
+          cp -r "$src" "pkg/round${ROUND}/${CHECKPOINT}"
+          cp out/train.json "pkg/round${ROUND}/train.json"
+          slug="savant-round${ROUND}-adapter"
+          cat > pkg/dataset-metadata.json <<EOF
+          {"title": "Savant round ${ROUND} adapter", "id": "${KAGGLE_USERNAME}/${slug}", "licenses": [{"name": "apache-2.0"}]}
+          EOF
+          du -sh pkg
+          if kaggle datasets status "${KAGGLE_USERNAME}/${slug}" >/dev/null 2>&1; then
+            out=$(kaggle datasets version -p pkg -r zip -m "round ${ROUND} ${CHECKPOINT}" 2>&1)
+          else
+            out=$(kaggle datasets create -p pkg -r zip 2>&1)
+          fi
+          echo "$out"
+          if grep -qiE "error|failed|refused" <<< "$out"; then exit 1; fi
+          for i in $(seq 1 30); do
+            s=$(kaggle datasets status "${KAGGLE_USERNAME}/${slug}" 2>&1 || true)
+            echo "status: $s"
+            [[ "$s" == *ready* ]] && break
+            sleep 20
+          done
+          kaggle datasets files "${KAGGLE_USERNAME}/${slug}"
