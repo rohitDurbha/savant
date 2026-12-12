@@ -19,7 +19,7 @@ The `pages` workflow builds the site, checks it in headless Chromium before publ
 
 1. Done. Publish an in-browser demo of the engine with the bench results.
 2. Done on 2026-12-09. Measure the missing confirmed pairs feedback on Kaggle. With the feedback, the round two adapter named 111 of 114 confirmed pairs (97.4%, up from 85.1%) with no false pair on any null table. The seen group sits at 95.7% and the fresh group fails half of its few code steps, so the Phase 2 gate is close but not yet passed. Results are in `results/eval-05.json`.
-3. In progress. Round three of self-play from the round two epoch-1.5 adapter with the feedback active during sampling, seeds from 5,200,000. Kaggle run triggered on 2026-12-10. The 06-train and 07-eval notebooks follow automatically through kernel_sources dependencies.
+3. In progress. Round three of self-play from the round two epoch-1.5 adapter with the feedback active during sampling, seeds from 5,200,000. Sampling finished on 2026-12-10 with 677 conversations chosen. Training started on 2026-12-12, and 07-eval follows once it finishes. Kaggle never starts a notebook when the one it reads from finishes, so each step is pushed through `kaggle/RUN` on its own.
 4. Phase 3, rewards with GRPO, once the Phase 2 gate of 97% of confirmed pairs named is met.
 5. Phase 4, the model-backed demo on a Hugging Face Space with a model card, after the distilled 2B model exists.
 
