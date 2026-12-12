@@ -1,0 +1,123 @@
+"""The analyst skills: tasks with known truth, the plan, the engine that runs it and the grades."""
+
+from __future__ import annotations
+
+import json
+
+from savant.agrade import grade, grade_clean, grade_roles
+from savant.analyst import RulePlanner, judge, plan_run, select
+from savant.atasks import SHAPES, make_analyst_suite, make_analyst_task
+from savant.forecast import forecast, score_against
+from savant.plan import apply_cleaning, execute, parse, rule_plan, validate
+
+
+def test_tasks_carry_truth_and_rename_hides_names():
+    t = make_analyst_task("t", 11, shape="orders", rename=True)
+    assert all(c.startswith("col_") for c in t.table.columns)
+    assert set(t.roles) == set(t.table.columns)
+    assert t.story["key_measure"] in t.table.columns
+    assert t.names[t.story["key_measure"]] == "revenue"
+    assert len(t.forecast["future"]) == 3
+
+
+def test_every_shape_builds():
+    suite = make_analyst_suite(6, 5)
+    assert {t.shape for t in suite} == set(SHAPES)
+
+
+def test_forecast_beats_naive_on_a_seasonal_series():
+    t = make_analyst_task("f", 3, shape="panel")
+    df, _ = apply_cleaning(
+        t.table,
+        [{"fix": "dedupe"}]
+        + [
+            {"fix": d["kind"], "column": d["column"], "value": d.get("value")}
+            for d in t.damage
+            if d["column"]
+        ],
+    )
+    time = next(c for c, r in t.roles.items() if r == "time")
+    fc = forecast(df, time, t.forecast["measure"], "sum", "month", 3)
+    assert fc.method in ("seasonal_naive", "trend_season")
+    assert fc.skill > 0.2
+    assert score_against(fc, t.forecast["future"])["skill"] > 0
+
+
+def test_validation_speaks_plainly():
+    t = make_analyst_task("v", 4, shape="daily")
+    errs = validate({"roles": {"nope": "id"}, "panels": [{"type": "pie"}]}, t.table)
+    text = " ".join(errs)
+    assert "not a column" in text and "pie" in text and "no role" in text
+
+
+def test_parse_finds_json_inside_fences():
+    plan, problem = parse('Here it is\n```json\n{"roles": {}}\n```')
+    assert plan == {"roles": {}} and problem == ""
+
+
+def test_rule_plan_runs_end_to_end_and_is_graded():
+    t = make_analyst_task("r", 9, shape="orders")
+    p = rule_plan(t.table)
+    assert validate(p, t.table) == []
+    res = execute(p, t.table)
+    assert res["kpis"] and res["panels"]
+    g = grade(p, t, res)
+    assert 0 <= g["overall"] <= 1 and g["valid"]
+
+
+def test_perfect_cleaning_and_roles_score_one():
+    t = make_analyst_task("p", 21, shape="daily")
+    fixes = [
+        {"fix": "dedupe"}
+        if d["kind"] == "duplicate_rows"
+        else {"fix": d["kind"], "column": d["column"], "value": d.get("value")}
+        for d in t.damage
+    ]
+    plan = {"clean": fixes, "roles": dict(t.roles)}
+    assert grade_clean(plan, t) == 1.0
+    assert grade_roles(plan, t) == 1.0
+
+
+class Scripted:
+    """A model that looks at the data, sends a broken plan, then fixes it."""
+
+    def __init__(self, good: dict):
+        self.good = good
+        self.turn = 0
+
+    def complete(self, messages):
+        self.turn += 1
+        if self.turn == 1:
+            return '<Code>emit("rows", len(df))</Code>'
+        if self.turn == 2:
+            return '<Plan>{"roles": {"x": "id"}}</Plan>'
+        return f"<Plan>{json.dumps(self.good)}</Plan>"
+
+
+def test_loop_inspects_corrects_and_executes():
+    t = make_analyst_task("l", 31, shape="panel")
+    run = plan_run(t.table, Scripted(rule_plan(t.table)))
+    assert run.steps and run.steps[0].ok
+    assert run.errors == [] and run.result is not None
+    assert any(
+        "The plan has problems" in m["content"] for m in run.transcript if m["role"] == "user"
+    )
+    verdict = judge(run, t, keep_at=0.0)
+    assert verdict["valid"]
+
+
+def test_select_keeps_the_best_run_per_table():
+    tasks = make_analyst_suite(3, 77)
+    records = []
+    for t in tasks:
+        run = plan_run(t.table, RulePlanner(t.table))
+        records.append(
+            {
+                "task": t.id,
+                "plan": json.dumps(run.plan),
+                "rounds": run.rounds,
+                **judge(run, t, keep_at=0.0),
+            }
+        )
+    chosen = select(records, per_table=1)
+    assert len(chosen) == len({r["task"] for r in records if r["keep"]})
