@@ -178,7 +178,7 @@ def progress(results: Path) -> dict:
     load = lambda name: json.loads((results / f"{name}.json").read_text())  # noqa: E731
     b0, b1 = load("baseline-00"), load("baseline-01")
     g2, f1, f2 = load("guided-02"), load("finetune-01"), load("finetune-02")
-    e3, e4, e5 = load("eval-03"), load("eval-04"), load("eval-05")
+    e3, e4, e5, e6 = load("eval-03"), load("eval-04"), load("eval-05"), load("eval-06")
     phase1 = load("bench-phase1")
 
     # Guided mode on held-out bench tables, in the order the runs happened. The table
@@ -215,6 +215,12 @@ def progress(results: Path) -> dict:
             "Pair feedback",
             "Same fresh bench, 30 tables",
             e5["bench"][e5["adapter"]]["fresh"],
+        ),
+        (
+            "Dec 13",
+            "Self-play three",
+            "Same fresh bench, 30 tables",
+            e6["bench"][e6["chosen"]]["fresh"],
         ),
     ]
     journey = [{"date": d, "name": n, "slice": sl, **_pick(m, MODEL_KEYS)} for d, n, sl, m in steps]

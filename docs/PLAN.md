@@ -372,3 +372,18 @@ Training uses the same recipe as round two: a fresh LoRA adapter from the base m
 The hypothesis is that confirmed_named will stay at or above the 97% target on all three bench groups, since the feedback already brought it there in eval-05, and that the failed steps rate on fresh tables will drop well below 15% because the training data no longer rewards scipy rechecks. If both of those hold, the Phase 2 gate is passed and the project moves to Phase 3.
 
 Round three sampling finished on 2026-12-10. The round two adapter answered 600 new tables, 2,204 runs passed the filters, up from 1,933 in round two, and 677 conversations were chosen from 586 tables. The failed step share during sampling rose from 21.7% to 26.2%, which matches the rechecking pattern seen in eval-05. Training did not start that day, because Kaggle never starts a notebook when a notebook it reads from finishes, so each step has to be pushed through `kaggle/RUN` on its own. Before training was pushed on 2026-12-12, the round two epoch-1.5 adapter was copied into a private dataset, savant-round2-adapter, because retraining replaces the only copy in the 06-train output and 07-eval needs it as the comparison. The sampling numbers are in results/selfplay-round3.json.
+
+### Phase 2 round three result
+
+Round three did not help. On the same seen, unseen and fresh bench groups, the round three epoch-1.5 adapter named 105 of the 114 confirmed pairs, against 111 for the round two epoch-1.5 adapter and 93 for the base model. It matched round two on the seen group at 44 of 46 and fell behind on the unseen group, 41 of 46 against 45, and on the fresh group, 20 of 22 against 22. Every model reported no false pair on any null or hard null table, and both adapters failed no code step.
+
+| Group | Base model | Round two | Round three |
+| --- | --- | --- | --- |
+| Seen, 30 tables | 82.6% named, 1.80 rounds | 95.7% named, 1.33 rounds | 95.7% named, 1.30 rounds |
+| Unseen, 40 tables | 73.9% named, 2.42 rounds, 38.7% failed steps | 97.8% named, 1.38 rounds | 89.1% named, 1.40 rounds |
+| Fresh, 30 tables | 95.5% named, 1.63 rounds | 100% named, 1.13 rounds | 90.9% named, 1.13 rounds |
+
+The 30 development tables could not choose between checkpoints, because every round three checkpoint named all of their confirmed pairs. The development set has reached its ceiling, so a later round needs a harder one before it can pick a checkpoint. The 50% failed step share that the round two adapter showed on the fresh group in eval-05 did not come back in this run, where it failed no code step at all, so that figure came from a handful of steps and was noise.
+
+Round two remains the best adapter for the relationship skill. It meets every gate target except the seen group, at 95.7% of confirmed pairs named against the 97% target. Further rounds of relationship-only self-play are not planned. The relationship conversations from round two will be mixed into analyst self-play in Phase C, so the skill is kept while the model learns the other four. The numbers are in results/eval-06.json.
+
