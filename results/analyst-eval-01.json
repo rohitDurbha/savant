@@ -1,0 +1,83 @@
+{
+ "note": "Analyst bench run of the base model, 09-analyst-eval version 3, 2026-12-13, with a complete example plan in the prompt, tidied code and pointed corrections.",
+ "bench_seed": 20261212,
+ "tasks": 60,
+ "rules": {
+  "tasks": 60,
+  "named": {
+   "clean": 0.6935,
+   "roles": 0.9194,
+   "dashboard": 0.7726,
+   "forecast": 0.4809,
+   "predict": 0.1935,
+   "overall": 0.612,
+   "tasks": 31
+  },
+  "renamed": {
+   "clean": 0.4828,
+   "roles": 0.746,
+   "dashboard": 0.4678,
+   "forecast": 0.0831,
+   "predict": 0.2931,
+   "overall": 0.4145,
+   "tasks": 29
+  },
+  "all": {
+   "clean": 0.5917,
+   "roles": 0.8356,
+   "dashboard": 0.6253,
+   "forecast": 0.2886,
+   "predict": 0.2417,
+   "overall": 0.5165,
+   "tasks": 60
+  },
+  "by_shape": {
+   "daily": 0.6565,
+   "orders": 0.3665,
+   "panel": 0.5266
+  }
+ },
+ "base": {
+  "tasks": 60,
+  "named": {
+   "clean": 0.6667,
+   "roles": 0.9102,
+   "dashboard": 0.6785,
+   "forecast": 0.268,
+   "predict": 0.8065,
+   "overall": 0.666,
+   "tasks": 31
+  },
+  "renamed": {
+   "clean": 0.6322,
+   "roles": 0.7333,
+   "dashboard": 0.5696,
+   "forecast": 0.1772,
+   "predict": 0.3448,
+   "overall": 0.4914,
+   "tasks": 29
+  },
+  "all": {
+   "clean": 0.65,
+   "roles": 0.8247,
+   "dashboard": 0.6259,
+   "forecast": 0.2241,
+   "predict": 0.5833,
+   "overall": 0.5816,
+   "tasks": 60
+  },
+  "by_shape": {
+   "daily": 0.5425,
+   "orders": 0.486,
+   "panel": 0.7163
+  },
+  "valid_plans": 0.983,
+  "mean_rounds": 2.57,
+  "code_steps": 83,
+  "failed_steps": 0,
+  "errors": 0,
+  "seconds": 215,
+  "kept_at_0_75": 9
+ },
+ "vllm_extra": []
+}

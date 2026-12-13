@@ -36,12 +36,27 @@ The dashboard on the website is built by hand-written rules today. They are grad
 
 The rules lose a third of their score once the names are gone, and they do worst on the order log at 0.37 overall, where they lead with the unit price over the revenue. These are the gaps the model is trained to close.
 
+## Where the untrained model starts
+
+The base model, Qwen3 4B Instruct with no adapter, was graded on the same 60 tables with one greedy plan each (`results/analyst-eval-01.json`). Its first run produced no valid plan, because the prompt never showed a complete example and printed a code placeholder that the model copied. With a complete example plan in the prompt it wrote a valid plan on 59 of the 60 tables, failed none of its 83 code steps and needed 2.57 rounds on average.
+
+| Planner and tables | Clean | Understand | Dashboard | Forecast | Predict | Overall |
+| --- | --- | --- | --- | --- | --- | --- |
+| Rules, real names | 0.69 | 0.92 | 0.77 | 0.48 | 0.19 | 0.61 |
+| Base model, real names | 0.67 | 0.91 | 0.68 | 0.27 | 0.81 | 0.67 |
+| Rules, renamed | 0.48 | 0.75 | 0.47 | 0.08 | 0.29 | 0.41 |
+| Base model, renamed | 0.63 | 0.73 | 0.57 | 0.18 | 0.34 | 0.49 |
+| Rules, all 60 | 0.59 | 0.84 | 0.63 | 0.29 | 0.24 | 0.52 |
+| Base model, all 60 | 0.65 | 0.82 | 0.63 | 0.22 | 0.58 | 0.58 |
+
+The untrained model already edges past the rules overall, mostly because it chooses a sensible column to predict and spots more of the planted damage on renamed tables. It is weaker at forecasting, where it often forecasts the wrong measure or averages one that should be summed, and its dashboards on named tables are less complete than the rules. Only 9 of its 60 runs graded 0.75 or more, which is the self-play keep bar, so Phase C starts from a model that is valid almost every time but good only some of the time. That is the situation ReST-EM is built for, since sampling several plans per table and keeping the best should find many more runs above the bar.
+
 ## Phases from December 2026
 
 | Phase | Scope | Gate |
 | --- | --- | --- |
 | A Analyst harness | Analyst tasks, plan format, plan executor, forecasting with backtests, graders, rule baseline, analyst mode loop and self-play judge | Done on December 12, 2026. The rules are graded and the loop runs end to end in tests |
-| B Analyst baseline | Score the untrained model on the analyst bench with notebook 09-analyst-eval | The base model's score per skill is recorded in `results/analyst-eval-00.json` |
+| B Analyst baseline | Score the untrained model on the analyst bench with notebook 09-analyst-eval | Done on December 13, 2026. The base model scores 0.58 overall against 0.52 for the rules, in `results/analyst-eval-01.json` |
 | C Analyst self-play | Sample plans on development tables, keep runs that grade well, train a LoRA adapter, and repeat as in ReST-EM, mixed with the relationship conversations so that skill is kept | The adapter beats the rules overall on the renamed tables and does not lose ground on the relationship bench |
 | D Rewards | GRPO with the analyst grades as rewards, plus the grounding and execution rewards | Overall analyst score rises on both named and renamed tables while no number is ever typed |
 | E Launch | The model writes the plan on the website in place of the rules, through a Hugging Face Space, with a model card and the analyst results | The public demo shows dashboards planned by the model |
