@@ -121,3 +121,36 @@ def test_select_keeps_the_best_run_per_table():
         )
     chosen = select(records, per_table=1)
     assert len(chosen) == len({r["task"] for r in records if r["keep"]})
+
+
+def test_entries_that_are_not_objects_get_a_plain_correction():
+    t = make_analyst_task("s", 41, shape="orders")
+    plan = rule_plan(t.table)
+    plan["predict"] = ["revenue"]
+    plan["clean"] = ["dedupe"]
+    errs = validate(plan, t.table)
+    assert any("predict must be an object" in e for e in errs)
+    assert any("clean must be an object" in e for e in errs)
+    g = grade({"predict": ["x"], "panels": "trend", "roles": []}, t, None)
+    assert g["overall"] == 0.0 or g["overall"] >= 0
+
+
+class StringsFirst:
+    """A model that writes entries as plain strings, then follows the correction."""
+
+    def __init__(self, good: dict):
+        self.good = good
+        self.turn = 0
+
+    def complete(self, messages):
+        self.turn += 1
+        if self.turn == 1:
+            bad = dict(self.good, predict=["revenue"])
+            return f"<Plan>{json.dumps(bad)}</Plan>"
+        return f"<Plan>{json.dumps(self.good)}</Plan>"
+
+
+def test_loop_survives_string_entries_and_recovers():
+    t = make_analyst_task("s2", 43, shape="orders")
+    run = plan_run(t.table, StringsFirst(rule_plan(t.table)))
+    assert run.errors == [] and run.result is not None

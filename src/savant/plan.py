@@ -67,12 +67,41 @@ def validate(plan: dict, df: pl.DataFrame) -> list[str]:
     if not isinstance(plan, dict):
         return ["The plan must be one JSON object."]
     cols = set(df.columns)
+    shapes = {
+        "clean": '{"fix": "dedupe"}',
+        "panels": '{"type": "trend", "measure": "column"}',
+        "forecast": '{"measure": "column", "agg": "sum", "grain": "month", "horizon": 3}',
+        "predict": '{"target": "column"}',
+    }
+    for key, example in shapes.items():
+        items = plan.get(key)
+        if items is None:
+            continue
+        if not isinstance(items, list):
+            errs.append(f"{key} must be a list.")
+            plan[key] = []
+            continue
+        bad = [x for x in items if not isinstance(x, dict)]
+        if bad:
+            errs.append(
+                f"Each entry in {key} must be an object such as {example}, "
+                f"not {json.dumps(bad[0])[:60]}."
+            )
+            plan[key] = [x for x in items if isinstance(x, dict)]
+    head = plan.get("headline")
+    if head is not None and (
+        not isinstance(head, list) or not all(isinstance(x, str) for x in head)
+    ):
+        errs.append('headline must be a list of column names, such as ["column"].')
+        plan["headline"] = [x for x in head if isinstance(x, str)] if isinstance(head, list) else []
     roles = plan.get("roles") or {}
     if not isinstance(roles, dict) or not roles:
         errs.append("Give a role for every column under roles.")
         roles = {}
     for c, r in roles.items():
-        if c not in cols:
+        if not isinstance(r, str):
+            errs.append(f"The role of {c} must be one word, such as measure_sum.")
+        elif c not in cols:
             errs.append(f"roles names {c}, which is not a column.")
         elif r not in ROLES:
             errs.append(f"{c} has role {r}. Use one of {', '.join(ROLES)}.")

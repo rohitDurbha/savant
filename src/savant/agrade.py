@@ -123,7 +123,22 @@ def grade_predict(plan: dict, task: AnalystTask, result: dict | None) -> float:
     return 1.0 if hit and hit.get("predictable") else 0.5
 
 
+def _objects(plan: dict) -> dict:
+    """The plan with any entry that is not an object dropped, so grading never crashes."""
+    out = dict(plan)
+    for key in ("clean", "panels", "forecast", "predict"):
+        v = out.get(key)
+        out[key] = [x for x in v if isinstance(x, dict)] if isinstance(v, list) else []
+    head = out.get("headline")
+    out["headline"] = [x for x in head if isinstance(x, str)] if isinstance(head, list) else []
+    if not isinstance(out.get("roles"), dict):
+        out["roles"] = {}
+    return out
+
+
 def grade(plan: dict | None, task: AnalystTask, result: dict | None) -> dict:
+    if isinstance(plan, dict):
+        plan = _objects(plan)
     if not plan:
         return {s: 0.0 for s in SKILLS} | {"overall": 0.0, "valid": False}
     fc, detail = grade_forecast(plan, task, result)
