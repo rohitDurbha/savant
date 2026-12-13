@@ -36,30 +36,64 @@ from .selfplay import learnable
 ANALYST_SEED = 7_000_000  # development tables for self-play, far from every bench seed
 BENCH_SEED = 20261212  # the analyst bench, never used to choose a setting
 
+EXAMPLE = {
+    "clean": [{"fix": "missing_code", "column": "price", "value": -999}, {"fix": "dedupe"}],
+    "roles": {
+        "sale_id": "id",
+        "sold_on": "time",
+        "shop": "group",
+        "customer": "entity",
+        "units": "measure_sum",
+        "price": "measure_level",
+        "amount": "measure_sum",
+    },
+    "headline": ["amount", "units"],
+    "panels": [
+        {"type": "trend", "measure": "amount", "grain": "year"},
+        {"type": "trend", "measure": "amount", "grain": "month"},
+        {"type": "season", "measure": "amount"},
+        {"type": "top", "group": "shop", "measure": "amount"},
+        {"type": "compare", "group": "shop", "measure": "price"},
+        {"type": "distribution", "measure": "amount"},
+    ],
+    "forecast": [{"measure": "amount", "agg": "sum", "grain": "month", "horizon": 3}],
+    "predict": [{"target": "amount"}],
+}
+
 SYSTEM = f"""You are Savant, a careful data analyst. You are handed a raw table and you decide
 how to clean it, what each column is, which numbers matter, which charts to show, what to
-forecast and what to predict. A statistics engine computes every number from your plan.
+forecast and what to predict. A statistics engine computes every number from your plan, so
+you never write a number yourself.
 
-You may reply with <Code>python</Code> to look at the data first. A pandas DataFrame named df
-is loaded, with pandas as pd and numpy as np, and each step starts fresh. Call
-emit("name", value) for anything you want to see. Keep each step short.
+The table is already loaded as a pandas DataFrame named df. Do not read any file. To look at
+the data, reply with Python code inside Code tags, for example
+<Code>emit("top prices", df["price"].value_counts().head(5).to_dict())</Code>
+pandas is pd and numpy is np, each step starts fresh, and emit("name", value) shows a value.
 
-When you are ready, reply with <Plan>one JSON object</Plan> and nothing after it.
-- clean: fixes the engine cannot guess, each one of {", ".join(FIXES)}.
-  missing_code needs column and value, zero_is_missing needs column, dedupe removes repeated rows.
-- roles: every column, each one of {", ".join(ROLES)}.
+When you are ready, reply with <Plan>, one JSON object, then </Plan>, and nothing after it.
+Here is a complete plan for a small sales table with the columns sale_id, sold_on, shop,
+customer, units, price and amount.
+<Plan>{json.dumps(EXAMPLE)}</Plan>
+
+The parts of a plan.
+- clean is a list of objects. Each has fix, which is one of {", ".join(FIXES)}.
+  missing_code also needs column and value, zero_is_missing needs column, dedupe needs nothing.
+  Only list damage you can see in the raw value checks or in your own code.
+- roles maps every column name to its role, which is one of {", ".join(ROLES)}.
   measure_sum adds up across rows, such as revenue or counts. measure_level is averaged, such
-  as a price, a rating or a temperature. group has a handful of values to compare, entity is
-  a repeated name or key such as a store or a customer, id is unique per row.
-- headline: one to three measures, the one that matters most first.
-- panels: up to eight, each with type one of {", ".join(PANELS)}, and measure or group.
-  trend and season need a time column. top and compare and series need a group.
-  A trend or top with measure null counts rows.
-- forecast: measures worth projecting, with agg sum, mean or count, grain month and horizon.
-- predict: one column worth predicting from the others, as target.
+  as a price, a rating or a temperature. group has a handful of values to compare. entity is
+  a repeated name or key such as a store or a customer. id is different on every row.
+- headline lists one to three measure column names, the one that matters most first. It holds
+  column names only, never sentences or numbers.
+- panels is a list of up to eight objects. type is one of {", ".join(PANELS)}. trend takes a
+  measure and a grain of year or month, and a measure of null counts rows. season takes a
+  measure. top takes a group and a measure. compare takes a group and a measure. series takes
+  a group and a measure. distribution takes a measure. trend, season and series need a time
+  column.
+- forecast is a list of objects with measure, agg of sum, mean or count, grain and horizon.
+- predict is a list with one object holding target, a column worth predicting.
 
-Never type a number except a missing code in clean. Column names may be meaningless, such as
-col_3, so judge each column by its values."""
+Column names may be meaningless, such as col_3, so judge each column by its values."""
 
 
 @dataclass
@@ -70,6 +104,14 @@ class AnalystRun:
     steps: list[Step] = field(default_factory=list)
     rounds: int = 0
     transcript: list[dict[str, str]] = field(default_factory=list)
+
+
+def tidy_code(code: str) -> str:
+    """Code as the model meant it, without markdown fences or a stray language label."""
+    lines = [x for x in code.strip().splitlines() if not x.strip().startswith("```")]
+    while lines and lines[0].strip().lower() in ("python", "py", "python3"):
+        lines = lines[1:]
+    return "\n".join(lines).strip() or "emit('note', 'empty step')"
 
 
 def facts(raw: pl.DataFrame) -> str:
@@ -130,6 +172,7 @@ def plan_run(
             code = next((v for k, v in reversed(actions) if k == "Code"), None)
             has_plan = "<Plan>" in reply or ("{" in reply and code is None)
             if code is not None and not has_plan:
+                code = tidy_code(code)
                 step_id = f"r{len(run.steps) + 1}"
                 ex = sandbox.run(code, data_path, timeout=step_timeout)
                 tail = ex.stderr.strip().splitlines()

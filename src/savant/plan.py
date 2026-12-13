@@ -95,6 +95,12 @@ def validate(plan: dict, df: pl.DataFrame) -> list[str]:
         errs.append('headline must be a list of column names, such as ["column"].')
         plan["headline"] = [x for x in head if isinstance(x, str)] if isinstance(head, list) else []
     roles = plan.get("roles") or {}
+    if isinstance(roles, dict) and roles and set(roles) <= set(ROLES) and not set(roles) & cols:
+        errs.append(
+            "roles maps each column to its role, such as "
+            f'{{"{df.columns[0]}": "time"}}, not a role to a column.'
+        )
+        roles = {}
     if not isinstance(roles, dict) or not roles:
         errs.append("Give a role for every column under roles.")
         roles = {}
@@ -123,6 +129,12 @@ def validate(plan: dict, df: pl.DataFrame) -> list[str]:
 
     for i, f in enumerate(plan.get("clean") or []):
         fix = f.get("fix")
+        if fix is None and set(f) & set(FIXES):
+            errs.append(
+                f"clean step {i + 1} must name its fix under the key fix, "
+                'such as {"fix": "missing_code", "column": "c", "value": -999}.'
+            )
+            continue
         if fix not in FIXES:
             errs.append(f"clean step {i + 1} has fix {fix}. Use one of {', '.join(FIXES)}.")
         elif fix != "dedupe":
@@ -130,6 +142,9 @@ def validate(plan: dict, df: pl.DataFrame) -> list[str]:
             if fix == "missing_code" and not isinstance(f.get("value"), (int, float)):
                 errs.append(f"clean step {i + 1} needs the missing code as a number in value.")
     for m in plan.get("headline") or []:
+        if m not in cols and (" " in m or any(ch.isdigit() for ch in m)):
+            errs.append("headline lists column names only, never sentences or numbers.")
+            break
         measure_ok(m, "headline")
     panels = plan.get("panels") or []
     if len(panels) > MAX_PANELS:

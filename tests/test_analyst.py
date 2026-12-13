@@ -154,3 +154,44 @@ def test_loop_survives_string_entries_and_recovers():
     t = make_analyst_task("s2", 43, shape="orders")
     run = plan_run(t.table, StringsFirst(rule_plan(t.table)))
     assert run.errors == [] and run.result is not None
+
+
+def test_common_slips_get_pointed_corrections():
+    t = make_analyst_task("c", 51, shape="panel")
+    time = next(c for c, r in t.roles.items() if r == "time")
+    plan = {
+        "roles": {"time": time},
+        "clean": [{"missing_code": {"column": "x", "value": -1}}],
+        "headline": ["Sales average $152,700 per month"],
+    }
+    text = " ".join(validate(plan, t.table))
+    assert "not a role to a column" in text
+    assert "under the key fix" in text
+    assert "never sentences or numbers" in text
+
+
+def test_code_is_tidied_before_it_runs():
+    from savant.analyst import tidy_code
+
+    assert tidy_code("python") == "emit('note', 'empty step')"
+    assert tidy_code("```python\nemit('a', 1)\n```") == "emit('a', 1)"
+    assert tidy_code("python\nemit('a', 1)") == "emit('a', 1)"
+
+
+def test_the_example_plan_in_the_prompt_is_valid_on_its_own_table():
+    import polars as pl
+
+    from savant.analyst import EXAMPLE
+
+    df = pl.DataFrame(
+        {
+            "sale_id": [1, 2],
+            "sold_on": ["2024-01-01", "2024-02-01"],
+            "shop": ["a", "b"],
+            "customer": ["x", "y"],
+            "units": [1, 2],
+            "price": [1.5, 2.5],
+            "amount": [1.5, 5.0],
+        }
+    )
+    assert validate(json.loads(json.dumps(EXAMPLE)), df) == []
