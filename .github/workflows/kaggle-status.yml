@@ -58,6 +58,15 @@ jobs:
                       examples.append((code.group(1).strip()[:400], err.group(1)[:200]))
           for e, n in errors.most_common(15):
               print(n, e)
+          crashed = collections.Counter()
+          for line in open(sys.argv[1]):
+              run = json.loads(line)
+              if run.get("error"):
+                  crashed[str(run["error"])[:300]] += 1
+          if crashed:
+              print("-- runs that crashed before they finished")
+              for e, n in crashed.most_common(8):
+                  print(n, e)
           for code, err in examples:
               print("---- code\n" + code + "\n---- error\n" + err)
           print("-- answers that named a false pair")
