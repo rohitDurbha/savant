@@ -210,7 +210,7 @@
       <div class="card">
         <h3>Why it needs training</h3>
         <p class="note" style="margin-bottom:12px">Out of the box, the model is valid but uneven.</p>
-        <p id="why-train">With one worked example in its instructions, the untrained model already writes a plan the engine accepts on almost every table, and it edges past the rules overall. Only a few of its plans are truly good, though, and it often forecasts the wrong measure. Training keeps its best plans and teaches it to write them every time.</p>
+        <p id="why-train">With one worked example in its instructions, the untrained model writes a plan the engine accepts on almost every generated table and ties the rules there. Real tables are much harder for it. Only about half of its plans on them are accepted, and it rarely spots the real cleaning problems, even though its accepted plans sometimes beat the rules clearly. Training keeps its best plans and teaches it to write them every time.</p>
         <p>Early attempts that trained on scripted answers made the model worse, because it copied the scripts and memorized their templates. Since then the model writes its own training data, and only plans that grade well are kept.</p>
       </div>
     </div>

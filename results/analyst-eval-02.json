@@ -1,0 +1,268 @@
+{
+ "bench_seed": 20261212,
+ "tasks": 60,
+ "rules": {
+  "tasks": 60,
+  "named": {
+   "clean": 0.6935,
+   "roles": 0.9194,
+   "dashboard": 0.7726,
+   "forecast": 0.4809,
+   "predict": 0.1935,
+   "overall": 0.612,
+   "tasks": 31
+  },
+  "renamed": {
+   "clean": 0.4828,
+   "roles": 0.746,
+   "dashboard": 0.4678,
+   "forecast": 0.0831,
+   "predict": 0.2931,
+   "overall": 0.4145,
+   "tasks": 29
+  },
+  "all": {
+   "clean": 0.5917,
+   "roles": 0.8356,
+   "dashboard": 0.6253,
+   "forecast": 0.2886,
+   "predict": 0.2417,
+   "overall": 0.5165,
+   "tasks": 60
+  },
+  "by_shape": {
+   "daily": 0.6565,
+   "orders": 0.3665,
+   "panel": 0.5266
+  }
+ },
+ "base": {
+  "tasks": 60,
+  "named": {
+   "clean": 0.5172,
+   "roles": 0.8844,
+   "dashboard": 0.6793,
+   "forecast": 0.2415,
+   "predict": 0.7742,
+   "overall": 0.6193,
+   "tasks": 31
+  },
+  "renamed": {
+   "clean": 0.4914,
+   "roles": 0.6592,
+   "dashboard": 0.4777,
+   "forecast": 0.1205,
+   "predict": 0.2931,
+   "overall": 0.4084,
+   "tasks": 29
+  },
+  "all": {
+   "clean": 0.5047,
+   "roles": 0.7756,
+   "dashboard": 0.5819,
+   "forecast": 0.183,
+   "predict": 0.5417,
+   "overall": 0.5174,
+   "tasks": 60
+  },
+  "by_shape": {
+   "daily": 0.5256,
+   "orders": 0.3743,
+   "panel": 0.6521
+  },
+  "valid_plans": 0.917,
+  "mean_rounds": 1.75,
+  "code_steps": 23,
+  "failed_steps": 0,
+  "errors": 0,
+  "seconds": 224,
+  "kept_at_0_75": 6
+ },
+ "real_rules": {
+  "tasks": 26,
+  "named": {
+   "clean": 0.6154,
+   "roles": 0.8253,
+   "dashboard": 0.5361,
+   "forecast": 0.3846,
+   "predict": 0.3462,
+   "overall": 0.5415,
+   "tasks": 13
+  },
+  "renamed": {
+   "clean": 0.6154,
+   "roles": 0.8037,
+   "dashboard": 0.4206,
+   "forecast": 0.3404,
+   "predict": 0.3846,
+   "overall": 0.5129,
+   "tasks": 13
+  },
+  "all": {
+   "clean": 0.6154,
+   "roles": 0.8145,
+   "dashboard": 0.4784,
+   "forecast": 0.3625,
+   "predict": 0.3654,
+   "overall": 0.5272,
+   "tasks": 26
+  },
+  "by_shape": {
+   "real:daily": 0.4962,
+   "real:events": 0.635,
+   "real:hourly": 0.5084,
+   "real:monthly": 0.7034,
+   "real:orders": 0.3876,
+   "real:panel": 0.3196,
+   "real:records": 0.5984
+  }
+ },
+ "real_base": {
+  "tasks": 26,
+  "named": {
+   "clean": 0.0423,
+   "roles": 0.5945,
+   "dashboard": 0.3196,
+   "forecast": 0.2949,
+   "predict": 0.4615,
+   "overall": 0.3426,
+   "tasks": 13
+  },
+  "renamed": {
+   "clean": 0.0,
+   "roles": 0.3647,
+   "dashboard": 0.1644,
+   "forecast": 0.1218,
+   "predict": 0.1538,
+   "overall": 0.161,
+   "tasks": 13
+  },
+  "all": {
+   "clean": 0.0212,
+   "roles": 0.4796,
+   "dashboard": 0.242,
+   "forecast": 0.2083,
+   "predict": 0.3077,
+   "overall": 0.2518,
+   "tasks": 26
+  },
+  "by_shape": {
+   "real:daily": 0.6748,
+   "real:events": 0.0,
+   "real:hourly": 0.3611,
+   "real:monthly": 0.2136,
+   "real:orders": 0.1761,
+   "real:panel": 0.2054,
+   "real:records": 0.2617
+  },
+  "valid_plans": 0.538,
+  "seconds": 949
+ },
+ "real_per_table": {
+  "real-superstore": {
+   "rules": 0.641,
+   "base": 0.0
+  },
+  "real-superstore-r": {
+   "rules": 0.4726,
+   "base": 0.0
+  },
+  "real-hotels": {
+   "rules": 0.2008,
+   "base": 0.5315
+  },
+  "real-hotels-r": {
+   "rules": 0.2359,
+   "base": 0.1728
+  },
+  "real-telco": {
+   "rules": 0.4556,
+   "base": 0.4852
+  },
+  "real-telco-r": {
+   "rules": 0.4556,
+   "base": 0.2619
+  },
+  "real-hr_attrition": {
+   "rules": 0.4457,
+   "base": 0.7433
+  },
+  "real-hr_attrition-r": {
+   "rules": 0.4771,
+   "base": 0.0
+  },
+  "real-netflix": {
+   "rules": 0.675,
+   "base": 0.0
+  },
+  "real-netflix-r": {
+   "rules": 0.595,
+   "base": 0.0
+  },
+  "real-spotify": {
+   "rules": 0.6452,
+   "base": 0.0
+  },
+  "real-spotify-r": {
+   "rules": 0.8278,
+   "base": 0.0
+  },
+  "real-chocolate": {
+   "rules": 0.8733,
+   "base": 0.6033
+  },
+  "real-chocolate-r": {
+   "rules": 0.6067,
+   "base": 0.0
+  },
+  "real-fremont": {
+   "rules": 0.55,
+   "base": 0.3889
+  },
+  "real-fremont-r": {
+   "rules": 0.4667,
+   "base": 0.3333
+  },
+  "real-bikeshare": {
+   "rules": 0.3188,
+   "base": 0.7017
+  },
+  "real-bikeshare-r": {
+   "rules": 0.6737,
+   "base": 0.6479
+  },
+  "real-walmart": {
+   "rules": 0.445,
+   "base": 0.0
+  },
+  "real-walmart-r": {
+   "rules": 0.3975,
+   "base": 0.0
+  },
+  "real-global_temp": {
+   "rules": 0.7667,
+   "base": 0.0
+  },
+  "real-global_temp-r": {
+   "rules": 0.7667,
+   "base": 0.0
+  },
+  "real-sp500": {
+   "rules": 0.78,
+   "base": 0.3714
+  },
+  "real-sp500-r": {
+   "rules": 0.5,
+   "base": 0.4829
+  },
+  "real-owid_co2": {
+   "rules": 0.2429,
+   "base": 0.6279
+  },
+  "real-owid_co2-r": {
+   "rules": 0.1929,
+   "base": 0.1938
+  }
+ },
+ "vllm_extra": []
+}
