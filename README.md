@@ -39,7 +39,7 @@ The `kaggle` workflow builds the package, writes the held-out bench tables, publ
 
 ## Status
 
-Savant is being widened from one skill to the whole job of an analyst, which covers cleaning, understanding columns, building a dashboard, finding relationships, forecasting and prediction. The engine, the analyst bench and the rule baseline are in place, and the model is trained on them next. The phases and their gates are in `docs/PLAN.md`.
+Savant is being widened from one skill to the whole job of an analyst, which covers cleaning, understanding columns, building a dashboard, finding relationships, forecasting and prediction. The engine, the analyst bench and the rule baseline are in place, and the model is trained on them next. Beside the generated tables there is now a real-table bench of thirteen public tables behind well-known dashboards, such as the Tableau Superstore, hotel booking and Telco churn dashboards and the Our World in Data CO2 explorer, each with a key written by hand. The phases and their gates are in `docs/PLAN.md`.
 
 ## License
 

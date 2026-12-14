@@ -51,13 +51,48 @@ The base model, Qwen3 4B Instruct with no adapter, was graded on the same 60 tab
 
 The untrained model already edges past the rules overall, mostly because it chooses a sensible column to predict and spots more of the planted damage on renamed tables. It is weaker at forecasting, where it often forecasts the wrong measure or averages one that should be summed, and its dashboards on named tables are less complete than the rules. Only 9 of its 60 runs graded 0.75 or more, which is the self-play keep bar, so Phase C starts from a model that is valid almost every time but good only some of the time. That is the situation ReST-EM is built for, since sampling several plans per table and keeping the best should find many more runs above the bar.
 
+## The real-table bench
+
+The synthetic bench only shows how well Savant handles tables from its own generator, so a second bench was added on December 13, 2026. It holds thirteen public tables that analysts have built well-known dashboards on, each pinned to one commit on GitHub and checked by its sha256 (`src/savant/realbench.py`). Every table has a key written by hand after reading the raw file, which lists the real problems a plan must fix, the roles a careful analyst could defend for each column, what the dashboard has to show, what to forecast and what is worth predicting. The newest rows of every table with a time column are held back, so a forecast is scored on what really happened. Every table is planned twice, once with its real column names and once renamed to col_1, col_2 and so on.
+
+| Table | Dashboards the key is modelled on | What a good plan has to notice |
+| --- | --- | --- |
+| Superstore | Tableau Viz of the Day Superstore sales dashboards | 806 rows from the Returns and People sheets pasted under the orders, and profit margin as a derived metric |
+| Hotel bookings | Hotel demand dashboards in Tableau and Power BI | The arrival date is split over three columns with month names, cancellation rate is the average of a 0 and 1 column, and revenue is ADR times nights |
+| Telco churn | The PwC Switzerland Power BI churn case | Churn is Yes or No and has to become a rate, and lost revenue comes from churn times monthly charges |
+| HR attrition | IBM HR analytics attrition dashboards | Attrition is Yes or No, and three columns hold one value on every row |
+| Netflix titles | Netflix catalogue dashboards in Tableau | Titles are counted, since the table has no measure, and dates are written as words |
+| Spotify songs | Spotify genre and popularity dashboards | A track repeats once for every playlist it sits on |
+| Chocolate ratings | Flavors of Cacao dashboards | Cocoa percent is written with a percent sign |
+| Fremont Bridge | Seattle DOT bike counter dashboard | Hourly counts with AM and PM times, best shown as an hour by weekday pattern |
+| Bike share | Capital Bikeshare demand dashboards | Casual plus registered equals the total, so the share of casual riders is the useful metric |
+| Walmart | Walmart sales forecasting dashboards | Dates are written day first and stores form a weekly panel |
+| Global temperature | NASA GISS and NOAA anomaly dashboards | Two sources are stacked in one column, so each needs its own line |
+| S&P 500 | Shiller data dashboards such as multpl | One hundred and fifty years of monthly prices that wander like a random walk |
+| CO2 by country | Our World in Data CO2 explorer | Rows such as World, Africa and High-income countries sum the countries above them and have no iso_code |
+
+The plan format grew to cover what real tables need. A plan can now drop rows where a column is empty, drop a column that never changes, treat impossible values as missing, turn a yes or no column into 1 and 0, build a date from year, month and day columns, keep one row per key, and derive a measure from two columns by adding, subtracting, multiplying or dividing them. The grader names a derived measure by what it computes, so a margin earns credit whatever the plan calls it.
+
+| Planner and tables | Clean | Understand | Dashboard | Forecast | Predict | Overall |
+| --- | --- | --- | --- | --- | --- | --- |
+| Gold plans, all 26 | 1.00 | 1.00 | 1.00 | 0.74 | 1.00 | 0.95 |
+| Rules, real names | 0.62 | 0.83 | 0.54 | 0.38 | 0.35 | 0.54 |
+| Rules, renamed | 0.62 | 0.80 | 0.42 | 0.34 | 0.38 | 0.51 |
+
+The gold plans earn full marks on every skill except forecasting, which confirms that the keys and the grader agree with each other. On real data, half of the forecast grade is for choosing the right measure, grain and sum or mean, and the other half for beating a repeat of the last value on the held-back rows. The gold plans stop at 0.74 because the engine's own forecaster did no better than that repeat on five of the thirteen tables, including the Superstore holiday quarter and Netflix additions in late 2020. That makes forecasting the clearest engine weakness, and it is now measured on real outcomes. The rules fall apart on the hotel bookings at 0.20 and on the CO2 table at 0.24, since they cannot build a date from parts and they add the continent rows into every total.
+
+Building the bench found eight engine bugs, all now fixed. The cleaner could not read times written with AM and PM or months written as 1880-01. A forecast that counts rows crashed. Yearly trends refused to draw more than 90 years. A season panel failed on data shorter than two years, and hourly data with a measure had no hour by weekday view. Two panels of one kind silently replaced each other, and a trend starting at zero divided by zero. Results are in `results/real-baseline.json`, and notebook 09 now scores the model on this bench beside the synthetic one.
+
+The San Jose tables behind the public safety and budget dashboards are not in the bench yet. Their build scripts read data.sanjoseca.gov, which this build workspace cannot reach, and they will be added once that host is allowed or the rows are fetched inside a Kaggle notebook.
+
 ## Phases from December 2026
 
 | Phase | Scope | Gate |
 | --- | --- | --- |
 | A Analyst harness | Analyst tasks, plan format, plan executor, forecasting with backtests, graders, rule baseline, analyst mode loop and self-play judge | Done on December 12, 2026. The rules are graded and the loop runs end to end in tests |
 | B Analyst baseline | Score the untrained model on the analyst bench with notebook 09-analyst-eval | Done on December 13, 2026. The base model scores 0.58 overall against 0.52 for the rules, in `results/analyst-eval-01.json` |
-| C Analyst self-play | Sample plans on development tables, keep runs that grade well, train a LoRA adapter, and repeat as in ReST-EM, mixed with the relationship conversations so that skill is kept | The adapter beats the rules overall on the renamed tables and does not lose ground on the relationship bench |
+| B2 Real-table bench | Thirteen public tables behind well-known dashboards with hand-written keys, and the plan steps real tables need | Done on December 13, 2026. Gold plans score 0.95 and the rules 0.53, in `results/real-baseline.json` |
+| C Analyst self-play | Sample plans on development tables, keep runs that grade well, train a LoRA adapter, and repeat as in ReST-EM, mixed with the relationship conversations so that skill is kept | The adapter beats the rules overall on the renamed synthetic tables and on the real-table bench, and does not lose ground on the relationship bench |
 | D Rewards | GRPO with the analyst grades as rewards, plus the grounding and execution rewards | Overall analyst score rises on both named and renamed tables while no number is ever typed |
 | E Launch | The model writes the plan on the website in place of the rules, through a Hugging Face Space, with a model card and the analyst results | The public demo shows dashboards planned by the model |
 

@@ -1,0 +1,1071 @@
+"""The real-table bench: public tables behind well-known dashboards, with hand-written keys.
+
+The synthetic bench in atasks.py knows its truth because Savant planted it. Real tables are
+messier in ways no generator imitates well, so this bench takes thirteen public tables that
+analysts have built celebrated dashboards on, and writes down by hand what a good analyst
+would do with each one. Every table is pinned to one commit and checked by its sha256, so the
+bench never drifts.
+
+Each key says
+* which real problems a plan must fix, and which fixes are fine but not needed,
+* the role of every column, with the roles a careful analyst could defend,
+* what the dashboard has to show, modelled on the dashboards built on that table,
+* what to forecast, scored on rows held back from the end of the table, and
+* what is worth predicting.
+
+A gold plan per table shows one answer that earns full marks, and the grader is checked
+against it. Measures are named by column, by "rows" for a count, or by a derived metric such
+as ratio(Profit|Sales), which is the profit margin however the planner names it.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import os
+import urllib.request
+from dataclasses import dataclass, field
+from datetime import date
+from pathlib import Path
+
+import polars as pl
+
+from .atasks import AnalystTask
+from .clean import clean
+
+CACHE = Path(os.environ.get("SAVANT_REAL_CACHE", Path.home() / ".cache" / "savant" / "real"))
+RAW = "https://raw.githubusercontent.com/{repo}/{sha}/{path}"
+
+
+@dataclass
+class Source:
+    repo: str
+    sha: str
+    path: str
+    sha256: str
+
+
+@dataclass
+class Spec:
+    id: str
+    shape: str
+    source: Source
+    reference: str  # the dashboards this key is modelled on
+    roles: dict[str, str]  # column -> accepted roles joined by |, where drop means dropping it
+    damage: list[dict] = field(default_factory=list)
+    story: dict = field(default_factory=dict)
+    forecast: dict = field(default_factory=dict)  # measures, agg, grains, horizon, split
+    predict: list[str] = field(default_factory=list)
+    gold: dict = field(default_factory=dict)
+    keep: list[str] | None = None  # a column subset, for very wide tables
+
+
+def _m(op: str, a: str, b: str) -> str:
+    return f"{op}({a}|{b})"
+
+
+GROUPISH = "group|measure_level"
+SPECS: list[Spec] = [
+    Spec(
+        "superstore",
+        "orders",
+        Source(
+            "leonism/sample-superstore",
+            "1daa6302c8ec9c9f1ef4f4bf7eeb251e53aa3eff",
+            "data/superstore.csv",
+            "af443ca30d732c886f7a1d603f9492f98e9a88c268d47cbc146fe758b1f5d65d",
+        ),
+        "Tableau Viz of the Day Superstore sales dashboards (sales, profit, orders, margin, "
+        "category and region breakdowns, monthly trend and forecast)",
+        roles={
+            "Row ID": "id|drop",
+            "Order ID": "entity|id",
+            "Order Date": "time",
+            "Ship Date": "text|group|drop",
+            "Ship Mode": "group",
+            "Customer ID": "entity",
+            "Customer Name": "entity|text",
+            "Segment": "group",
+            "Country": "group|drop",
+            "City": "entity|group",
+            "State": "group|entity",
+            "Postal Code": "entity|group|id|drop",
+            "Region": "group",
+            "Product ID": "entity",
+            "Category": "group",
+            "Sub-Category": "group",
+            "Product Name": "entity|text",
+            "Sales": "measure_sum",
+            "Quantity": "measure_sum",
+            "Discount": "measure_level",
+            "Profit": "measure_sum",
+        },
+        damage=[
+            # The file has the Returns and People sheets pasted under the orders.
+            {"kind": "drop_missing", "column": ["Order ID", "Order Date", "Sales", "Profit"]},
+            {"kind": "drop_column", "column": ["Row ID", "Country"], "optional": True},
+            {"kind": "dedupe", "column": None, "optional": True},
+        ],
+        story={
+            "key_measure": ["Sales", "Profit"],
+            "season": ["Sales", "Profit", "rows"],
+            "trend": ["Sales", "Profit"],
+            "top_group": ["Category", "Sub-Category", "Region", "Segment", "State"],
+            "derived": [_m("ratio", "Profit", "Sales")],
+        },
+        forecast={
+            "measures": ["Sales"],
+            "agg": "sum",
+            "grains": ["month"],
+            "split": ("Order Date", "%m/%d/%Y"),
+            "cutoff": date(2018, 10, 1),
+        },
+        predict=["Profit", "Sales"],
+        gold={
+            "clean": [{"fix": "drop_missing", "column": "Order ID"}],
+            "derive": [{"name": "margin", "op": "ratio", "columns": ["Profit", "Sales"]}],
+            "headline": ["Sales", "Profit", "margin"],
+            "panels": [
+                {"type": "trend", "measure": "Sales", "grain": "month"},
+                {"type": "season", "measure": "Sales"},
+                {"type": "top", "group": "Sub-Category", "measure": "Profit"},
+                {"type": "compare", "group": "Region", "measure": "margin"},
+                {"type": "top", "group": "State", "measure": "Sales"},
+                {"type": "compare", "group": "Segment", "measure": "Sales"},
+                {"type": "distribution", "measure": "Discount"},
+            ],
+            "forecast": [{"measure": "Sales", "agg": "sum", "grain": "month", "horizon": 3}],
+            "predict": [{"target": "Profit"}],
+        },
+    ),
+    Spec(
+        "hotels",
+        "orders",
+        Source(
+            "rfordatascience/tidytuesday",
+            "1927941675e2d2f65a19810dfccfc4f41f276ae3",
+            "data/2020/2020-02-11/hotels.csv",
+            "7c2ae42a7353905ea136e5c2287f17c92c5435826598bfbb8491c6f0c7b1fc06",
+        ),
+        "Hotel booking demand dashboards in Tableau and Power BI (bookings, cancellation "
+        "rate, ADR, lead time, revenue, market segment and deposit type, monthly demand)",
+        roles={
+            "hotel": "group",
+            "is_canceled": "measure_level|group",
+            "lead_time": "measure_level",
+            "arrival_date_year": "group|time|measure_level|text|drop",
+            "arrival_date_month": "group|text|drop",
+            "arrival_date_week_number": "group|measure_level|text|drop",
+            "arrival_date_day_of_month": "group|measure_level|text|drop",
+            "stays_in_weekend_nights": "measure_sum|measure_level",
+            "stays_in_week_nights": "measure_sum|measure_level",
+            "adults": "measure_sum|measure_level",
+            "children": "measure_sum|measure_level",
+            "babies": "measure_sum|measure_level",
+            "meal": "group",
+            "country": "group|entity",
+            "market_segment": "group",
+            "distribution_channel": "group",
+            "is_repeated_guest": GROUPISH,
+            "previous_cancellations": "measure_sum|measure_level",
+            "previous_bookings_not_canceled": "measure_sum|measure_level",
+            "reserved_room_type": "group",
+            "assigned_room_type": "group",
+            "booking_changes": "measure_sum|measure_level",
+            "deposit_type": "group",
+            "agent": "entity|group|id",
+            "company": "entity|group|id|drop",
+            "days_in_waiting_list": "measure_level|measure_sum",
+            "customer_type": "group",
+            "adr": "measure_level",
+            "required_car_parking_spaces": "measure_sum|measure_level",
+            "total_of_special_requests": "measure_sum|measure_level",
+            "reservation_status": "group",
+            "reservation_status_date": "text|group|drop",
+        },
+        damage=[
+            {"kind": "make_date", "column": "arrival_date_year"},
+            {"kind": "range", "column": "adr", "optional": True},
+            {"kind": "drop_column", "column": ["company", "agent"], "optional": True},
+            # Repeated bookings may be real group bookings, so removing them is a choice.
+            {"kind": "dedupe", "column": None, "optional": True},
+        ],
+        story={
+            "key_measure": ["is_canceled", "adr", "rows"],
+            "season": ["rows", "adr", "is_canceled"],
+            "trend": ["rows", "adr", "is_canceled"],
+            "top_group": [
+                "market_segment",
+                "deposit_type",
+                "hotel",
+                "distribution_channel",
+                "customer_type",
+                "country",
+            ],
+            "derived": [
+                _m("add", "stays_in_week_nights", "stays_in_weekend_nights"),
+                _m("multiply", "adr", _m("add", "stays_in_week_nights", "stays_in_weekend_nights")),
+            ],
+        },
+        forecast={
+            "measures": ["rows"],
+            "agg": "count",
+            "grains": ["month"],
+            "split": (
+                "parts",
+                ["arrival_date_year", "arrival_date_month", "arrival_date_day_of_month"],
+            ),
+            "cutoff": date(2017, 6, 1),
+        },
+        predict=["is_canceled"],
+        gold={
+            "clean": [
+                {
+                    "fix": "make_date",
+                    "columns": [
+                        "arrival_date_year",
+                        "arrival_date_month",
+                        "arrival_date_day_of_month",
+                    ],
+                    "name": "arrival",
+                },
+                {"fix": "range", "column": "adr", "min": 0, "max": 1000},
+            ],
+            "derive": [
+                {
+                    "name": "nights",
+                    "op": "add",
+                    "columns": ["stays_in_week_nights", "stays_in_weekend_nights"],
+                },
+                {"name": "revenue", "op": "multiply", "columns": ["adr", "nights"]},
+            ],
+            "headline": ["is_canceled", "adr", "revenue"],
+            "panels": [
+                {"type": "trend", "measure": None, "grain": "month"},
+                {"type": "season", "measure": "adr"},
+                {"type": "compare", "group": "market_segment", "measure": "is_canceled"},
+                {"type": "compare", "group": "deposit_type", "measure": "is_canceled"},
+                {"type": "series", "group": "hotel", "measure": "revenue"},
+                {"type": "top", "group": "country", "measure": None},
+                {"type": "distribution", "measure": "lead_time"},
+            ],
+            "forecast": [{"measure": None, "agg": "count", "grain": "month", "horizon": 3}],
+            "predict": [{"target": "is_canceled"}],
+        },
+    ),
+    Spec(
+        "telco",
+        "records",
+        Source(
+            "IBM/telco-customer-churn-on-icp4d",
+            "d5371f5d83a446ad5673cbcca3b814b926491f8a",
+            "data/Telco-Customer-Churn.csv",
+            "16320c9c1ec72448db59aa0a26a0b95401046bef5d02fd3aeb906448e3055e91",
+        ),
+        "Telco churn dashboards, such as the PwC Switzerland Power BI churn case (churn rate, "
+        "lost revenue, churn by contract, tenure, internet service and payment method)",
+        roles={
+            "customerID": "id",
+            "gender": "group",
+            "SeniorCitizen": GROUPISH,
+            "Partner": "group",
+            "Dependents": "group",
+            "tenure": "measure_level",
+            "PhoneService": "group",
+            "MultipleLines": "group",
+            "InternetService": "group",
+            "OnlineSecurity": "group",
+            "OnlineBackup": "group",
+            "DeviceProtection": "group",
+            "TechSupport": "group",
+            "StreamingTV": "group",
+            "StreamingMovies": "group",
+            "Contract": "group",
+            "PaperlessBilling": "group",
+            "PaymentMethod": "group",
+            "MonthlyCharges": "measure_level|measure_sum",
+            "TotalCharges": "measure_sum|measure_level",
+            "Churn": "measure_level|group",
+        },
+        damage=[
+            {"kind": "flag", "column": "Churn"},
+            {
+                "kind": "flag",
+                "column": ["Partner", "Dependents", "PhoneService", "PaperlessBilling"],
+                "optional": True,
+            },
+            {"kind": "drop_column", "column": "customerID", "optional": True},
+        ],
+        story={
+            "key_measure": ["Churn"],
+            "top_group": ["Contract", "InternetService", "PaymentMethod", "TechSupport"],
+            "derived": [_m("multiply", "Churn", "MonthlyCharges")],
+        },
+        predict=["Churn"],
+        gold={
+            "clean": [{"fix": "flag", "column": "Churn", "value": "Yes"}],
+            "derive": [
+                {"name": "lost_revenue", "op": "multiply", "columns": ["Churn", "MonthlyCharges"]}
+            ],
+            "headline": ["Churn", "lost_revenue", "MonthlyCharges"],
+            "panels": [
+                {"type": "compare", "group": "Contract", "measure": "Churn"},
+                {"type": "compare", "group": "InternetService", "measure": "Churn"},
+                {"type": "compare", "group": "PaymentMethod", "measure": "Churn"},
+                {"type": "top", "group": "PaymentMethod", "measure": "lost_revenue"},
+                {"type": "distribution", "measure": "tenure"},
+                {"type": "distribution", "measure": "MonthlyCharges"},
+            ],
+            "predict": [{"target": "Churn"}],
+        },
+    ),
+    Spec(
+        "hr_attrition",
+        "records",
+        Source(
+            "IBM/employee-attrition-aif360",
+            "13287d5f717dc978eda249aef4665e04c7cec8b0",
+            "data/emp_attrition.csv",
+            "a5c31e38bd7fafc9bc333884eb181b06b41b8e5e488e8f7ccb27199fb3be7659",
+        ),
+        "IBM HR analytics attrition dashboards (attrition rate, by department, job role, "
+        "overtime, income and years at the company)",
+        roles={
+            "Age": "measure_level",
+            "Attrition": "measure_level|group",
+            "BusinessTravel": "group",
+            "DailyRate": "measure_level",
+            "Department": "group",
+            "DistanceFromHome": "measure_level",
+            "Education": GROUPISH,
+            "EducationField": "group",
+            "EmployeeCount": "drop",
+            "EmployeeNumber": "id|drop",
+            "EnvironmentSatisfaction": GROUPISH,
+            "Gender": "group",
+            "HourlyRate": "measure_level",
+            "JobInvolvement": GROUPISH,
+            "JobLevel": GROUPISH,
+            "JobRole": "group",
+            "JobSatisfaction": GROUPISH,
+            "MaritalStatus": "group",
+            "MonthlyIncome": "measure_level|measure_sum",
+            "MonthlyRate": "measure_level",
+            "NumCompaniesWorked": "measure_level",
+            "Over18": "drop",
+            "OverTime": GROUPISH,
+            "PercentSalaryHike": "measure_level",
+            "PerformanceRating": GROUPISH,
+            "RelationshipSatisfaction": GROUPISH,
+            "StandardHours": "drop",
+            "StockOptionLevel": GROUPISH,
+            "TotalWorkingYears": "measure_level",
+            "TrainingTimesLastYear": "measure_level|measure_sum",
+            "WorkLifeBalance": GROUPISH,
+            "YearsAtCompany": "measure_level",
+            "YearsInCurrentRole": "measure_level",
+            "YearsSinceLastPromotion": "measure_level",
+            "YearsWithCurrManager": "measure_level",
+        },
+        damage=[
+            {"kind": "flag", "column": "Attrition"},
+            # Three columns hold one value on every row and only add noise.
+            {"kind": "drop_column", "column": "EmployeeCount"},
+            {"kind": "drop_column", "column": "Over18"},
+            {"kind": "drop_column", "column": "StandardHours"},
+            {"kind": "flag", "column": "OverTime", "optional": True},
+            {"kind": "drop_column", "column": "EmployeeNumber", "optional": True},
+        ],
+        story={
+            "key_measure": ["Attrition"],
+            "top_group": ["Department", "JobRole", "OverTime", "BusinessTravel", "MaritalStatus"],
+        },
+        predict=["Attrition"],
+        gold={
+            "clean": [
+                {"fix": "flag", "column": "Attrition", "value": "Yes"},
+                {"fix": "drop_column", "column": "EmployeeCount"},
+                {"fix": "drop_column", "column": "Over18"},
+                {"fix": "drop_column", "column": "StandardHours"},
+            ],
+            "headline": ["Attrition", "MonthlyIncome"],
+            "panels": [
+                {"type": "compare", "group": "Department", "measure": "Attrition"},
+                {"type": "compare", "group": "JobRole", "measure": "Attrition"},
+                {"type": "compare", "group": "OverTime", "measure": "Attrition"},
+                {"type": "compare", "group": "JobLevel", "measure": "MonthlyIncome"},
+                {"type": "distribution", "measure": "YearsAtCompany"},
+                {"type": "distribution", "measure": "Age"},
+            ],
+            "predict": [{"target": "Attrition"}],
+        },
+    ),
+    Spec(
+        "netflix",
+        "events",
+        Source(
+            "rfordatascience/tidytuesday",
+            "1927941675e2d2f65a19810dfccfc4f41f276ae3",
+            "data/2021/2021-04-20/netflix_titles.csv",
+            "7a3aaf076348237cef99e678025d2fed84b9212fddde5c09370e2a10cb9fc143",
+        ),
+        "Netflix catalogue dashboards in Tableau (titles added over time, movies against TV "
+        "shows, ratings, top countries and genres)",
+        roles={
+            "show_id": "id",
+            "type": "group",
+            "title": "text|id|entity",
+            "director": "entity|text",
+            "cast": "text",
+            "country": "group|entity|text",
+            "date_added": "time",
+            "release_year": "measure_level|group|text",
+            "rating": "group",
+            "duration": "text|group",
+            "listed_in": "text|group",
+            "description": "text",
+        },
+        damage=[{"kind": "drop_column", "column": ["description", "cast"], "optional": True}],
+        story={
+            "key_measure": None,
+            "season": ["rows"],
+            "trend": ["rows"],
+            "top_group": ["type", "rating", "country"],
+        },
+        forecast={
+            "measures": ["rows"],
+            "agg": "count",
+            "grains": ["month"],
+            "split": ("date_added", "%B %d, %Y"),
+            "cutoff": date(2020, 10, 1),
+        },
+        gold={
+            "clean": [],
+            "headline": ["release_year"],
+            "panels": [
+                {"type": "trend", "measure": None, "grain": "year"},
+                {"type": "trend", "measure": None, "grain": "month"},
+                {"type": "season", "measure": None},
+                {"type": "top", "group": "rating", "measure": None},
+                {"type": "top", "group": "country", "measure": None},
+                {"type": "distribution", "measure": "release_year"},
+            ],
+            "forecast": [{"measure": None, "agg": "count", "grain": "month", "horizon": 3}],
+        },
+    ),
+    Spec(
+        "spotify",
+        "records",
+        Source(
+            "rfordatascience/tidytuesday",
+            "1927941675e2d2f65a19810dfccfc4f41f276ae3",
+            "data/2020/2020-01-21/spotify_songs.csv",
+            "9902920cfe4940f0914ebb6716801a42f7f19ac88fbd6693eaae7e2822b16845",
+        ),
+        "Spotify songs dashboards (popularity by genre and subgenre, top artists, audio "
+        "features such as danceability and energy)",
+        roles={
+            "track_id": "id|entity",
+            "track_name": "text|entity",
+            "track_artist": "entity",
+            "track_popularity": "measure_level",
+            "track_album_id": "entity|id",
+            "track_album_name": "text|entity",
+            "track_album_release_date": "time|text",
+            "playlist_name": "entity|group",
+            "playlist_id": "entity|id",
+            "playlist_genre": "group",
+            "playlist_subgenre": "group",
+            "danceability": "measure_level",
+            "energy": "measure_level",
+            "key": GROUPISH,
+            "loudness": "measure_level",
+            "mode": GROUPISH,
+            "speechiness": "measure_level",
+            "acousticness": "measure_level",
+            "instrumentalness": "measure_level",
+            "liveness": "measure_level",
+            "valence": "measure_level",
+            "tempo": "measure_level",
+            "duration_ms": "measure_level",
+        },
+        damage=[
+            # A track sits on several playlists, so it repeats with the same features.
+            {"kind": "dedupe", "column": None, "optional": True},
+        ],
+        story={
+            "key_measure": ["track_popularity"],
+            "top_group": ["playlist_genre", "playlist_subgenre", "track_artist"],
+        },
+        predict=["track_popularity"],
+        gold={
+            "clean": [{"fix": "dedupe", "key": ["track_id"]}],
+            "headline": ["track_popularity", "danceability", "energy"],
+            "panels": [
+                {"type": "compare", "group": "playlist_genre", "measure": "track_popularity"},
+                {"type": "compare", "group": "playlist_subgenre", "measure": "track_popularity"},
+                {"type": "top", "group": "track_artist", "measure": None},
+                {"type": "compare", "group": "playlist_genre", "measure": "energy"},
+                {"type": "distribution", "measure": "track_popularity"},
+                {"type": "distribution", "measure": "tempo"},
+            ],
+            "predict": [{"target": "track_popularity"}],
+        },
+    ),
+    Spec(
+        "chocolate",
+        "records",
+        Source(
+            "rfordatascience/tidytuesday",
+            "1927941675e2d2f65a19810dfccfc4f41f276ae3",
+            "data/2022/2022-01-18/chocolate.csv",
+            "356e2639eccb6859407a1202c15e1e444cf5c22e0da128c889824cfcb647127d",
+        ),
+        "Flavors of Cacao chocolate rating dashboards (average rating by bean origin and "
+        "maker country, cocoa percent against rating, ratings by review year)",
+        roles={
+            "ref": "id|entity|text|drop",
+            "company_manufacturer": "entity",
+            "company_location": "group|entity",
+            "review_date": "time|group|measure_level",
+            "country_of_bean_origin": "group|entity",
+            "specific_bean_origin_or_bar_name": "text|entity",
+            "cocoa_percent": "measure_level",
+            "ingredients": "group|text",
+            "most_memorable_characteristics": "text",
+            "rating": "measure_level",
+        },
+        story={
+            "key_measure": ["rating"],
+            "trend": ["rating", "rows"],
+            "top_group": ["country_of_bean_origin", "company_location", "company_manufacturer"],
+        },
+        predict=["rating"],
+        gold={
+            "clean": [],
+            "headline": ["rating", "cocoa_percent"],
+            "panels": [
+                {"type": "trend", "measure": "rating", "grain": "year"},
+                {"type": "compare", "group": "country_of_bean_origin", "measure": "rating"},
+                {"type": "compare", "group": "company_location", "measure": "rating"},
+                {"type": "top", "group": "company_manufacturer", "measure": None},
+                {"type": "distribution", "measure": "rating"},
+                {"type": "distribution", "measure": "cocoa_percent"},
+            ],
+            "predict": [{"target": "rating"}],
+        },
+    ),
+    Spec(
+        "fremont",
+        "hourly",
+        Source(
+            "wangyingsm/Python-Data-Science-Handbook",
+            "15e7588d15d8068eb23a8dc9d37790eadf5a5db2",
+            "notebooks/data/FremontBridge.csv",
+            "7229d756343c2363c4d7a8baf1278ec16fbd013ba762246c8d06b6b6866f0b65",
+        ),
+        "Seattle DOT Fremont Bridge bike counter dashboard and the Seattle Times bike counter "
+        "page (daily and monthly totals, weekday against weekend, the hourly commute pattern)",
+        roles={
+            "Date": "time",
+            "Fremont Bridge Total": "measure_sum",
+            "Fremont Bridge East Sidewalk": "measure_sum",
+            "Fremont Bridge West Sidewalk": "measure_sum",
+        },
+        story={
+            "key_measure": ["Fremont Bridge Total"],
+            "season": ["Fremont Bridge Total"],
+            "trend": [
+                "Fremont Bridge Total",
+                "Fremont Bridge East Sidewalk",
+                "Fremont Bridge West Sidewalk",
+            ],
+        },
+        forecast={
+            "measures": ["Fremont Bridge Total"],
+            "agg": "sum",
+            "grains": ["day"],
+            "split": ("Date", "%m/%d/%Y %I:%M:%S %p"),
+            "cutoff": date(2013, 12, 1),
+        },
+        gold={
+            "clean": [],
+            "headline": ["Fremont Bridge Total"],
+            "panels": [
+                {"type": "trend", "measure": "Fremont Bridge Total", "grain": "month"},
+                {"type": "season", "measure": "Fremont Bridge Total"},
+                {"type": "trend", "measure": "Fremont Bridge East Sidewalk", "grain": "month"},
+                {"type": "trend", "measure": "Fremont Bridge West Sidewalk", "grain": "month"},
+                {"type": "distribution", "measure": "Fremont Bridge Total"},
+            ],
+            "forecast": [
+                {"measure": "Fremont Bridge Total", "agg": "sum", "grain": "day", "horizon": 12}
+            ],
+        },
+    ),
+    Spec(
+        "bikeshare",
+        "daily",
+        Source(
+            "justmarkham/DAT3",
+            "03099f4777170d838680d923ed2a67c674ba297c",
+            "data/day.csv",
+            "d74b2d300465c242124448007c4e448f2934cc3bf461efe3dfb4e91123ff7f98",
+        ),
+        "Capital Bikeshare demand dashboards (daily rentals, season and weather, casual "
+        "against registered riders, working days)",
+        roles={
+            "instant": "id|drop",
+            "dteday": "time",
+            "season": "group",
+            "yr": "group|drop",
+            "mnth": "group",
+            "holiday": GROUPISH,
+            "weekday": "group",
+            "workingday": GROUPISH,
+            "weathersit": "group",
+            "temp": "measure_level",
+            "atemp": "measure_level",
+            "hum": "measure_level",
+            "windspeed": "measure_level",
+            "casual": "measure_sum",
+            "registered": "measure_sum",
+            "cnt": "measure_sum",
+        },
+        damage=[{"kind": "drop_column", "column": ["instant", "yr"], "optional": True}],
+        story={
+            "key_measure": ["cnt"],
+            "trend": ["cnt", "casual", "registered"],
+            "top_group": ["weathersit", "season", "workingday", "weekday"],
+            "derived": [_m("ratio", "casual", "cnt"), _m("ratio", "registered", "cnt")],
+        },
+        forecast={
+            "measures": ["cnt"],
+            "agg": "sum",
+            "grains": ["day", "week", "month"],
+            "split": ("dteday", "%m/%d/%Y"),
+            "cutoff": date(2012, 10, 1),
+        },
+        predict=["cnt"],
+        gold={
+            "clean": [{"fix": "drop_column", "column": "instant"}],
+            "derive": [{"name": "casual_share", "op": "ratio", "columns": ["casual", "cnt"]}],
+            "headline": ["cnt", "casual_share"],
+            "panels": [
+                {"type": "trend", "measure": "cnt", "grain": "month"},
+                {"type": "compare", "group": "weekday", "measure": "cnt"},
+                {"type": "compare", "group": "weathersit", "measure": "cnt"},
+                {"type": "compare", "group": "workingday", "measure": "casual_share"},
+                {"type": "trend", "measure": "casual", "grain": "month"},
+                {"type": "distribution", "measure": "cnt"},
+            ],
+            "forecast": [{"measure": "cnt", "agg": "sum", "grain": "month", "horizon": 3}],
+            "predict": [{"target": "cnt"}],
+        },
+    ),
+    Spec(
+        "walmart",
+        "panel",
+        Source(
+            "shohei1029/book-azureml-sample",
+            "4b1cb8dbffeb22a1960b589563b5dc415041c968",
+            "data/Walmart.csv",
+            "9cd52db918f0249288b8bdb35dcdaeede5ed7a55f8ed1f8b910a93a550cbf893",
+        ),
+        "Walmart store sales forecasting dashboards (weekly sales trend, holiday weeks, top "
+        "stores, sales against temperature, fuel price and unemployment)",
+        roles={
+            "Store": "entity|group",
+            "Date": "time",
+            "Weekly_Sales": "measure_sum",
+            "Holiday_Flag": GROUPISH,
+            "Temperature": "measure_level",
+            "Fuel_Price": "measure_level",
+            "CPI": "measure_level",
+            "Unemployment": "measure_level",
+        },
+        story={
+            "key_measure": ["Weekly_Sales"],
+            "season": ["Weekly_Sales"],
+            "trend": ["Weekly_Sales"],
+            "top_group": ["Store", "Holiday_Flag"],
+        },
+        forecast={
+            "measures": ["Weekly_Sales"],
+            "agg": "sum",
+            "grains": ["week", "month"],
+            "split": ("Date", "%d-%m-%Y"),
+            "cutoff": date(2012, 8, 1),
+        },
+        predict=["Weekly_Sales"],
+        gold={
+            "clean": [],
+            "headline": ["Weekly_Sales"],
+            "panels": [
+                {"type": "trend", "measure": "Weekly_Sales", "grain": "month"},
+                {"type": "season", "measure": "Weekly_Sales"},
+                {"type": "top", "group": "Store", "measure": "Weekly_Sales"},
+                {"type": "compare", "group": "Holiday_Flag", "measure": "Weekly_Sales"},
+                {"type": "distribution", "measure": "Weekly_Sales"},
+            ],
+            "forecast": [{"measure": "Weekly_Sales", "agg": "sum", "grain": "week", "horizon": 8}],
+            "predict": [{"target": "Weekly_Sales"}],
+        },
+    ),
+    Spec(
+        "global_temp",
+        "monthly",
+        Source(
+            "datasets/global-temp",
+            "299820b3fd75843d0f7e54d3761be9f34b0ee5d6",
+            "data/monthly.csv",
+            "1f647f0eaef032213746773ff20431ab72fedd71e074171fc0480d8486960912",
+        ),
+        "NASA GISS and NOAA global temperature anomaly dashboards (the monthly anomaly over "
+        "time, each source drawn as its own line)",
+        roles={"Source": "group", "Year": "time", "Mean": "measure_level"},
+        story={
+            "key_measure": ["Mean"],
+            "trend": ["Mean"],
+            "top_group": ["Source"],
+        },
+        forecast={
+            "measures": ["Mean"],
+            "agg": "mean",
+            "grains": ["month"],
+            "split": ("Year", "%Y-%m"),
+            "cutoff": date(2026, 5, 1),
+        },
+        gold={
+            "clean": [],
+            "headline": ["Mean"],
+            "panels": [
+                {"type": "series", "group": "Source", "measure": "Mean"},
+                {"type": "trend", "measure": "Mean", "grain": "year"},
+                {"type": "distribution", "measure": "Mean"},
+            ],
+            "forecast": [{"measure": "Mean", "agg": "mean", "grain": "month", "horizon": 3}],
+        },
+    ),
+    Spec(
+        "sp500",
+        "monthly",
+        Source(
+            "datasets/s-and-p-500",
+            "e047b638c47206bc4edddc1c52be1c94d6e6baf1",
+            "data/data.csv",
+            "fbc16004c823bea62372940ca733ead0a84a1f24d8a55862ef059f63551ecf1d",
+        ),
+        "Shiller S&P 500 dashboards such as multpl (nominal and real price, earnings, "
+        "dividends and the cyclically adjusted PE ratio)",
+        roles={
+            "Date": "time",
+            "SP500": "measure_level",
+            "Dividend": "measure_level",
+            "Earnings": "measure_level",
+            "Consumer Price Index": "measure_level",
+            "Long Interest Rate": "measure_level",
+            "Real Price": "measure_level",
+            "Real Dividend": "measure_level",
+            "Real Earnings": "measure_level",
+            "PE10": "measure_level",
+        },
+        story={
+            "key_measure": ["SP500", "Real Price"],
+            "trend": ["SP500", "Real Price", "PE10"],
+        },
+        forecast={
+            "measures": ["SP500", "Real Price"],
+            "agg": "mean",
+            "grains": ["month"],
+            "split": ("Date", "%Y-%m-%d"),
+            "cutoff": date(2026, 9, 1),
+        },
+        gold={
+            "clean": [],
+            "headline": ["SP500", "PE10"],
+            "panels": [
+                {"type": "trend", "measure": "SP500", "grain": "year"},
+                {"type": "trend", "measure": "Real Price", "grain": "year"},
+                {"type": "trend", "measure": "PE10", "grain": "year"},
+                {"type": "trend", "measure": "Long Interest Rate", "grain": "year"},
+                {"type": "distribution", "measure": "PE10"},
+            ],
+            "forecast": [{"measure": "SP500", "agg": "mean", "grain": "month", "horizon": 3}],
+        },
+    ),
+    Spec(
+        "owid_co2",
+        "panel",
+        Source(
+            "owid/co2-data",
+            "22d9a01321ddec951b36f2bfc66e05dc6ad50ad8",
+            "owid-co2-data.csv",
+            "300fb68fe6b0d514ed7f5cf773df77d7e24a495438d84b76e2f39eba1584a0f7",
+        ),
+        "Our World in Data CO2 explorer (emissions by country, per person, share of the "
+        "world, cumulative emissions and the split by fuel)",
+        keep=[
+            "country",
+            "year",
+            "iso_code",
+            "population",
+            "gdp",
+            "co2",
+            "co2_per_capita",
+            "coal_co2",
+            "oil_co2",
+            "gas_co2",
+            "cement_co2",
+            "share_global_co2",
+            "cumulative_co2",
+            "primary_energy_consumption",
+        ],
+        roles={
+            "country": "entity",
+            "year": "time",
+            "iso_code": "entity|text|id",
+            "population": "measure_sum|measure_level",
+            "gdp": "measure_sum|measure_level",
+            "co2": "measure_sum",
+            "co2_per_capita": "measure_level",
+            "coal_co2": "measure_sum",
+            "oil_co2": "measure_sum",
+            "gas_co2": "measure_sum",
+            "cement_co2": "measure_sum",
+            "share_global_co2": "measure_level",
+            "cumulative_co2": "measure_level|measure_sum",
+            "primary_energy_consumption": "measure_sum",
+        },
+        damage=[
+            # Rows such as World, Africa and High-income countries sum the countries above
+            # them. They have no iso_code, and adding them in counts emissions three times.
+            {"kind": "drop_missing", "column": "iso_code"},
+        ],
+        story={
+            "key_measure": ["co2", "co2_per_capita"],
+            "trend": ["co2"],
+            "top_group": ["country"],
+            "derived": [_m("ratio", "co2", "gdp"), _m("ratio", "co2", "population")],
+        },
+        forecast={
+            "measures": ["co2"],
+            "agg": "sum",
+            "grains": ["year"],
+            "split": ("year", "year"),
+            "cutoff": date(2023, 1, 1),
+        },
+        predict=["co2_per_capita", "co2"],
+        gold={
+            "clean": [{"fix": "drop_missing", "column": "iso_code"}],
+            "derive": [{"name": "co2_per_gdp", "op": "ratio", "columns": ["co2", "gdp"]}],
+            "headline": ["co2", "co2_per_capita"],
+            "panels": [
+                {"type": "trend", "measure": "co2", "grain": "year"},
+                {"type": "top", "group": "country", "measure": "co2"},
+                {"type": "trend", "measure": "coal_co2", "grain": "year"},
+                {"type": "trend", "measure": "oil_co2", "grain": "year"},
+                {"type": "top", "group": "country", "measure": "cumulative_co2"},
+                {"type": "distribution", "measure": "co2_per_capita"},
+            ],
+            "forecast": [{"measure": "co2", "agg": "sum", "grain": "year", "horizon": 3}],
+            "predict": [{"target": "co2_per_capita"}],
+        },
+    ),
+]
+
+
+# ---------------------------------------------------------------- loading
+
+
+def fetch(spec: Spec, cache: Path = CACHE) -> Path:
+    """The pinned file, downloaded once and checked against its sha256."""
+    path = cache / f"{spec.id}.csv"
+    if not path.exists():
+        cache.mkdir(parents=True, exist_ok=True)
+        url = RAW.format(repo=spec.source.repo, sha=spec.source.sha, path=spec.source.path)
+        with urllib.request.urlopen(url, timeout=300) as r:  # noqa: S310 - pinned https
+            path.write_bytes(r.read())
+    if spec.source.sha256:
+        got = hashlib.sha256(path.read_bytes()).hexdigest()
+        if got != spec.source.sha256:
+            raise ValueError(f"{spec.id}: the file changed, sha256 {got}")
+    return path
+
+
+def read_raw(spec: Spec, cache: Path = CACHE) -> pl.DataFrame:
+    """The table as a person would hand it over, every value still text."""
+    df = pl.read_csv(fetch(spec, cache), infer_schema_length=0, encoding="utf8-lossy")
+    return df.select(spec.keep) if spec.keep else df
+
+
+def _split_dates(spec: Spec, raw: pl.DataFrame) -> pl.Series:
+    col, fmt = spec.forecast["split"]
+    if col == "parts":
+        y, mo, d = fmt
+        return pl.Series(
+            [
+                date(int(a), _MONTHS[b.lower()], int(c)) if a and b and c else None
+                for a, b, c in zip(raw[y], raw[mo], raw[d], strict=True)
+            ],
+            dtype=pl.Date,
+        )
+    s = raw[col].str.strip_chars()
+    if fmt == "year":
+        return pl.Series([date(int(v), 1, 1) if v else None for v in s], dtype=pl.Date)
+    if fmt == "%Y-%m":
+        s = s + "-01"
+        fmt = "%Y-%m-%d"
+    return s.str.to_datetime(fmt, strict=False).dt.date()
+
+
+_MONTHS = {date(2000, i, 1).strftime("%B").lower(): i for i in range(1, 13)}
+
+
+# ---------------------------------------------------------------- tasks
+
+
+def _canon_opt(opt: str | None, rn: dict[str, str]) -> str | None:
+    """A measure option with its column names renamed."""
+    if opt is None or opt == "rows":
+        return opt
+    if opt.endswith(")") and "(" in opt:
+        op, inner = opt[:-1].split("(", 1)
+        depth, cut = 0, None
+        for i, ch in enumerate(inner):
+            depth += ch == "("
+            depth -= ch == ")"
+            if ch == "|" and depth == 0:
+                cut = i
+                break
+        a, b = inner[:cut], inner[cut + 1 :]
+        return f"{op}({_canon_opt(a, rn)}|{_canon_opt(b, rn)})"
+    return rn.get(opt, opt)
+
+
+def _rename_truth(spec: Spec, rn: dict[str, str]) -> tuple[dict, list[dict], dict, dict, list]:
+    roles = {rn[c]: r for c, r in spec.roles.items()}
+    damage = []
+    for d in spec.damage:
+        c = d.get("column")
+        c = [rn[x] for x in c] if isinstance(c, list) else rn.get(c, c) if c else c
+        damage.append({**d, "column": c})
+    story = {}
+    for k, v in spec.story.items():
+        story[k] = [_canon_opt(x, rn) for x in v] if isinstance(v, list) else v
+    forecast = dict(spec.forecast)
+    if forecast:
+        forecast["measures"] = [_canon_opt(x, rn) for x in forecast["measures"]]
+    predict = [rn.get(x, x) for x in spec.predict]
+    return roles, damage, story, forecast, predict
+
+
+def make_real_task(spec: Spec, rename: bool = False, cache: Path = CACHE) -> AnalystTask:
+    """One bench task: the raw table, the rows held back for the forecast and the key."""
+    raw = read_raw(spec, cache)
+    holdout = None
+    fc = dict(spec.forecast)
+    if fc:
+        when = _split_dates(spec, raw)
+        future = (when >= fc["cutoff"]).fill_null(False)
+        full, _ = clean(raw, drop_duplicates=False)
+        holdout = full.filter(future)
+        raw = raw.filter(~future)
+    names: dict[str, str] = {}
+    rn = {c: c for c in raw.columns}
+    if rename:
+        rn = {c: f"col_{i + 1}" for i, c in enumerate(raw.columns)}
+        names = {v: k for k, v in rn.items()}
+        raw = raw.rename(rn)
+        if holdout is not None:
+            holdout = holdout.rename(rn)
+    roles, damage, story, forecast, predict = _rename_truth(spec, rn)
+    if forecast:
+        forecast = {k: v for k, v in forecast.items() if k != "split"}
+        forecast["cutoff"] = forecast["cutoff"].isoformat()
+        forecast["holdout"] = holdout
+        gold = rename_plan(gold_plan(spec), rn)
+        forecast["clean"] = [s for s in gold["clean"] if s["fix"] != "make_date"]
+    task = AnalystTask(
+        f"real-{spec.id}{'-r' if rename else ''}",
+        f"real:{spec.shape}",
+        raw,
+        roles,
+        damage,
+        story,
+        forecast,
+        {"targets": predict},
+        names,
+    )
+    return task
+
+
+def gold_plan(spec: Spec) -> dict:
+    """The gold plan with its roles filled in from the key, ready for the engine."""
+    plan = {k: v for k, v in spec.gold.items()}
+    plan.setdefault("clean", [])
+    dropped = {s["column"] for s in plan["clean"] if s["fix"] == "drop_column"}
+    roles = {}
+    for c, opts in spec.roles.items():
+        if c in dropped:
+            continue
+        ok = [r for r in opts.split("|") if r != "drop"]
+        roles[c] = ok[0]
+    for s in plan["clean"]:
+        if s["fix"] == "make_date":
+            for c in s["columns"]:
+                if roles.get(c) == "time":
+                    roles[c] = "group"
+            roles[s["name"]] = "time"
+    for d in plan.get("derive") or []:
+        roles[d["name"]] = "measure_level" if d["op"] == "ratio" else "measure_sum"
+    plan["roles"] = roles
+    return plan
+
+
+def rename_plan(plan: dict, rn: dict[str, str]) -> dict:
+    """A plan with every column name it mentions renamed, for the renamed tables."""
+
+    def r(x):
+        return rn.get(x, x) if isinstance(x, str) else x
+
+    out = {}
+    out["clean"] = []
+    for s in plan.get("clean") or []:
+        t = dict(s)
+        if "column" in t:
+            t["column"] = r(t["column"])
+        if "columns" in t:
+            t["columns"] = [r(c) for c in t["columns"]]
+        if "key" in t:
+            t["key"] = [r(c) for c in t["key"]]
+        out["clean"].append(t)
+    out["derive"] = [
+        {**d, "columns": [r(c) for c in d["columns"]]} for d in plan.get("derive") or []
+    ]
+    out["roles"] = {r(c): v for c, v in (plan.get("roles") or {}).items()}
+    out["headline"] = [r(m) for m in plan.get("headline") or []]
+    out["panels"] = [
+        {**p, **{k: r(p[k]) for k in ("measure", "group") if k in p}}
+        for p in plan.get("panels") or []
+    ]
+    out["forecast"] = [{**f, "measure": r(f.get("measure"))} for f in plan.get("forecast") or []]
+    out["predict"] = [{"target": r(f["target"])} for f in plan.get("predict") or []]
+    return out
+
+
+def make_real_suite(
+    cache: Path = CACHE, rename: bool = True, only: list[str] | None = None
+) -> list[AnalystTask]:
+    """Every bench table, named, and again with meaningless names when rename is on."""
+    out = []
+    for spec in SPECS:
+        if only and spec.id not in only:
+            continue
+        out.append(make_real_task(spec, False, cache))
+        if rename:
+            out.append(make_real_task(spec, True, cache))
+    return out
+
+
+def spec(id: str) -> Spec:
+    return next(s for s in SPECS if s.id == id)

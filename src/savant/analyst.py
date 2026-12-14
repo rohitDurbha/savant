@@ -29,7 +29,7 @@ from .agrade import grade
 from .atasks import ROLES, AnalystTask, make_analyst_task
 from .clean import clean
 from .llm import Client
-from .plan import FIXES, PANELS, execute, parse, rule_plan, validate
+from .plan import FIXES, MONTH_NAMES, OPS, PANELS, execute, parse, rule_plan, validate
 from .profile import build_card
 from .selfplay import learnable
 
@@ -77,8 +77,18 @@ customer, units, price and amount.
 
 The parts of a plan.
 - clean is a list of objects. Each has fix, which is one of {", ".join(FIXES)}.
-  missing_code also needs column and value, zero_is_missing needs column, dedupe needs nothing.
+  missing_code needs column and value, such as -999 standing for missing.
+  zero_is_missing needs column. dedupe removes repeated rows, and with key, a list of
+  columns, it keeps one row per key. drop_missing needs column and drops rows where that
+  column is empty, such as notes or totals pasted under the real rows. drop_column needs
+  column, for a column that is the same on every row. range needs column and min, max or
+  both, and treats impossible values as missing. flag needs column and value, and turns
+  a yes or no column into 1 and 0, so its average is a rate. make_date needs columns, a
+  year, a month and a day column in that order, and name, a new column to use as time.
   Only list damage you can see in the raw value checks or in your own code.
+- derive is an optional list of new measures, each with name, op and columns. op is one of
+  {", ".join(OPS)} and columns holds two numeric columns, such as a margin from profit and
+  sales, or nights from weekday and weekend nights. Give each derived column a role too.
 - roles maps every column name to its role, which is one of {", ".join(ROLES)}.
   measure_sum adds up across rows, such as revenue or counts. measure_level is averaged, such
   as a price, a rating or a temperature. group has a handful of values to compare. entity is
@@ -116,7 +126,36 @@ def tidy_code(code: str) -> str:
 
 def facts(raw: pl.DataFrame) -> str:
     """Plain facts about the raw values that an analyst would check before planning."""
+    if all(dt == pl.String for dt in raw.dtypes):
+        raw, _ = clean(raw, drop_duplicates=False)
     lines = []
+    blank = raw.select((pl.sum_horizontal(pl.all().is_null()) >= 0.6 * raw.width).sum()).item()
+    if blank:
+        lines.append(f"{blank} rows are empty in most columns")
+    for c in raw.columns:
+        s = raw[c]
+        n = s.n_unique()
+        if n == 1 and raw.height > 1:
+            lines.append(f"{c}: the same value on every row")
+            continue
+        if s.dtype == pl.String and n <= 3:
+            vals = sorted(str(v) for v in s.drop_nulls().unique().to_list())
+            if {v.lower() for v in vals} <= {"yes", "no", "y", "n", "true", "false"}:
+                lines.append(f"{c}: only the values {' and '.join(vals)}")
+        if s.dtype == pl.String and n <= 12:
+            low = {str(v).lower() for v in s.drop_nulls().unique().to_list()}
+            if low and low <= set(MONTH_NAMES):
+                lines.append(f"{c}: month names")
+    shares: dict[str, list[str]] = {}
+    for c in raw.columns:
+        miss = raw[c].null_count() / max(1, raw.height)
+        if miss > 0.005:
+            shares.setdefault(f"{miss:.1%}", []).append(c)
+    for share, cols in shares.items():
+        if len(cols) >= 4:
+            lines.append(f"{len(cols)} columns, such as {cols[0]}, are empty on {share} of rows")
+        else:
+            lines += [f"{c}: empty on {share} of rows" for c in cols]
     dupes = raw.height - raw.unique().height
     if dupes:
         lines.append(f"{dupes} rows repeat another row exactly")
@@ -184,7 +223,7 @@ def plan_run(
                 reply.split("<Plan>", 1)[1].split("</Plan>", 1)[0] if "<Plan>" in reply else reply
             )
             plan, problem = parse(body)
-            errs = [problem] if plan is None else validate(plan, raw)
+            errs = [problem] if plan is None else validate(plan, df)
             if errs and corrections < fixes_allowed and round_no < max_rounds:
                 corrections += 1
                 listed = "\n".join(f"- {e}" for e in errs[:8])
@@ -197,7 +236,7 @@ def plan_run(
                 continue
             run.plan, run.errors = plan, errs
             if plan is not None and not errs:
-                run.result = execute(plan, raw)
+                run.result = execute(plan, raw, cleaned=df)
             break
     run.transcript = messages
     return run

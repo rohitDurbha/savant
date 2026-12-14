@@ -328,8 +328,9 @@ def ratio_scale(m: str) -> bool:
 
 def change_text(a: float, b: float, m: str, money: bool, add: bool) -> str:
     """How a value moved from a to b, as a percent or in the measure's own units."""
-    if add or (
-        ratio_scale(m) and a > 0 and b > 0 and not (_tokens(m) & {"rating", "score", "expect"})
+    if a and (
+        add
+        or (ratio_scale(m) and a > 0 and b > 0 and not (_tokens(m) & {"rating", "score", "expect"}))
     ):
         ch = (b - a) / abs(a)
         return f"{'rose' if ch > 0 else 'fell'} {pct(ch)}"
@@ -528,8 +529,9 @@ def _yearly(df: pl.DataFrame, p: Plan, m: str | None) -> dict | None:
     add = adds(p, m, df) if m else True
     expr = (_agg(m, add) if m else pl.len()).alias("value")
     g = dfy.group_by("_year").agg(expr).drop_nulls().sort("_year")
-    if g.height < 3 or g.height > 90:
+    if g.height < 3:
         return None
+    long = g.height > 60  # a century of bars is unreadable, so long histories become a line
     partial = set()
     if not p.yearly_only:
         mc = dfy.group_by("_year").agg(pl.col("_month").n_unique().alias("mc"))
@@ -564,10 +566,10 @@ def _yearly(df: pl.DataFrame, p: Plan, m: str | None) -> dict | None:
             if add
             else " The newest year is still partial."
         )
-    bar = add
+    bar = add and not long
     title = (
         (f"{m[0].upper() + m[1:]}, every year" if m else "Records every year")
-        if bar
+        if add
         else f"Average {m}, every year"
     )
     y = {"field": "value", "type": "quantitative", "title": None, "axis": AX}
@@ -595,8 +597,8 @@ def _yearly(df: pl.DataFrame, p: Plan, m: str | None) -> dict | None:
             mark={
                 "type": "line",
                 "color": "@keep",
-                "strokeWidth": 2.5,
-                "point": {"filled": True, "color": "@keep", "size": 28},
+                "strokeWidth": 2 if long else 2.5,
+                **({} if long else {"point": {"filled": True, "color": "@keep", "size": 28}}),
             },
             encoding={"x": _x_year([r["year"] for r in rows]), "y": y, "tooltip": tip},
         )
@@ -800,58 +802,19 @@ def _rhythm(df: pl.DataFrame, p: Plan, m: str | None) -> dict | None:
     """When things happen: hour by weekday for events, the shape of a typical year for levels."""
     if p.yearly_only:
         return None
-    t = pl.col(p.time)
     sub = df.drop_nulls(p.time)
     if p.has_clock and m is None:
-        g = (
-            sub.group_by(t.dt.weekday().alias("d"), t.dt.hour().alias("h"))
-            .agg(pl.len().alias("value"))
-            .sort("d", "h")
-        )
-        rows = [{"day": DAYS[d - 1], "hour": h, "value": v} for d, h, v in g.iter_rows()]
-        top = max(rows, key=lambda r: r["value"])
-        quiet = min(rows, key=lambda r: r["value"])
-        take = (
-            f"The busiest hour was {top['day']} from {_hour(top['hour'])}, "
-            f"with {fmt(top['value'])} records. The quietest was {quiet['day']} "
-            f"from {_hour(quiet['hour'])}."
-        )
-        spec = _spec(
-            "When records come in",
-            rows,
-            height=190,
-            mark={"type": "rect", "cornerRadius": 2},
-            encoding={
-                "x": {
-                    "field": "hour",
-                    "type": "ordinal",
-                    "title": None,
-                    "sort": "ascending",
-                    "axis": {"labelAngle": 0, "values": [0, 6, 12, 18]},
-                },
-                "y": {"field": "day", "type": "ordinal", "title": None, "sort": DAYS},
-                "color": {
-                    "field": "value",
-                    "type": "quantitative",
-                    "scale": {"range": ["@soft", "@keepink"]},
-                    "legend": None,
-                },
-                "tooltip": [
-                    {"field": "day"},
-                    {"field": "hour"},
-                    {"field": "value", "title": "records"},
-                ],
-            },
-            config={"view": {"stroke": None}},
-        )
-        return {
-            "id": "rhythm",
-            "title": "When records come in",
-            "takeaway": take + " Darker cells are busier.",
-            "spec": spec,
-        }
-    if sub[p.time].dt.year().n_unique() < 2:
-        return None
+        return _heat(sub, p, None)
+    out = _year_profile(sub, p, m, df) if sub[p.time].dt.year().n_unique() >= 2 else None
+    if out is None and p.has_clock:
+        return _heat(sub, p, m)
+    if out is None:
+        return _week_profile(sub, p, m, df)
+    return out
+
+
+def _year_profile(sub: pl.DataFrame, p: Plan, m: str | None, df: pl.DataFrame) -> dict | None:
+    t = pl.col(p.time)
     add = adds(p, m, df) if m else True
     money = bool(m) and money_like(m)
     expr = (_agg(m, add) if m else pl.len()).alias("value")
@@ -920,6 +883,100 @@ def _rhythm(df: pl.DataFrame, p: Plan, m: str | None) -> dict | None:
         "takeaway": take + " Bars above the line are above the yearly average.",
         "spec": spec,
         "table": table,
+    }
+
+
+def _week_profile(sub: pl.DataFrame, p: Plan, m: str | None, df: pl.DataFrame) -> dict | None:
+    """The average day of the week, for daily data too short to show a typical year."""
+    add = adds(p, m, df) if m else True
+    expr = (_agg(m, add) if m else pl.len()).alias("value")
+    daily = sub.group_by(pl.col(p.time).cast(pl.Date).alias("day")).agg(expr).drop_nulls()
+    if daily.height < 28:
+        return None
+    prof = (
+        daily.group_by(pl.col("day").dt.weekday().alias("d")).agg(pl.col("value").mean()).sort("d")
+    )
+    if prof.height < 7:
+        return None
+    money = bool(m) and money_like(m)
+    what = m or "records"
+    rows = [{"day": DAYS[d - 1], "value": v} for d, v in prof.iter_rows()]
+    hi = max(rows, key=lambda r: r["value"])
+    lo = min(rows, key=lambda r: r["value"])
+    take = (
+        f"On an average {hi['day']}, {what} reached {fmt(hi['value'], money)}, "
+        f"against {fmt(lo['value'], money)} on an average {lo['day']}."
+    )
+    title = f"A typical week of {what}"
+    spec = _spec(
+        title,
+        rows,
+        height=200,
+        mark={"type": "bar", "cornerRadiusTopLeft": 3, "cornerRadiusTopRight": 3},
+        encoding={
+            "x": {"field": "day", "type": "ordinal", "title": None, "sort": DAYS},
+            "y": {"field": "value", "type": "quantitative", "title": None, "axis": AX},
+            "color": {"value": "@ink2"},
+            "tooltip": [{"field": "day"}, {"field": "value", "format": ",.4~r", "title": what}],
+        },
+    )
+    table = _table(["Day", what], [[r["day"], fmt(r["value"], money)] for r in rows])
+    return {"id": "rhythm", "title": title, "takeaway": take, "spec": spec, "table": table}
+
+
+def _heat(sub: pl.DataFrame, p: Plan, m: str | None) -> dict | None:
+    """Hour by weekday, as a count of records or the average of a measure."""
+    t = pl.col(p.time)
+    cell = pl.len() if m is None else pl.col(m).mean()
+    g = (
+        sub.group_by(t.dt.weekday().alias("d"), t.dt.hour().alias("h"))
+        .agg(cell.alias("value"))
+        .drop_nulls()
+        .sort("d", "h")
+    )
+    rows = [{"day": DAYS[d - 1], "hour": h, "value": v} for d, h, v in g.iter_rows()]
+    top = max(rows, key=lambda r: r["value"])
+    quiet = min(rows, key=lambda r: r["value"])
+    unit = "records" if m is None else f"{m} on average"
+    take = (
+        f"The busiest hour was {top['day']} from {_hour(top['hour'])}, "
+        f"with {fmt(top['value'])} {unit}. The quietest was {quiet['day']} "
+        f"from {_hour(quiet['hour'])}."
+    )
+    title = "When records come in" if m is None else f"When {m} peaks, hour by weekday"
+    spec = _spec(
+        title,
+        rows,
+        height=190,
+        mark={"type": "rect", "cornerRadius": 2},
+        encoding={
+            "x": {
+                "field": "hour",
+                "type": "ordinal",
+                "title": None,
+                "sort": "ascending",
+                "axis": {"labelAngle": 0, "values": [0, 6, 12, 18]},
+            },
+            "y": {"field": "day", "type": "ordinal", "title": None, "sort": DAYS},
+            "color": {
+                "field": "value",
+                "type": "quantitative",
+                "scale": {"range": ["@soft", "@keepink"]},
+                "legend": None,
+            },
+            "tooltip": [
+                {"field": "day"},
+                {"field": "hour"},
+                {"field": "value", "title": unit, "format": ",.4~r"},
+            ],
+        },
+        config={"view": {"stroke": None}},
+    )
+    return {
+        "id": "rhythm",
+        "title": title,
+        "takeaway": take + " Darker cells are busier.",
+        "spec": spec,
     }
 
 

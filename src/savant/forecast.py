@@ -44,11 +44,10 @@ class Forecast:
 
 def _series(df: pl.DataFrame, time: str, measure: str | None, agg: str, grain: str) -> pl.DataFrame:
     every = {"month": "1mo", "week": "1w", "day": "1d", "quarter": "3mo", "year": "1y"}[grain]
-    expr = {
-        "sum": pl.col(measure).sum(),
-        "mean": pl.col(measure).mean(),
-        "count": pl.len(),
-    }[agg if measure else "count"].alias("v")
+    if measure is None or agg == "count":
+        expr = pl.len().alias("v")
+    else:
+        expr = (pl.col(measure).mean() if agg == "mean" else pl.col(measure).sum()).alias("v")
     t = pl.col(time)
     if df[time].dtype not in (pl.Date, pl.Datetime):
         t = pl.date(pl.col(time).cast(pl.Int32), 1, 1)

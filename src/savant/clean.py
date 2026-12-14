@@ -11,7 +11,8 @@ import io
 import re
 from collections import Counter
 from dataclasses import dataclass, field
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
+from functools import lru_cache
 from pathlib import Path
 
 import polars as pl
@@ -30,6 +31,11 @@ SCALES = {"hundred": 100, "thousand": 1_000, "million": 1_000_000, "billion": 1_
 PLAIN = re.compile(r"[-+]?\d+(?:\.\d+)?")
 YMD = re.compile(r"^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$")
 AMBIGUOUS = re.compile(r"^(\d{1,2})([-/.])(\d{1,2})\2(\d{4})$")
+YM = re.compile(r"^(\d{4})[-/](\d{1,2})$")
+CLOCK = re.compile(
+    r"^(?P<day>.+?)[ T](?P<h>\d{1,2}):(?P<m>\d{2})(?::(?P<s>\d{2})(?:\.\d+)?)?"
+    r"\s*(?P<ampm>[AaPp][Mm])?\s*(?:Z|[+-]\d{2}:?\d{2})?$"
+)
 NAMED = ("%B %d, %Y", "%b %d, %Y", "%B %d %Y", "%b %d %Y", "%d %B %Y", "%d %b %Y")
 
 
@@ -65,6 +71,7 @@ class Report:
         return "\n".join(lines)
 
 
+@lru_cache(maxsize=200_000)
 def _words(text: str) -> float | None:
     tokens = [t for t in re.split(r"[\s-]+", text.lower()) if t and t != "and"]
     if not tokens or not all(t in UNITS or t in SCALES for t in tokens):
@@ -81,6 +88,7 @@ def _words(text: str) -> float | None:
     return float(total + current)
 
 
+@lru_cache(maxsize=200_000)
 def parse_number(text: str) -> float | None:
     """A number from text such as 30, thirty, $1,200.50, 45% or 1.2k, or None."""
     s = text.strip()
@@ -97,11 +105,28 @@ def parse_number(text: str) -> float | None:
     return float(s) * scale if PLAIN.fullmatch(s) else None
 
 
+@lru_cache(maxsize=200_000)
+def _split_clock(v: str) -> tuple[str, int | None]:
+    """The date part of a value and its time of day in seconds, or None with no time."""
+    m = CLOCK.match(v)
+    if not m:
+        return v, None
+    h, mi, sec = int(m["h"]), int(m["m"]), int(m["s"] or 0)
+    ampm = (m["ampm"] or "").lower()
+    if ampm:
+        if not 1 <= h <= 12:
+            return v, None
+        h = h % 12 + (12 if ampm == "pm" else 0)
+    if h > 23 or mi > 59 or sec > 59:
+        return v, None
+    return m["day"], h * 3600 + mi * 60 + sec
+
+
 def _date_order(values: list[str]) -> str | None:
     """Day first, month first, None when the column gives no evidence, or conflict."""
     day_first = month_first = False
     for v in values:
-        m = AMBIGUOUS.match(v)
+        m = AMBIGUOUS.match(_split_clock(v)[0])
         if m:
             a, b = int(m.group(1)), int(m.group(3))
             day_first |= a > 12
@@ -111,7 +136,20 @@ def _date_order(values: list[str]) -> str | None:
     return "day" if day_first else "month" if month_first else None
 
 
+@lru_cache(maxsize=200_000)
+def _parse_when(v: str, order: str | None) -> datetime | None:
+    """A date with its time of day, which is midnight when the value has no time."""
+    day, secs = _split_clock(v)
+    d = _parse_date(day, order)
+    if d is None:
+        return None
+    return datetime(d.year, d.month, d.day) + timedelta(seconds=secs or 0)
+
+
 def _parse_date(v: str, order: str | None) -> date | None:
+    m = YM.match(v)
+    if m:
+        return _safe(int(m.group(1)), int(m.group(2)), 1)
     m = YMD.match(v)
     if m:
         y, mo, d = (int(x) for x in m.groups())
@@ -239,9 +277,9 @@ def _clean_text(s: pl.Series, report: Report) -> pl.Series:
             name, "dates left as text, day and month order conflict", len(present), present[:3]
         )
     else:
-        dates = [_parse_date(v, order) for v in present]
+        dates = [_parse_when(v, order) for v in present]
         hits = sum(d is not None for d in dates)
-        ambiguous = [v for v in present if AMBIGUOUS.match(v)]
+        ambiguous = [v for v in present if AMBIGUOUS.match(_split_clock(v)[0])]
         if order is None and ambiguous and hits + len(ambiguous) >= SHARE * len(present):
             report.add(name, "ambiguous dates", len(ambiguous), ambiguous[:3])
             return pl.Series(name, values, dtype=pl.String)
@@ -255,8 +293,10 @@ def _clean_text(s: pl.Series, report: Report) -> pl.Series:
             report.add(name, f"parsed dates from {len(first)} formats", hits, list(first.values()))
             bad = [v for v, d in zip(present, dates, strict=True) if d is None]
             report.add(name, "unreadable dates set to missing", len(bad), list(dict.fromkeys(bad)))
-            parsed = [_parse_date(v, order) if v is not None else None for v in values]
-            return pl.Series(name, parsed, dtype=pl.Date)
+            parsed = [_parse_when(v, order) if v is not None else None for v in values]
+            out = pl.Series(name, parsed, dtype=pl.Datetime("us"))
+            clock = any(d is not None and (d.hour or d.minute or d.second) for d in dates)
+            return out if clock else out.cast(pl.Date)
 
     return pl.Series(name, _unify(values, name, report), dtype=pl.String)
 

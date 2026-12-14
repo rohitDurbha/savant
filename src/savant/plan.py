@@ -7,7 +7,14 @@ when something is wrong, and then computes every value itself.
     {
       "clean": [{"fix": "missing_code", "column": "c", "value": -999},
                 {"fix": "zero_is_missing", "column": "c"},
-                {"fix": "dedupe"}],
+                {"fix": "dedupe"}, {"fix": "dedupe", "key": ["c"]},
+                {"fix": "drop_missing", "column": "c"},
+                {"fix": "drop_column", "column": "c"},
+                {"fix": "range", "column": "c", "min": 0, "max": 1000},
+                {"fix": "flag", "column": "c", "value": "Yes"},
+                {"fix": "make_date", "columns": ["year", "month", "day"], "name": "d"}],
+      "derive": [{"name": "n", "op": "add | subtract | multiply | ratio",
+                  "columns": ["a", "b"]}],
       "roles": {"column": "id | time | measure_sum | measure_level | group | entity | text"},
       "headline": ["measure", "measure"],
       "panels": [{"type": "trend", "measure": "m"},
@@ -26,6 +33,7 @@ A measure of null in a trend, top or forecast entry means counting rows.
 from __future__ import annotations
 
 import json
+from datetime import date
 
 import polars as pl
 
@@ -53,7 +61,20 @@ from .overview import (
 from .profile import build_card
 
 PANELS = ("trend", "season", "top", "compare", "series", "distribution")
-FIXES = ("missing_code", "zero_is_missing", "dedupe")
+FIXES = (
+    "missing_code",
+    "zero_is_missing",
+    "dedupe",
+    "drop_missing",
+    "drop_column",
+    "range",
+    "flag",
+    "make_date",
+)
+OPS = ("add", "subtract", "multiply", "ratio")
+MONTH_NAMES = {
+    date(2000, i, 1).strftime("%B").lower(): i for i in range(1, 13)
+}  # january -> 1, read in English whatever the locale
 GRAINS = ("month", "quarter", "week", "day", "year")
 MAX_PANELS = 8
 
@@ -62,13 +83,18 @@ MAX_PANELS = 8
 
 
 def validate(plan: dict, df: pl.DataFrame) -> list[str]:
-    """Plain problems with a plan, in words a model can act on."""
+    """Plain problems with a plan, in words a model can act on.
+
+    df is the table after the engine's automatic cleaning. The plan's own cleaning and
+    derived columns are applied first, so roles and panels are checked against the table
+    the plan really produces.
+    """
     errs: list[str] = []
     if not isinstance(plan, dict):
         return ["The plan must be one JSON object."]
-    cols = set(df.columns)
     shapes = {
         "clean": '{"fix": "dedupe"}',
+        "derive": '{"name": "margin", "op": "ratio", "columns": ["profit", "sales"]}',
         "panels": '{"type": "trend", "measure": "column"}',
         "forecast": '{"measure": "column", "agg": "sum", "grain": "month", "horizon": 3}',
         "predict": '{"target": "column"}',
@@ -88,6 +114,15 @@ def validate(plan: dict, df: pl.DataFrame) -> list[str]:
                 f"not {json.dumps(bad[0])[:60]}."
             )
             plan[key] = [x for x in items if isinstance(x, dict)]
+    for i, f in enumerate(plan.get("clean") or []):
+        if f.get("fix") is None and set(f) & set(FIXES):
+            errs.append(
+                f"clean step {i + 1} must name its fix under the key fix, "
+                'such as {"fix": "missing_code", "column": "c", "value": -999}.'
+            )
+    df, _, prep_errs = prepare(df, plan)
+    errs += prep_errs
+    cols = set(df.columns)
     head = plan.get("headline")
     if head is not None and (
         not isinstance(head, list) or not all(isinstance(x, str) for x in head)
@@ -127,20 +162,6 @@ def validate(plan: dict, df: pl.DataFrame) -> list[str]:
         elif m not in numeric:
             errs.append(f"{where} uses {m}, which is not numeric.")
 
-    for i, f in enumerate(plan.get("clean") or []):
-        fix = f.get("fix")
-        if fix is None and set(f) & set(FIXES):
-            errs.append(
-                f"clean step {i + 1} must name its fix under the key fix, "
-                'such as {"fix": "missing_code", "column": "c", "value": -999}.'
-            )
-            continue
-        if fix not in FIXES:
-            errs.append(f"clean step {i + 1} has fix {fix}. Use one of {', '.join(FIXES)}.")
-        elif fix != "dedupe":
-            measure_ok(f.get("column"), f"clean step {i + 1}")
-            if fix == "missing_code" and not isinstance(f.get("value"), (int, float)):
-                errs.append(f"clean step {i + 1} needs the missing code as a number in value.")
     for m in plan.get("headline") or []:
         if m not in cols and (" " in m or any(ch.isdigit() for ch in m)):
             errs.append("headline lists column names only, never sentences or numbers.")
@@ -157,7 +178,7 @@ def validate(plan: dict, df: pl.DataFrame) -> list[str]:
             continue
         if kind in ("trend", "season", "series") and not times:
             errs.append(f"{where} needs a column with role time.")
-        measure_ok(p.get("measure"), where, allow_none=kind in ("trend", "top"))
+        measure_ok(p.get("measure"), where, allow_none=kind in ("trend", "top", "season"))
         if kind in ("top", "compare", "series"):
             g = p.get("group")
             if g not in cols:
@@ -197,25 +218,149 @@ def parse(text: str) -> tuple[dict | None, str]:
 # ---------------------------------------------------------------- execution
 
 
+def _month_number(s: pl.Series) -> pl.Series:
+    if s.dtype.is_numeric():
+        return s.cast(pl.Int32)
+    names = {**MONTH_NAMES, **{k[:3]: v for k, v in MONTH_NAMES.items()}}
+    return pl.Series(
+        s.name,
+        [names.get(str(v).strip().lower()) if v is not None else None for v in s],
+        dtype=pl.Int32,
+    )
+
+
+def _step(df: pl.DataFrame, i: int, f: dict) -> tuple[pl.DataFrame, str | None, str | None]:
+    """One cleaning step on an already cleaned table: the table, a note and an error."""
+    fix, c = f.get("fix"), f.get("column")
+    where = f"clean step {i + 1} ({fix})"
+    if fix not in FIXES:
+        return df, None, f"clean step {i + 1} has fix {fix}. Use one of {', '.join(FIXES)}."
+    if fix == "dedupe":
+        key = f.get("key")
+        if key is not None:
+            if not isinstance(key, list) or not key or any(k not in df.columns for k in key):
+                return df, None, f"{where} needs key to be a list of columns."
+            out = df.unique(subset=key, keep="first", maintain_order=True)
+            return (
+                out,
+                f"kept one row per {', '.join(key)}, removing {df.height - out.height}",
+                None,
+            )
+        out = df.unique(maintain_order=True)
+        return out, f"removed {df.height - out.height} repeated rows", None
+    if fix == "make_date":
+        parts, name = f.get("columns"), f.get("name")
+        if not isinstance(parts, list) or len(parts) not in (2, 3):
+            return df, None, f"{where} needs columns as [year, month] or [year, month, day]."
+        if any(x not in df.columns for x in parts):
+            return df, None, f"{where} names a column that does not exist."
+        if not isinstance(name, str) or not name or name in df.columns:
+            return df, None, f"{where} needs a new column name under name."
+        y = df[parts[0]].cast(pl.Int32, strict=False)
+        mo = _month_number(df[parts[1]])
+        d = df[parts[2]].cast(pl.Int32, strict=False) if len(parts) == 3 else pl.lit(1)
+        out = df.with_columns(
+            pl.date(y, mo, d if len(parts) == 2 else pl.Series(d.name, d)).alias(name)
+        )
+        if out[name].null_count() > 0.5 * out.height:
+            return df, None, f"{where} could not read most of those values as a date."
+        return out, f"built the date {name} from {', '.join(parts)}", None
+    if c not in df.columns:
+        return df, None, f"{where} uses {c}, which is not a column."
+    if fix == "drop_column":
+        return df.drop(c), f"dropped the column {c}", None
+    if fix == "drop_missing":
+        out = df.filter(pl.col(c).is_not_null())
+        return out, f"dropped {df.height - out.height} rows with no {c}", None
+    if fix == "flag":
+        v = f.get("value")
+        if v is None:
+            return df, None, f'{where} needs the value that means yes, such as "Yes".'
+        out = df.with_columns(
+            pl.when(pl.col(c).is_null())
+            .then(None)
+            .otherwise((pl.col(c).cast(pl.String) == str(v)).cast(pl.Int8))
+            .alias(c)
+        )
+        return out, f"turned {c} into 1 where it was {v} and 0 otherwise", None
+    if not df[c].dtype.is_numeric():
+        return df, None, f"{where} uses {c}, which is not numeric."
+    if fix == "range":
+        lo, hi = f.get("min"), f.get("max")
+        if not any(isinstance(x, (int, float)) for x in (lo, hi)):
+            return df, None, f"{where} needs a number under min, max or both."
+        bad = pl.lit(False)
+        if isinstance(lo, (int, float)):
+            bad = bad | (pl.col(c) < lo)
+        if isinstance(hi, (int, float)):
+            bad = bad | (pl.col(c) > hi)
+        hit = int(df.select(bad.fill_null(False).sum()).item())
+        out = df.with_columns(pl.when(bad).then(None).otherwise(pl.col(c)).alias(c))
+        return out, f"set {hit} values of {c} outside the plausible range to missing", None
+    if fix == "missing_code":
+        v = f.get("value")
+        if not isinstance(v, (int, float)):
+            return df, None, f"clean step {i + 1} needs the missing code as a number in value."
+        hit = int((df[c] == v).sum())
+        out = df.with_columns(pl.when(pl.col(c) == v).then(None).otherwise(pl.col(c)).alias(c))
+        return out, f"treated {hit} values of {v} in {c} as missing", None
+    hit = int((df[c] == 0).sum())
+    out = df.with_columns(pl.when(pl.col(c) == 0).then(None).otherwise(pl.col(c)).alias(c))
+    return out, f"treated {hit} zeros in {c} as missing", None
+
+
+def _derive(df: pl.DataFrame, i: int, f: dict) -> tuple[pl.DataFrame, str | None, str | None]:
+    name, op, parts = f.get("name"), f.get("op"), f.get("columns")
+    where = f"derive {i + 1}"
+    if not isinstance(name, str) or not name or name in df.columns:
+        return df, None, f"{where} needs a new column name under name."
+    if op not in OPS:
+        return df, None, f"{where} has op {op}. Use one of {', '.join(OPS)}."
+    if not isinstance(parts, list) or len(parts) != 2:
+        return df, None, f"{where} needs exactly two columns under columns."
+    for x in parts:
+        if x not in df.columns:
+            return df, None, f"{where} uses {x}, which is not a column."
+        if not df[x].dtype.is_numeric():
+            return df, None, f"{where} uses {x}, which is not numeric."
+    a, b = (pl.col(x).cast(pl.Float64) for x in parts)
+    expr = {
+        "add": a + b,
+        "subtract": a - b,
+        "multiply": a * b,
+        "ratio": pl.when(b != 0).then(a / b).otherwise(None),
+    }[op]
+    return (
+        df.with_columns(expr.alias(name)),
+        f"derived {name} as {op} of {parts[0]} and {parts[1]}",
+        None,
+    )
+
+
+def prepare(df: pl.DataFrame, plan: dict) -> tuple[pl.DataFrame, list[str], list[str]]:
+    """The plan's cleaning steps, then its derived columns, on an automatically cleaned table."""
+    notes: list[str] = []
+    errs: list[str] = []
+    for key, fn in (("clean", _step), ("derive", _derive)):
+        items = plan.get(key) or []
+        if not isinstance(items, list):
+            continue
+        for i, f in enumerate(items):
+            if not isinstance(f, dict):
+                continue
+            df, note, err = fn(df, i, f)
+            if note:
+                notes.append(note)
+            if err:
+                errs.append(err)
+    return df, notes, errs
+
+
 def apply_cleaning(raw: pl.DataFrame, steps: list[dict]) -> tuple[pl.DataFrame, list[str]]:
     df, report = clean(raw, drop_duplicates=False)
     notes = [line.lstrip("- ") for line in report.to_text().splitlines() if line.strip()]
-    for f in steps:
-        fix, c = f.get("fix"), f.get("column")
-        if fix == "dedupe":
-            before = df.height
-            df = df.unique(maintain_order=True)
-            notes.append(f"removed {before - df.height} repeated rows")
-        elif fix == "missing_code" and c in df.columns:
-            v = f.get("value")
-            hit = int((df[c] == v).sum())
-            df = df.with_columns(pl.when(pl.col(c) == v).then(None).otherwise(pl.col(c)).alias(c))
-            notes.append(f"treated {hit} values of {v} in {c} as missing")
-        elif fix == "zero_is_missing" and c in df.columns:
-            hit = int((df[c] == 0).sum())
-            df = df.with_columns(pl.when(pl.col(c) == 0).then(None).otherwise(pl.col(c)).alias(c))
-            notes.append(f"treated {hit} zeros in {c} as missing")
-    return df, notes
+    df, more, _ = prepare(df, {"clean": steps})
+    return df, notes + more
 
 
 def _layout(df: pl.DataFrame, plan: dict) -> Plan:
@@ -316,9 +461,19 @@ def _predict_panel(df: pl.DataFrame, target: str) -> dict | None:
     }
 
 
-def execute(plan: dict, raw: pl.DataFrame) -> dict:
-    """Clean, lay out and compute everything a valid plan asks for."""
-    df, clean_notes = apply_cleaning(raw, plan.get("clean") or [])
+def execute(plan: dict, raw: pl.DataFrame, cleaned: pl.DataFrame | None = None) -> dict:
+    """Clean, lay out and compute everything a valid plan asks for.
+
+    cleaned, when given, is raw after the engine's automatic cleaning, which saves cleaning
+    a large table twice.
+    """
+    if cleaned is None:
+        cleaned, report = clean(raw, drop_duplicates=False)
+        auto = [ln.lstrip("- ") for ln in report.to_text().splitlines() if ln.strip()]
+    else:
+        auto = []
+    df, more, _ = prepare(cleaned, plan)
+    clean_notes = auto + more
     time = next((c for c, r in (plan.get("roles") or {}).items() if r == "time"), None)
     trimmed: list[str] = []
     if time in df.columns and df[time].dtype in (pl.Date, pl.Datetime):
@@ -336,8 +491,14 @@ def execute(plan: dict, raw: pl.DataFrame) -> dict:
             return
         if x is None:
             failed.append(f"{kind} had too little data to draw")
-        elif all(x["id"] != b["id"] for b in built):
-            built.append(x)
+            return
+        ids = {b["id"] for b in built}
+        if x["id"] in ids:  # the same chart for another measure, such as two top lists
+            n = 2
+            while f"{x['id']}-{n}" in ids:
+                n += 1
+            x = {**x, "id": f"{x['id']}-{n}"}
+        built.append(x)
 
     for spec in (plan.get("panels") or [])[:MAX_PANELS]:
         kind, m, g = spec.get("type"), spec.get("measure"), spec.get("group")
@@ -365,7 +526,11 @@ def execute(plan: dict, raw: pl.DataFrame) -> dict:
             continue
         m = f.get("measure")
         agg = f.get("agg", "sum" if (m is None or p.adds.get(m)) else "mean")
-        fc = run_forecast(df, p.time, m, agg, f.get("grain", "month"), int(f.get("horizon", 3)))
+        try:
+            fc = run_forecast(df, p.time, m, agg, f.get("grain", "month"), int(f.get("horizon", 3)))
+        except Exception as e:  # noqa: BLE001 - one failed forecast is reported, not fatal
+            failed.append(f"forecast of {m or 'rows'} failed because {e}")
+            continue
         forecasts.append(fc)
         add("forecast", lambda fc=fc, m=m: forecast_panel(fc, bool(m) and money_like(m)))
     predictions = []
