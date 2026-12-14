@@ -41,12 +41,14 @@
 <main class="wrap">
   <header class="page-head">
     <h1>How Savant works</h1>
-    <p>Savant has two halves, and both were built from scratch. A statistics engine runs every test and produces every number, and a small open language model is being trained to plan the analysis and explain what the engine confirmed. This page shows how both halves are built, how they are measured on tables they have never seen and how the model has changed with every experiment.</p>
+    <p>Savant is built to do the whole job of a careful data analyst. Hand it a raw table and it cleans the data, works out what every column means, builds the dashboard a team would want to see, forecasts and predicts where the data allows, and reports only the findings that hold up. It has two halves, and both were built from scratch. An engine computes every number, and a small open language model is learning to plan each analysis the way an experienced analyst would.</p>
     <nav class="toc" aria-label="On this page">
       <a href="#idea">The idea</a>
+      <a href="#skills">Six skills</a>
+      <a href="#plan">The plan</a>
+      <a href="#measured">How it is measured</a>
       <a href="#checks">Five checks</a>
-      <a href="#engine">Engine scores</a>
-      <a href="#model">The base model</a>
+      <a href="#model">The model</a>
       <a href="#progress">Progress</a>
       <a href="#log">Experiment log</a>
     </nav>
@@ -55,16 +57,102 @@
 
   <section class="section reveal" id="idea" aria-labelledby="flow-title">
     <div class="section-head">
-      <h2 id="flow-title">From a table to a report</h2>
-      <p>The model can plan, write code and explain, but it is never allowed to type a number. Every figure in a Savant report traces back to code that actually ran.</p>
+      <h2 id="flow-title">From a raw table to a finished analysis</h2>
+      <p>The model decides what to do, and the engine does it. The model is never allowed to type a number, so every figure in an analysis traces back to code that actually ran.</p>
     </div>
     <div class="flow" id="flow">
       <svg class="beams" id="beams" aria-hidden="true"></svg>
-      <div class="node"><h3>Your table</h3><p>CSV, Excel, Parquet, JSON or an API export. Savant profiles every column and spots ids, dates and codes.</p></div>
-      <div class="node"><h3>Cleaning</h3><p>Mixed date formats, written numbers and missing value codes are fixed, and every change is listed for you.</p></div>
-      <div class="node engine"><span class="tag">Built from scratch</span><h3>Statistics engine</h3><p>Tests every pair of columns, then sends each result through five checks before anything can be reported.</p></div>
-      <div class="node model"><span class="tag">In training</span><h3>Language model</h3><p>Plans the analysis, writes short code and explains the confirmed findings in plain words.</p></div>
-      <div class="node"><h3>Report</h3><p>Ranked findings with charts, where each number links back to the code that produced it.</p></div>
+      <div class="node"><h3>Your raw table</h3><p>CSV, Excel, Parquet, JSON or an API export, with all the mess that real exports carry.</p></div>
+      <div class="node model"><span class="tag">In training</span><h3>The plan</h3><p>A language model reads the table and writes a short plan for cleaning it, reading its columns and choosing what to show.</p></div>
+      <div class="node engine"><span class="tag">Built from scratch</span><h3>The engine</h3><p>Checks the plan, sends back plain corrections, then cleans, computes, charts, forecasts and predicts.</p></div>
+      <div class="node"><h3>Five checks</h3><p>Every relationship between columns has to survive five statistical checks before it can be reported.</p></div>
+      <div class="node"><h3>The analysis</h3><p>A cleaned table, a dashboard, a look ahead and the findings that held up, each with a sentence on what it means.</p></div>
+    </div>
+  </section>
+
+  <section class="section reveal" id="skills" aria-labelledby="skills-title">
+    <div class="section-head">
+      <h2 id="skills-title">Six things a good analyst does</h2>
+      <p>Savant is measured on each skill separately, because an analysis that draws beautiful charts from a badly cleaned table is still wrong.</p>
+    </div>
+    <ol class="skills">
+      <li><h3>Clean</h3><p>Spot what is broken in a real export, such as codes like 9999 standing for missing, totals pasted under the rows, or a date split across three columns.</p></li>
+      <li><h3>Understand</h3><p>Decide what each column is, whether it should be added up or averaged, compared across groups, followed over time or ignored as an id.</p></li>
+      <li><h3>Build the dashboard</h3><p>Choose the few numbers that matter, derive the ones a team would ask for, such as margin or cancellation rate, and pick the charts that tell the story.</p></li>
+      <li><h3>Forecast</h3><p>Pick the measure worth projecting and the right grain, then beat a plain repeat of the last value on data the model never saw.</p></li>
+      <li><h3>Predict</h3><p>Name the column worth predicting, such as churn or sales, and show which other columns it really depends on.</p></li>
+      <li><h3>Find what holds up</h3><p>Report a relationship between columns only after it passes five checks, and stay silent when nothing does.</p></li>
+    </ol>
+  </section>
+
+  <section class="section reveal" id="plan" aria-labelledby="plan-title">
+    <div class="section-head">
+      <h2 id="plan-title">What the model actually writes</h2>
+      <p>The model writes one plan per table, and the engine carries it out. This is a complete plan for the hotel bookings table, the kind of plan an experienced analyst would sketch before building the dashboard.</p>
+    </div>
+    <div class="plan-split">
+      <pre class="plan-code" aria-label="An example analysis plan"><code>{
+  "clean": [
+    {"fix": "make_date", "name": "arrival",
+     "columns": ["arrival_date_year",
+                 "arrival_date_month",
+                 "arrival_date_day_of_month"]},
+    {"fix": "range", "column": "adr",
+     "min": 0, "max": 1000}
+  ],
+  "derive": [
+    {"name": "nights", "op": "add",
+     "columns": ["stays_in_week_nights",
+                 "stays_in_weekend_nights"]},
+    {"name": "revenue", "op": "multiply",
+     "columns": ["adr", "nights"]}
+  ],
+  "roles": {"arrival": "time", "adr": "measure_level",
+            "is_canceled": "measure_level",
+            "market_segment": "group", "…": "…"},
+  "headline": ["is_canceled", "adr", "revenue"],
+  "panels": [
+    {"type": "trend", "measure": null, "grain": "month"},
+    {"type": "compare", "group": "deposit_type",
+     "measure": "is_canceled"},
+    {"type": "series", "group": "hotel",
+     "measure": "revenue"}
+  ],
+  "forecast": [{"measure": null, "agg": "count",
+                "grain": "month", "horizon": 3}],
+  "predict": [{"target": "is_canceled"}]
+}</code></pre>
+      <ol class="plan-notes">
+        <li><h3>Clean what is really broken</h3><p>The arrival date is spread over a year, a month name and a day, so the plan builds one date. A handful of nightly rates are negative or over five thousand, so those become missing.</p></li>
+        <li><h3>Derive what the team will ask for</h3><p>Nights and revenue are not in the table, but every hotel dashboard shows them, so the plan derives them from columns that are.</p></li>
+        <li><h3>Read every column</h3><p>The average of a yes or no column is a rate, so cancellations are averaged and never summed.</p></li>
+        <li><h3>Choose the story</h3><p>Cancellation rate, the nightly rate and revenue lead, followed by bookings each month and cancellations by deposit type.</p></li>
+        <li><h3>Look ahead</h3><p>Bookings are forecast three months out, and cancellation is the column worth predicting.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section reveal" id="measured" aria-labelledby="measured-title">
+    <div class="section-head">
+      <h2 id="measured-title">How it is measured</h2>
+      <p>Every plan is graded on all six skills, against two benchmarks that training never touches. Savant's own hand-written rules are the baseline the model has to beat.</p>
+    </div>
+    <div class="grid-2">
+      <div class="panel">
+        <h3>Generated tables with an answer key</h3>
+        <p class="note" id="gen-note">Tables built with planted damage, a planted season and a known future, so every skill has a right answer. Half have their column names replaced by col_1, col_2 and so on, which forces a planner to read the values.</p>
+        <div class="viz" id="gen-bench"></div>
+      </div>
+      <div class="panel">
+        <h3>Real tables behind well-known dashboards</h3>
+        <p class="note" id="real-note">Thirteen public tables that analysts have built celebrated dashboards on, each with a key written by hand. The newest rows are held back, so forecasts are scored on what really happened. Even a worked answer loses points on forecasting, because the engine's forecaster could not beat a plain repeat of the last value on five of these tables, which makes it the engine's next improvement.</p>
+        <div class="viz" id="real-bench"></div>
+      </div>
+    </div>
+    <div class="panel" style="margin-top:14px">
+      <h3>The thirteen real tables</h3>
+      <p class="note">Each key is modelled on the dashboards built on that table. The bars show how close the rules and a worked answer get, averaged over the named and renamed versions.</p>
+      <ul class="real-list" id="real-list"></ul>
     </div>
   </section>
 
@@ -84,7 +172,7 @@
 
   <section class="section reveal" id="engine" aria-labelledby="engine-title">
     <div class="section-head">
-      <h2 id="engine-title">How the engine scores on unseen tables</h2>
+      <h2 id="engine-title">How well the engine finds relationships</h2>
       <p>Measured once on 150 held-out tables that were never used to choose a setting. Null tables contain no real relationship, so any finding on them is false. Hard null tables add repeat customers, drifting sensors and heavy tails, which are the conditions that fool ordinary tests.</p>
     </div>
     <div class="kpis" id="kpis"></div>
@@ -104,8 +192,8 @@
 
   <section class="section reveal" id="model" aria-labelledby="model-title">
     <div class="section-head">
-      <h2 id="model-title">What is done to the base model</h2>
-      <p>The engine already finds what is real. The model is being taught to drive it like a careful analyst, so that one day you can ask Savant a question in plain words.</p>
+      <h2 id="model-title">The model that writes the plan</h2>
+      <p>The engine can carry out any plan, but choosing a good one is the part that takes judgment. That judgment is what the model is being trained for, so that one day you can hand Savant any table and get the analysis an expert would have built.</p>
     </div>
     <div class="base-model">
       <div class="card">
@@ -113,31 +201,31 @@
         <p class="note" style="margin-bottom:16px">An open model small enough to train for free.</p>
         <dl class="facts">
           <dt>Base model</dt><dd>Qwen3 4B Instruct</dd>
-          <dt>Method</dt><dd>LoRA adapters, rank 16, trained on the model's own filtered answers</dd>
+          <dt>Method</dt><dd>LoRA adapters, rank 16, trained on the model's own best plans</dd>
           <dt>Hardware</dt><dd>Two free T4 GPUs on Kaggle</dd>
-          <dt>Graded on</dt><dd>Bench tables with planted truth that training never touches</dd>
+          <dt>Graded on</dt><dd>Generated and real tables that training never touches</dd>
           <dt>Rule</dt><dd>The model never types a number, and every figure comes from code</dd>
         </dl>
       </div>
       <div class="card">
         <h3>Why it needs training</h3>
-        <p class="note" style="margin-bottom:12px">On its own, the base model is a poor analyst.</p>
-        <p>In the first blind test it found none of the planted relationships and invented 22 false ones on a single table. Reading the engine's confirmed findings, the same model became fast and nearly clean. Each experiment works on closing that gap, so the model plans well, repairs its own failed code and names every confirmed finding without inventing any.</p>
-        <p>Early adapters trained on scripted answers made the model worse, because they copied the planted mistakes and memorized templates. Since then the model writes its own training data, and only its honest runs are kept.</p>
+        <p class="note" style="margin-bottom:12px">Out of the box, the model is valid but uneven.</p>
+        <p id="why-train">With one worked example in its instructions, the untrained model already writes a plan the engine accepts on almost every table, and it edges past the rules overall. Only a few of its plans are truly good, though, and it often forecasts the wrong measure. Training keeps its best plans and teaches it to write them every time.</p>
+        <p>Early attempts that trained on scripted answers made the model worse, because it copied the scripts and memorized their templates. Since then the model writes its own training data, and only plans that grade well are kept.</p>
       </div>
     </div>
     <ol class="loop" aria-label="One round of training">
-      <li><h3>Answer fresh tables</h3><p>The current model answers hundreds of newly generated tables, four times each.</p></li>
-      <li><h3>Keep only honest runs</h3><p>A run is kept only if its code ran, every number traces to a real result and it names no false relationship.</p></li>
-      <li><h3>Train a new adapter</h3><p>A LoRA adapter learns from the kept runs, and checkpoints are chosen on separate tables by results, never by loss.</p></li>
-      <li><h3>Grade it, then repeat</h3><p>The new adapter is scored on unseen bench tables and becomes the starting point of the next round.</p></li>
+      <li><h3>Plan fresh tables</h3><p>The current model plans hundreds of newly generated tables, several times each.</p></li>
+      <li><h3>Keep the best plans</h3><p>A plan is kept only if the engine accepts it and it grades well on every skill at once.</p></li>
+      <li><h3>Train a new adapter</h3><p>A LoRA adapter learns from the kept plans, and checkpoints are chosen by their grades on separate tables.</p></li>
+      <li><h3>Grade it, then repeat</h3><p>The new adapter is scored on both benchmarks and becomes the starting point of the next round.</p></li>
     </ol>
   </section>
 
   <section class="section reveal" id="progress" aria-labelledby="progress-title">
     <div class="section-head">
       <h2 id="progress-title">Progress across experiments</h2>
-      <p>Every number here is read from the results folder in the repository. Point at any dot or bar for the details of that run.</p>
+      <p>Training began with the last skill, naming the relationships the engine confirmed, because it has the clearest right answer. These charts follow that skill experiment by experiment. Every number is read from the results folder in the repository, and you can point at any dot or bar for the details of that run.</p>
     </div>
     <div class="panel hero-chart">
       <h3>The model, experiment by experiment</h3>
@@ -181,7 +269,7 @@
     <div class="cta-learn">
       <div>
         <h3>See it on a real table</h3>
-        <p>The statistics engine runs in your browser, with sample tables graded against a hidden answer key.</p>
+        <p>The engine runs in your browser on the same real tables used to measure Savant, or on a file of your own.</p>
       </div>
       <a class="btn" href="./">Try Savant</a>
     </div>

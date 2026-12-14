@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Savant, a data analytics engine built from scratch</title>
-<meta name="description" content="Savant is a data analytics engine built from scratch. Give it a table and it keeps only the findings that survive five statistical checks. It runs in your browser.">
+<title>Savant, a data analyst built from scratch</title>
+<meta name="description" content="Savant turns a raw table into a finished analysis. It cleans the data, works out what every column means, builds the dashboard, forecasts and predicts, and keeps only findings that hold up. It runs in your browser.">
 <meta name="theme-color" content="#eef1f5">
 <script>
   try {
@@ -45,39 +45,45 @@
 <main>
   <section class="wrap hero">
     <div>
-      <h1 id="hero-title">A data analytics engine, built from scratch.</h1>
-      <p class="lede">Savant reads a table, cleans it and tests every relationship between its columns. Anything that could be chance, too small to matter or too perfect to trust is thrown out, so what reaches you is the part that holds up. It runs entirely in your browser, and your file never leaves your computer.</p>
-      <ol class="steps" aria-label="What happens to your table">
-        <li><b>Clean</b>Dates, codes and blanks are fixed</li>
-        <li><b>Test</b>Every pair of columns is compared</li>
-        <li><b>Keep</b>Only what passes five checks stays</li>
-      </ol>
+      <h1 id="hero-title">Savant turns a raw table into a finished analysis.</h1>
+      <p class="lede">It cleans the table, works out what every column means and chooses the numbers worth watching. Then it builds the dashboard, looks ahead wherever the data allows and keeps only the findings that survive its checks. Every number comes from code that actually ran, and the whole engine runs inside your browser, so your file never leaves your computer.</p>
       <div class="engine-pill" aria-live="polite"><span class="led" aria-hidden="true"></span><span class="status" id="status" role="status">Starting the engine in your browser</span></div>
     </div>
-    <figure class="sieve">
-      <canvas id="sieve" role="img" aria-label="Every test Savant ran, falling through its checks, with the number removed at each check"></canvas>
-      <figcaption class="sieve-caption">
-        <span id="sieve-label">An example run on a sample table</span>
-        <span id="sieve-hint">Each grain is one test. Gold grains survived every check.</span>
+    <figure class="run" id="run" aria-labelledby="run-label">
+      <figcaption class="run-head">
+        <span id="run-label">An example run on Superstore sales</span>
+        <span id="run-hint">Pick a table below and this fills in with yours.</span>
       </figcaption>
+      <ol class="stages" id="stages">
+        <li data-stage="clean"><span class="glyph" aria-hidden="true"></span><div><b>Clean</b><span class="what">Dates, codes, blanks and stray rows</span></div><span class="val"></span></li>
+        <li data-stage="understand"><span class="glyph" aria-hidden="true"></span><div><b>Understand</b><span class="what">What each column is and how it adds up</span></div><span class="val"></span></li>
+        <li data-stage="dashboard"><span class="glyph" aria-hidden="true"></span><div><b>Dashboard</b><span class="what">The numbers and charts that matter</span></div><span class="val"></span></li>
+        <li data-stage="forecast"><span class="glyph" aria-hidden="true"></span><div><b>Forecast</b><span class="what">Where a measure is heading next</span></div><span class="val"></span></li>
+        <li data-stage="predict"><span class="glyph" aria-hidden="true"></span><div><b>Predict</b><span class="what">What a key measure depends on</span></div><span class="val"></span></li>
+        <li data-stage="verify"><span class="glyph" aria-hidden="true"></span><div><b>Verify</b><span class="what">Only findings that pass five checks</span></div><span class="val"></span></li>
+      </ol>
     </figure>
   </section>
 
   <section class="wrap section try" id="pick" aria-labelledby="pick-title">
     <div class="try-head">
       <div>
-        <h2 id="pick-title">Pick a table and watch it run</h2>
-        <p>The samples hide an answer key, so you can see Savant graded against the truth. A run takes a few seconds.</p>
+        <h2 id="pick-title">Pick a table and watch Savant work through it</h2>
+        <p>Start with the real tables that well-known dashboards were built on, try a public dataset, or bring your own file. The answer key tables hide the truth, so you can see Savant graded against it.</p>
       </div>
       <div class="seg" role="tablist" aria-label="Kind of table">
         <span class="thumb" aria-hidden="true"></span>
-        <button type="button" role="tab" aria-selected="true" aria-controls="pane-demos" id="tab-demos">Samples</button>
+        <button type="button" role="tab" aria-selected="true" aria-controls="pane-real" id="tab-real">Real tables</button>
         <button type="button" role="tab" aria-selected="false" aria-controls="pane-public" id="tab-public">Public data</button>
+        <button type="button" role="tab" aria-selected="false" aria-controls="pane-demos" id="tab-demos">Answer key</button>
         <button type="button" role="tab" aria-selected="false" aria-controls="pane-own" id="tab-own">Your file</button>
       </div>
     </div>
     <div class="panes">
-      <div class="pane" id="pane-demos" role="tabpanel" aria-labelledby="tab-demos">
+      <div class="pane" id="pane-real" role="tabpanel" aria-labelledby="tab-real">
+        <div class="tiles" id="real"></div>
+      </div>
+      <div class="pane" id="pane-demos" role="tabpanel" aria-labelledby="tab-demos" hidden>
         <div class="tiles" id="demos"></div>
       </div>
       <div class="pane" id="pane-public" role="tabpanel" aria-labelledby="tab-public" hidden>
@@ -109,8 +115,8 @@
   <section class="wrap">
     <div class="cta-learn">
       <div>
-        <h3>Curious how it was built?</h3>
-        <p>The Learn page covers the five checks, the language model being trained on top of the engine and how it has improved across every experiment.</p>
+        <h3>How does Savant decide what to show?</h3>
+        <p>The Learn page explains the engine, the language model that is learning to plan each analysis, and how both are measured on real and generated tables.</p>
       </div>
       <a class="btn" href="learn.html">Read how Savant works</a>
     </div>

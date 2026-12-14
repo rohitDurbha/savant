@@ -1,10 +1,12 @@
 # Savant
 
-Savant is a personal analytics engine that reads a table and reports only the findings that survive a strict set of statistical checks. A small open model plans the analysis, writes short code and explains the results, while a deterministic statistics engine does the testing. The model is never allowed to type a number, so every figure in a Savant report links back to code that actually ran.
+Savant turns a raw table into a finished analysis. It cleans the data, works out what every column means, chooses the numbers worth watching, builds the dashboard, forecasts and predicts where the data allows, and reports only the findings that hold up. A small open language model writes the plan for each analysis, and an engine built from scratch checks that plan and computes everything in it. The model is never allowed to type a number, so every figure links back to code that actually ran.
 
-## Why it is built this way
+Try it in your browser at https://rohitdurbha.github.io/savant, where the engine runs on the real tables behind well-known dashboards or on a file of your own.
 
-Analysts and models both mistake noise for signal when they look at many slices of data. Savant treats that as the main failure to prevent, so every candidate finding passes the same gates before anyone reads it.
+## Why findings are checked so strictly
+
+Analysts and models both mistake noise for signal when they look at many slices of data. Savant treats that as the main failure to prevent, so every relationship between columns passes the same gates before anyone reads it.
 
 1. Every test the scan runs goes into a ledger, and false discovery control runs over the whole ledger.
 2. A finding needs a practical effect size, and pairs that follow from keys or hierarchies are never tested.

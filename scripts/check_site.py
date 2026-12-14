@@ -2,9 +2,9 @@
 
 Usage: python scripts/check_site.py URL [screenshot.png]
 
-It waits for Pyodide to load, analyzes a planted demo table, a null demo table and a
-public table, and fails if any run errors, if a planted table shows no insight or chart,
-if the results tables are missing or if the page logs an uncaught error.
+It waits for Pyodide to load, analyzes a planted demo table, a null demo table, a real
+bench table and public tables. It fails if any run errors, if a planted table shows no
+insight or chart, if the results tables are missing or if the page logs an uncaught error.
 """
 
 from __future__ import annotations
@@ -19,7 +19,13 @@ RUN_MS = 240_000
 
 
 def run_one(page, selector: str, label: str, expect_insights: bool) -> str:
-    tab = "#tab-public" if "data-public" in selector else "#tab-demos"
+    tab = (
+        "#tab-public"
+        if "data-public" in selector
+        else "#tab-real"
+        if "data-real" in selector
+        else "#tab-demos"
+    )
     page.click(tab)
     page.wait_for_timeout(500)
     page.click(selector)
@@ -93,6 +99,12 @@ def main(url: str, shot: str | None) -> None:
             thin = f"{kpis} numbers, {panels} panels, {drawn} charts"
             raise SystemExit(f"the dashboard is thin: {thin}")
         print(f"Seattle dashboard: {kpis} numbers, {panels} panels, {drawn} charts")
+        stages = page.locator("#stages li.on").count()
+        roles = page.locator("#output .col-chip").count()
+        if stages < 4 or roles < 3:
+            raise SystemExit(f"the run card lit {stages} stages and {roles} columns were read")
+        print(f"run card: {stages} stages lit, {roles} columns read")
+        print(run_one(page, "[data-real*='DAT3']", "Capital Bikeshare", True))
         print(run_one(page, "[data-public*='birdstrikes']", "Bird strikes", True))
         print(run_one(page, "[data-public*='cars.json']", "cars", False))
         leads = page.locator("#output .lead-card").count()

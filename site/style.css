@@ -445,45 +445,135 @@ body[data-state="loading"] .engine-pill .status {
   }
 }
 
-.sieve {
+/* The run card. One row per stage, filled with the numbers of the latest run. */
+.run {
   position: relative;
   margin: 0;
-  padding: 22px 22px 16px;
+  padding: 22px 24px 18px;
   border-radius: var(--r-lg);
   background: var(--surface);
   box-shadow: var(--shadow), inset 0 0 0 1px var(--line);
   overflow: hidden;
 }
-.sieve::before {
+.run::before {
   content: "";
   position: absolute;
-  inset: -40% -20% auto auto;
+  inset: -45% -25% auto auto;
   width: 70%;
   aspect-ratio: 1;
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--keep) 18%, transparent), transparent);
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--keep) 16%, transparent), transparent);
   pointer-events: none;
 }
-.sieve canvas {
-  position: relative;
-  display: block;
-  width: 100%;
-  height: 400px;
-}
-.sieve-caption {
+.run-head {
   position: relative;
   display: flex;
   justify-content: space-between;
-  gap: 12px;
+  gap: 6px 14px;
   flex-wrap: wrap;
-  margin-top: 10px;
-  padding-top: 12px;
-  border-top: 1px solid var(--line);
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
   font-size: 14px;
   color: var(--mute);
 }
-#sieve-label {
+#run-label {
   color: var(--ink);
-  font-weight: 540;
+  font-weight: 560;
+}
+.stages {
+  position: relative;
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+}
+.stages li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr) auto;
+  gap: 14px;
+  align-items: center;
+  padding: 11px 0;
+}
+.stages li + li {
+  border-top: 1px dashed color-mix(in srgb, var(--line) 80%, transparent);
+}
+.stages li::before {
+  /* the spine that joins the stages, drawn as each one finishes */
+  content: "";
+  position: absolute;
+  left: 12px;
+  top: 34px;
+  bottom: -12px;
+  width: 2px;
+  background: var(--keep);
+  transform-origin: top;
+  transform: scaleY(0);
+  transition: transform 0.5s var(--ease);
+}
+.stages li:last-child::before {
+  display: none;
+}
+.stages li.on::before {
+  transform: scaleY(1);
+}
+.stages .glyph {
+  position: relative;
+  z-index: 1;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 2px var(--drop);
+  transition: box-shadow 0.35s var(--ease), background 0.35s var(--ease);
+}
+.stages li.on .glyph {
+  background: var(--keep);
+  box-shadow: inset 0 0 0 2px var(--keep), 0 0 0 5px var(--keep-soft);
+}
+.stages li.busy .glyph {
+  box-shadow: inset 0 0 0 2px var(--keep);
+  animation: pulse 0.9s ease-in-out infinite;
+}
+.stages li.skip .glyph {
+  box-shadow: inset 0 0 0 2px var(--line);
+  background: var(--sunken);
+}
+.stages b {
+  display: block;
+  font-weight: 580;
+}
+.stages .what {
+  display: block;
+  font-size: 13.5px;
+  color: var(--mute);
+}
+.stages .val {
+  min-width: 7.5em;
+  text-align: right;
+  font-size: 13px;
+  color: var(--mute);
+  line-height: 1.25;
+}
+.stages .val b {
+  display: inline;
+  font-family: var(--serif);
+  font-size: 26px;
+  font-weight: 400;
+  color: var(--ink);
+}
+.stages .val .unit {
+  color: var(--ink-2);
+}
+.stages .val small {
+  display: block;
+  font-size: 12.5px;
+  max-width: 15em;
+  margin-left: auto;
+}
+.stages li.skip .val small {
+  font-style: italic;
+}
+.run.working .stages li:not(.busy) {
+  opacity: 0.55;
 }
 
 /* ---------- picker ---------- */
@@ -1854,8 +1944,11 @@ details.numbers .table-wrap {
   .loop {
     grid-template-columns: minmax(0, 1fr);
   }
-  .sieve canvas {
-    height: 360px;
+  .stages .val {
+    min-width: 6em;
+  }
+  .stages .val small {
+    display: none;
   }
   .verdict {
     flex-direction: column;
@@ -1901,5 +1994,247 @@ details.numbers .table-wrap {
   .reveal {
     opacity: 1;
     transform: none;
+  }
+}
+
+/* ---------- the numbered steps of a result ---------- */
+
+.step {
+  margin-top: 44px;
+}
+.step-head {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+  margin-bottom: 18px;
+}
+.step-head .subhead {
+  margin-top: 0;
+}
+.step-n {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--keep-soft);
+  color: var(--keep-ink);
+  font-family: var(--serif);
+  font-size: 22px;
+}
+.planner {
+  max-width: 46em;
+}
+.measure-name {
+  margin: 22px 0 6px;
+  font-size: 17px;
+}
+.roles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: 12px;
+}
+.role {
+  padding: 14px 16px;
+  border-radius: var(--r-md);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.role-name {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 13.5px;
+  font-weight: 560;
+  color: var(--ink-2);
+}
+.role-cols {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.col-chip {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--sunken);
+  font-size: 13.5px;
+  overflow-wrap: anywhere;
+}
+.role-time .col-chip,
+.role-measure_sum .col-chip,
+.role-measure_level .col-chip {
+  background: var(--keep-soft);
+  color: var(--keep-ink);
+}
+.role-group .col-chip {
+  background: var(--lead-soft);
+  color: var(--lead-ink);
+}
+@media (prefers-reduced-motion: reduce) {
+  .stages li::before,
+  .stages .glyph {
+    transition: none;
+  }
+  .stages li.busy .glyph {
+    animation: none;
+  }
+}
+
+/* ---------- Learn, the six skills, the plan and the benchmarks ---------- */
+
+.skills {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.skills li {
+  padding: 20px 20px 18px;
+  border-radius: var(--r-md);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.skills li:last-child {
+  box-shadow: inset 0 0 0 1px var(--keep), 0 0 0 4px var(--keep-soft);
+}
+.skills h3 {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 24px;
+  margin-bottom: 8px;
+}
+.skills p {
+  font-size: 14.5px;
+  color: var(--ink-2);
+  line-height: 1.5;
+}
+.plan-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 22px;
+  align-items: start;
+}
+.plan-code {
+  margin: 0;
+  padding: 20px 22px;
+  border-radius: var(--r-lg);
+  background: var(--ink);
+  color: var(--paper);
+  font: 13px/1.55 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  overflow-x: auto;
+  box-shadow: var(--shadow);
+}
+[data-theme="dark"] .plan-code {
+  background: var(--sunken);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.plan-notes {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: n;
+}
+.plan-notes li {
+  counter-increment: n;
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  column-gap: 12px;
+  padding: 14px 16px;
+  border-radius: var(--r-md);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.plan-notes li::before {
+  content: counter(n);
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--keep-soft);
+  color: var(--keep-ink);
+  font-family: var(--serif);
+  font-size: 17px;
+}
+.plan-notes h3 {
+  font-size: 15.5px;
+}
+.plan-notes p {
+  font-size: 14px;
+  color: var(--ink-2);
+  line-height: 1.5;
+}
+.real-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 28px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.real-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 120px;
+  gap: 16px;
+  align-items: center;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+.real-list h4 {
+  font-size: 15px;
+  font-weight: 580;
+}
+.real-list p {
+  font-size: 13px;
+  color: var(--mute);
+  line-height: 1.4;
+}
+.rl-bars {
+  display: grid;
+  gap: 4px;
+}
+.rb {
+  display: block;
+  height: 7px;
+  border-radius: 4px;
+  background: var(--sunken);
+  position: relative;
+  overflow: hidden;
+}
+.rb::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--w);
+  border-radius: 4px;
+}
+.rb.rules::after {
+  background: var(--drop);
+}
+.rb.model::after {
+  background: var(--lead);
+}
+.rb.gold::after {
+  background: var(--keep);
+}
+@media (max-width: 960px) {
+  .skills,
+  .plan-split,
+  .real-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 640px) {
+  .skills {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .real-list li {
+    grid-template-columns: minmax(0, 1fr) 80px;
   }
 }

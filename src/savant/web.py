@@ -124,8 +124,10 @@ def run(data: bytes, name: str, truth: str | None = None, stability_runs: int = 
     try:
         # The engine executes an analysis plan. The built-in rules write it for now, and
         # the trained model will write it once it beats them on the analyst bench.
-        out["overview"] = public(execute(rule_plan(df), df))
+        plan = rule_plan(df)
+        out["overview"] = public(execute(plan, df))
         out["overview"]["planner"] = "rules"
+        out["overview"]["roles"] = plan.get("roles", {})
     except Exception as e:  # noqa: BLE001 - fall back to the direct dashboard
         out["overview_error"] = str(e)
         try:

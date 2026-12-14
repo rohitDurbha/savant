@@ -88,6 +88,12 @@ def _words(text: str) -> float | None:
     return float(total + current)
 
 
+def _shown(v: str) -> str:
+    """A value in quotes, with invisible spacing drawn as a visible mark."""
+    marks = {"\xa0": "·", "\t": "→", "\u200b": "·", "\u3000": "·"}
+    return "'" + "".join(marks.get(c, c) for c in v) + "'"
+
+
 @lru_cache(maxsize=200_000)
 def parse_number(text: str) -> float | None:
     """A number from text such as 30, thirty, $1,200.50, 45% or 1.2k, or None."""

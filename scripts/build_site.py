@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 
 from savant.planted import make_hard_suite, make_suite, write_suite  # noqa: E402
+from savant.realbench import RAW, SPECS  # noqa: E402
 
 PYODIDE = "314.0.8"
 DEMO_SEED = 7  # a development seed, far from the bench seed 20261105
@@ -71,6 +72,37 @@ PUBLIC = [
         "Body measurements of three penguin species in Antarctica",
     ),
 ]
+# Tables from the real-table bench that load quickly in a browser, with the dashboards
+# analysts built on them. The larger ones (hotels, CO2, Netflix, Spotify) stay on Kaggle.
+REAL = {
+    "superstore": (
+        "Superstore sales",
+        "9,994 order lines behind Tableau's best-known sales dashboard",
+    ),
+    "telco": ("Telco churn", "7,043 phone customers, who left and what they paid"),
+    "hr_attrition": ("HR attrition", "1,470 employees from IBM's attrition study"),
+    "bikeshare": ("Capital Bikeshare", "Two years of daily rentals with the weather"),
+    "walmart": ("Walmart weekly sales", "45 stores over three years of weekly sales"),
+    "fremont": ("Fremont Bridge bikes", "Hourly bike counts on a Seattle bridge"),
+    "global_temp": ("Global temperature", "Monthly anomalies from NASA and NOAA since 1850"),
+    "sp500": ("S&P 500 since 1871", "Robert Shiller's monthly prices, earnings and dividends"),
+}
+# Short names for every table on the real-table bench, for the Learn page.
+REAL_NAMES = {
+    "superstore": "Superstore sales",
+    "hotels": "Hotel bookings",
+    "telco": "Telco churn",
+    "hr_attrition": "HR attrition",
+    "netflix": "Netflix titles",
+    "spotify": "Spotify songs",
+    "chocolate": "Chocolate ratings",
+    "fremont": "Fremont Bridge bikes",
+    "bikeshare": "Capital Bikeshare",
+    "walmart": "Walmart weekly sales",
+    "global_temp": "Global temperature",
+    "sp500": "S&P 500",
+    "owid_co2": "CO₂ by country",
+}
 PLANTED_COUNT = {"plant-000": 3, "plant-001": 3, "null-000": 0, "hard-null-000": 0}
 BENCH_KEYS = [
     "confirmed_named",
@@ -148,6 +180,15 @@ def build(out: Path) -> None:
         "wheel": f"wheel/{wheel}",
         "demos": demos,
         "public": [{"label": label, "url": url, "about": about} for label, url, about in PUBLIC],
+        "real": [
+            {
+                "label": REAL[sp.id][0],
+                "about": REAL[sp.id][1],
+                "url": RAW.format(repo=sp.source.repo, sha=sp.source.sha, path=sp.source.path),
+            }
+            for sp in SPECS
+            if sp.id in REAL
+        ],
         "commit": _git("rev-parse", "--short", "HEAD"),
         "built": datetime.now(UTC).strftime("%Y-%m-%d %H:%M UTC"),
     }
@@ -289,6 +330,8 @@ def progress(results: Path) -> dict:
         },
     }
     return {
+        "analyst": analyst(results),
+        "real": real(results),
         "latest": latest,
         "journey": journey,
         "fresh": fresh,
@@ -297,6 +340,61 @@ def progress(results: Path) -> dict:
         "engine": engine,
         "chosen": e4["chosen"],
     }
+
+
+SKILLS = ["clean", "roles", "dashboard", "forecast", "predict", "overall"]
+
+
+def _skills(d: dict) -> dict:
+    return {k: d.get(k) for k in SKILLS}
+
+
+def _newest(results: Path, key: str) -> dict | None:
+    """The newest analyst evaluation that holds a key, so a new run shows up on its own."""
+    for f in sorted(results.glob("analyst-eval-*.json"), reverse=True):
+        d = json.loads(f.read_text())
+        if key in d:
+            return d
+    return None
+
+
+def analyst(results: Path) -> dict:
+    """The analyst bench of generated tables, the rules against the untrained model."""
+    d = _newest(results, "base")
+    out = {"tables": d["tasks"]}
+    for who in ("rules", "base"):
+        out[who] = {g: _skills(d[who][g]) for g in ("named", "renamed", "all")}
+    return out
+
+
+def real(results: Path) -> dict:
+    """The real-table bench, worked answers against the rules, and the model once run."""
+    d = json.loads((results / "real-baseline.json").read_text())
+    out = {
+        "gold": _skills(d["gold"]["summary"]["all"]),
+        "rules": {g: _skills(d["rules"]["summary"][g]) for g in ("named", "renamed", "all")},
+        "tables": [],
+    }
+    model = _newest(results, "real_base")
+    if model:
+        out["base"] = {g: _skills(model["real_base"][g]) for g in ("named", "renamed", "all")}
+    per = d["rules"]["per_table"]
+    for sp in SPECS:
+        row = {
+            "name": REAL_NAMES[sp.id],
+            "reference": sp.reference,
+            "rules": round(
+                (per[f"real-{sp.id}"]["overall"] + per[f"real-{sp.id}-r"]["overall"]) / 2, 3
+            ),
+            "gold": d["gold"]["per_table"][f"real-{sp.id}"]["overall"],
+        }
+        if model and "real_per_table" in model:
+            pt = model["real_per_table"]
+            row["base"] = round(
+                (pt[f"real-{sp.id}"]["base"] + pt[f"real-{sp.id}-r"]["base"]) / 2, 3
+            )
+        out["tables"].append(row)
+    return out
 
 
 def kaggle_runs() -> list[dict]:

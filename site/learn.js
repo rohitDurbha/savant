@@ -63,16 +63,84 @@ function mount(id, build) {
 function glance(p, runs) {
   const box = document.getElementById("glance");
   const e = p.engine;
+  const a = p.analyst;
   const items = [
+    [p.real.tables.length, "", "real tables from well-known dashboards, each with a key written by hand", "gold"],
+    [a.base.all.overall * 100, "%", `analyst score of the untrained model on ${a.tables} generated tables, against ${Math.round(a.rules.all.overall * 100)}% for the rules`, ""],
     [e.phase1.recall * 100, "%", "of planted relationships found by the engine on unseen tables", "gold"],
-    [e.phase1.null_any, ` of ${e.null_files}`, "null tables where the engine reported anything false", ""],
-    [(p.latest.named / p.latest.confirmed) * 100, "%", `of confirmed findings named by the trained model on ${p.latest.tables} held-out tables, ${p.latest.named} of ${p.latest.confirmed}`, "gold"],
     [runs.length, "", "experiments logged on free Kaggle GPUs, failures included", ""],
   ];
   for (const [v, suffix, label, cls] of items) {
     const b = el("b", { text: "0" });
     box.append(el("div", { class: `kpi ${cls}` }, b, el("span", { text: label })));
     ticker(b, v, { suffix, ms: 1300 });
+  }
+}
+
+// ---------- the benchmarks ----------
+
+const SKILL_NAMES = [
+  ["clean", "Clean"],
+  ["roles", "Understand"],
+  ["dashboard", "Dashboard"],
+  ["forecast", "Forecast"],
+  ["predict", "Predict"],
+  ["overall", "Overall"],
+];
+
+// Grouped bars, one row per skill and one bar per planner.
+function skillBars(series, label) {
+  return (w) => {
+    const rowH = 20 + series.length * 13;
+    const m = { l: 92, r: 44, t: 8, b: 26 };
+    const h = m.t + m.b + rowH * SKILL_NAMES.length;
+    const x = (v) => m.l + (w - m.l - m.r) * v;
+    const svg = s("svg", { viewBox: `0 0 ${w} ${h}`, role: "img", "aria-label": label });
+    const g = s("g", { class: "grid" });
+    [0, 0.25, 0.5, 0.75, 1].forEach((t) => {
+      g.append(s("line", { x1: x(t), x2: x(t), y1: m.t, y2: h - m.b }));
+      svg.append(s("text", { x: x(t), y: h - 8, "text-anchor": t === 0 ? "start" : t === 1 ? "end" : "middle" }, pct(t)));
+    });
+    svg.append(g);
+    SKILL_NAMES.forEach(([key, name], i) => {
+      const y0 = m.t + i * rowH;
+      if (key === "overall") svg.append(s("line", { x1: 0, x2: w - m.r, y1: y0 - 3, y2: y0 - 3, style: "stroke:var(--line)" }));
+      svg.append(s("text", { x: 0, y: y0 + rowH / 2 + 4, style: `font-size:13.5px;fill:var(--ink${key === "overall" ? "" : "-2"});font-weight:${key === "overall" ? 600 : 400}` }, name));
+      series.forEach((sr, j) => {
+        const v = sr.values[key];
+        if (v == null) return;
+        const y = y0 + 8 + j * 13;
+        const bar = s("rect", { class: "grow-x", x: x(0), y, height: 10, rx: 3, width: Math.max(1, x(v) - x(0)), style: `fill:${sr.color};--i:${i + j}` });
+        hover(bar, `${sr.name}<br>${name} ${pct(v)}`);
+        svg.append(bar);
+        svg.append(s("text", { x: x(v) + 5, y: y + 9, style: "font-size:11.5px;fill:var(--mute)" }, pct(v)));
+      });
+    });
+    const wrap = el("div", { class: "viz" });
+    wrap.append(el("div", { class: "legend" }, series.map((sr) => el("span", {}, el("i", { style: `background:${sr.color}` }), sr.name))), svg);
+    io.observe(wrap);
+    return wrap;
+  };
+}
+
+function realList(real) {
+  const list = document.getElementById("real-list");
+  for (const t of real.tables) {
+    const bar = (v, cls, name) => (v == null ? null : el("span", { class: `rb ${cls}`, style: `--w:${Math.round(v * 100)}%`, title: `${name} ${pct(v)}` }));
+    list.append(
+      el(
+        "li",
+        {},
+        el("div", { class: "rl-text" }, el("h4", { text: t.name }), el("p", { text: t.reference })),
+        el(
+          "div",
+          { class: "rl-bars", "aria-label": `Rules ${pct(t.rules)}, worked answer ${pct(t.gold)}${t.base != null ? `, model ${pct(t.base)}` : ""}` },
+          bar(t.rules, "rules", "Rules"),
+          bar(t.base, "model", "Untrained model"),
+          bar(t.gold, "gold", "Worked answer"),
+        ),
+      ),
+    );
   }
 }
 
@@ -365,21 +433,17 @@ function timeline(runs) {
   }
 }
 
-function phases(latest, runs) {
-  const named = Math.round((latest.named / latest.confirmed) * 1000) / 10;
-  // Name the groups that still miss a Phase 2 target, so the card never claims more than the results show.
-  const gaps = Object.entries(latest.groups)
-    .filter(([, g]) => g.confirmed_named < 0.97 || g.failed_step_share > 0.15 || g.mean_rounds >= 2)
-    .map(([name, g]) => (g.confirmed_named < 0.97 ? `${name} tables name ${Math.round(g.confirmed_named * 1000) / 10}%` : `${name} tables fail ${Math.round(g.failed_step_share * 100)}% of code steps`));
+function phases(p, runs) {
   const pending = runs.filter((r) => r.state === "wait").map((r) => r.notebook.split(",")[0]);
-  const gapText = gaps.length ? ` Still short of the gate: ${gaps.join(" and ")}.` : " Every group meets the gate.";
-  const nowText = pending.length ? ` Running now on Kaggle: ${pending.join(", ")}.` : "";
+  const nowText = pending.length ? ` Running now on Kaggle, ${pending.join(" and ")}.` : "";
+  const a = p.analyst;
   const items = [
-    ["done", "Done", "Harness", "Ingest, cleaning, the agent loop, the table generator and the Kaggle pipeline, with honest baseline scores."],
-    ["done", "Done", "Statistics", "Drivers, time trends, level shifts and the insight ranker, with false findings under 5% on null tables."],
-    ["now", "In progress", "Fine-tuning", `Two rounds of self-play and a correction for findings the model leaves out. It now names ${named}% of confirmed findings across ${latest.tables} held-out tables, against a goal of 97% on every group.${gapText}${nowText}`],
-    ["", "Next", "Rewards", "Reinforcement learning that rewards answers which run, match the data and invent nothing."],
-    ["", "Later", "Launch", "A smaller distilled model behind a public demo, with a model card and an analyst comparison."],
+    ["done", "Done", "The engine", "Cleaning, the five checks, dashboards, forecasts with backtests and predictions, all computed from scratch and able to run inside a browser."],
+    ["done", "Done", "Relationships", `Self-play taught the model to name the relationships the engine confirmed. It names ${Math.round((p.latest.named / p.latest.confirmed) * 1000) / 10}% of them across ${p.latest.tables} held-out tables.`],
+    ["done", "Done", "Benchmarks", `Generated tables with an answer key and thirteen real tables with hand-written keys. The untrained model scores ${pct(a.base.all.overall)} on the generated tables against ${pct(a.rules.all.overall)} for the rules.${nowText}`],
+    ["now", "Next", "Analyst training", "Self-play on whole plans, keeping only the plans that grade well on every skill, until the model clearly beats the rules on both benchmarks."],
+    ["", "Then", "Rewards", "Reinforcement learning that uses the six skill grades as its reward, so better plans are learned directly."],
+    ["", "Later", "On this site", "The trained model writes the plan for every table you try here, in place of the hand-written rules."],
   ];
   const box = document.getElementById("phases");
   for (const [cls, tag, title, text] of items) box.append(el("div", { class: `phase ${cls}` }, el("span", { class: "tag", text: tag }), el("h3", { text: title }), el("p", { text })));
@@ -389,6 +453,22 @@ async function main() {
   beams();
   const [p, runs] = await Promise.all([fetch("data/progress.json").then((r) => r.json()), fetch("data/runs.json").then((r) => r.json())]);
   glance(p, runs);
+  const a = p.analyst;
+  mount(
+    "gen-bench",
+    skillBars(
+      [
+        { name: "Hand-written rules", color: "var(--drop)", values: a.rules.all },
+        { name: "Untrained model", color: "var(--lead)", values: a.base.all },
+      ],
+      "Skill scores on generated tables",
+    ),
+  );
+  const realSeries = [{ name: "Hand-written rules", color: "var(--drop)", values: p.real.rules.all }];
+  if (p.real.base) realSeries.push({ name: "Untrained model", color: "var(--lead)", values: p.real.base.all });
+  realSeries.push({ name: "A worked answer", color: "var(--keep)", values: p.real.gold });
+  mount("real-bench", skillBars(realSeries, "Skill scores on real tables"));
+  realList(p.real);
   kpis(p.engine);
   mount("by-kind", byKind(p.engine));
   mount("phases-viz", phaseDumbbell(p.engine));
@@ -397,7 +477,7 @@ async function main() {
   mount("loss", loss(p.losses));
   mount("selfplay", selfplay(p.selfplay));
   timeline(runs);
-  phases(p.latest, runs);
+  phases(p, runs);
   document.body.dataset.learn = "ready";
 }
 
