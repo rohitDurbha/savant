@@ -76,16 +76,14 @@ customer, units, price and amount.
 <Plan>{json.dumps(EXAMPLE)}</Plan>
 
 The parts of a plan.
-- clean is a list of objects. Each has fix, which is one of {", ".join(FIXES)}.
-  missing_code needs column and value, such as -999 standing for missing.
-  zero_is_missing needs column. dedupe removes repeated rows, and with key, a list of
-  columns, it keeps one row per key. drop_missing needs column and drops rows where that
-  column is empty, such as notes or totals pasted under the real rows. drop_column needs
-  column, for a column that is the same on every row. range needs column and min, max or
-  both, and treats impossible values as missing. flag needs column and value, and turns
-  a yes or no column into 1 and 0, so its average is a rate. make_date needs columns, a
-  year, a month and a day column in that order, and name, a new column to use as time.
-  Only list damage you can see in the raw value checks or in your own code.
+- clean is a list of objects, each with fix from {", ".join(FIXES)}. Only list damage
+  you can see in the raw value checks or your own code.
+  missing_code: column, value (e.g. -999). zero_is_missing: column.
+  dedupe: removes repeated rows; with key (list of columns), keeps one row per key.
+  drop_missing: column, drops rows where it is empty. drop_column: column, for a constant.
+  range: column, min and/or max, treats impossible values as missing.
+  flag: column, value, turns yes/no into 1/0 so the average is a rate.
+  make_date: columns (year, month, day in order), name (new time column).
 - derive is an optional list of new measures, each with name, op and columns. op is one of
   {", ".join(OPS)} and columns holds two numeric columns, such as a margin from profit and
   sales, or nights from weekday and weekend nights. Give each derived column a role too.
