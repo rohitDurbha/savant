@@ -82,6 +82,50 @@ MAX_PANELS = 8
 # ---------------------------------------------------------------- validation
 
 
+def normalize_roles(roles: dict) -> dict[str, str]:
+    """Accept both column-to-role and role-to-columns formats, return column-to-role.
+
+    The compact format maps a role name to a list of columns that share it, which
+    saves tokens on wide tables:
+        {"measure_sum": ["revenue", "units"], "group": ["region"], "time": "date"}
+    The standard format maps each column to its role:
+        {"revenue": "measure_sum", "units": "measure_sum", "region": "group", "date": "time"}
+    """
+    if not isinstance(roles, dict) or not roles:
+        return {}
+    # Detect compact format: any list value is a sure sign; otherwise, more keys being
+    # known roles than values means role-to-columns rather than column-to-role.
+    has_list_value = any(isinstance(v, list) for v in roles.values())
+    role_keys = set(roles) & set(ROLES)
+    role_values = {v for v in roles.values() if isinstance(v, str)} & set(ROLES)
+    if has_list_value or len(role_keys) > len(role_values):
+        # Compact format: every key is a role, every value is a column or list of columns
+        out: dict[str, str] = {}
+        for role, columns in roles.items():
+            if isinstance(columns, str):
+                out[columns] = role
+            elif isinstance(columns, list):
+                for c in columns:
+                    if isinstance(c, str):
+                        out[c] = role
+        return out
+    # Standard format: column -> role
+    return {c: r for c, r in roles.items() if isinstance(r, str)}
+
+
+def _dropped_columns(plan: dict) -> set[str]:
+    """Column names that the plan's clean steps will drop."""
+    dropped: set[str] = set()
+    for f in plan.get("clean") or []:
+        if (
+            isinstance(f, dict)
+            and f.get("fix") == "drop_column"
+            and isinstance(f.get("column"), str)
+        ):
+            dropped.add(f["column"])
+    return dropped
+
+
 def validate(plan: dict, df: pl.DataFrame) -> list[str]:
     """Plain problems with a plan, in words a model can act on.
 
@@ -120,9 +164,16 @@ def validate(plan: dict, df: pl.DataFrame) -> list[str]:
                 f"clean step {i + 1} must name its fix under the key fix, "
                 'such as {"fix": "missing_code", "column": "c", "value": -999}.'
             )
+    # Normalize roles from compact format before prepare runs, so _layout sees them
+    raw_roles = plan.get("roles") or {}
+    if isinstance(raw_roles, dict):
+        normalized = normalize_roles(raw_roles)
+        if normalized != raw_roles:
+            plan["roles"] = normalized
     df, _, prep_errs = prepare(df, plan)
     errs += prep_errs
     cols = set(df.columns)
+    dropped = _dropped_columns(plan)
     head = plan.get("headline")
     if head is not None and (
         not isinstance(head, list) or not all(isinstance(x, str) for x in head)
@@ -142,11 +193,14 @@ def validate(plan: dict, df: pl.DataFrame) -> list[str]:
     for c, r in roles.items():
         if not isinstance(r, str):
             errs.append(f"The role of {c} must be one word, such as measure_sum.")
-        elif c not in cols:
+        elif c not in cols and c not in dropped:
             errs.append(f"roles names {c}, which is not a column.")
-        elif r not in ROLES:
-            errs.append(f"{c} has role {r}. Use one of {', '.join(ROLES)}.")
-    missing = [c for c in df.columns if c not in roles]
+        elif isinstance(r, str) and r not in ROLES:
+            errs.append(
+                f"{c} has role {r}, which does not exist. The valid roles are {', '.join(ROLES)}."
+            )
+    # Columns that were dropped do not need a role
+    missing = [c for c in df.columns if c not in roles and c not in dropped]
     if missing:
         errs.append(f"These columns have no role: {', '.join(missing[:8])}.")
     times = [c for c, r in roles.items() if r == "time"]

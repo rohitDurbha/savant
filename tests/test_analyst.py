@@ -8,7 +8,15 @@ from savant.agrade import grade, grade_clean, grade_roles
 from savant.analyst import RulePlanner, judge, plan_run, select
 from savant.atasks import SHAPES, make_analyst_suite, make_analyst_task
 from savant.forecast import forecast, score_against
-from savant.plan import apply_cleaning, execute, parse, rule_plan, validate
+from savant.plan import (
+    _dropped_columns,
+    apply_cleaning,
+    execute,
+    normalize_roles,
+    parse,
+    rule_plan,
+    validate,
+)
 
 
 def test_tasks_carry_truth_and_rename_hides_names():
@@ -158,9 +166,8 @@ def test_loop_survives_string_entries_and_recovers():
 
 def test_common_slips_get_pointed_corrections():
     t = make_analyst_task("c", 51, shape="panel")
-    time = next(c for c, r in t.roles.items() if r == "time")
     plan = {
-        "roles": {"time": time},
+        "roles": {"time": "time"},
         "clean": [{"missing_code": {"column": "x", "value": -1}}],
         "headline": ["Sales average $152,700 per month"],
     }
@@ -195,3 +202,95 @@ def test_the_example_plan_in_the_prompt_is_valid_on_its_own_table():
         }
     )
     assert validate(json.loads(json.dumps(EXAMPLE)), df) == []
+
+
+def test_normalize_roles_standard_format_passes_through():
+    standard = {"revenue": "measure_sum", "region": "group", "date": "time"}
+    assert normalize_roles(standard) == standard
+
+
+def test_normalize_roles_compact_format_expands():
+    compact = {"measure_sum": ["revenue", "units"], "group": "region", "time": "date"}
+    result = normalize_roles(compact)
+    expected = {"revenue": "measure_sum", "units": "measure_sum", "region": "group", "date": "time"}
+    assert result == expected
+
+
+def test_normalize_roles_empty_and_invalid():
+    assert normalize_roles({}) == {}
+    assert normalize_roles(None) == {}
+
+
+def test_dropped_columns_finds_drop_column_fixes():
+    plan = {
+        "clean": [
+            {"fix": "dedupe"},
+            {"fix": "drop_column", "column": "notes"},
+            {"fix": "drop_column", "column": "junk"},
+            {"fix": "missing_code", "column": "price", "value": -999},
+        ]
+    }
+    assert _dropped_columns(plan) == {"notes", "junk"}
+    assert _dropped_columns({}) == set()
+    assert _dropped_columns({"clean": []}) == set()
+
+
+def test_validate_accepts_compact_roles():
+    import polars as pl
+
+    df = pl.DataFrame(
+        {
+            "id": [1, 2, 3],
+            "date": ["2024-01-01", "2024-02-01", "2024-03-01"],
+            "region": ["A", "B", "A"],
+            "revenue": [100, 200, 150],
+            "units": [10, 20, 15],
+        }
+    )
+    compact_plan = {
+        "roles": {
+            "id": "id",
+            "time": "date",
+            "group": "region",
+            "measure_sum": ["revenue", "units"],
+        },
+        "headline": ["revenue"],
+        "panels": [{"type": "top", "group": "region", "measure": "revenue"}],
+    }
+    errs = validate(compact_plan, df)
+    assert errs == [], f"unexpected errors: {errs}"
+    # After validation, roles should be normalized to column-to-role format
+    assert compact_plan["roles"]["revenue"] == "measure_sum"
+    assert compact_plan["roles"]["units"] == "measure_sum"
+
+
+def test_validate_skips_roles_for_dropped_columns():
+    import polars as pl
+
+    df = pl.DataFrame(
+        {
+            "id": [1, 2],
+            "notes": ["a", "a"],
+            "value": [10, 20],
+        }
+    )
+    plan = {
+        "clean": [{"fix": "drop_column", "column": "notes"}],
+        "roles": {"id": "id", "value": "measure_sum"},
+        "headline": ["value"],
+        "panels": [],
+    }
+    errs = validate(plan, df)
+    # Should not complain about "notes" missing a role
+    assert not any("notes" in e for e in errs), f"should not mention notes: {errs}"
+
+
+def test_validate_error_message_lists_valid_roles():
+    import polars as pl
+
+    df = pl.DataFrame({"x": [1, 2], "y": [3, 4]})
+    plan = {"roles": {"x": "banana", "y": "measure_sum"}, "headline": ["y"], "panels": []}
+    errs = validate(plan, df)
+    role_err = [e for e in errs if "banana" in e]
+    assert role_err, "expected an error about the invented role"
+    assert "valid roles are" in role_err[0]

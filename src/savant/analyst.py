@@ -89,10 +89,13 @@ The parts of a plan.
 - derive is an optional list of new measures, each with name, op and columns. op is one of
   {", ".join(OPS)} and columns holds two numeric columns, such as a margin from profit and
   sales, or nights from weekday and weekend nights. Give each derived column a role too.
-- roles maps every column name to its role, which is one of {", ".join(ROLES)}.
-  measure_sum adds up across rows, such as revenue or counts. measure_level is averaged, such
-  as a price, a rating or a temperature. group has a handful of values to compare. entity is
-  a repeated name or key such as a store or a customer. id is different on every row.
+- roles maps every column to its role, one of {", ".join(ROLES)}.
+  Standard format: {{"col": "role"}}. On wide tables you may use the compact format instead,
+  mapping each role to its columns: {{"measure_sum": ["revenue", "units"], "group": "region"}}.
+  Columns that a drop_column step removes do not need a role.
+  measure_sum adds up across rows (revenue, counts). measure_level averages (price, rating,
+  temperature). group has a handful of values to compare. entity is a repeated name or key.
+  id is different on every row.
 - headline lists one to three measure column names, the one that matters most first. It holds
   column names only, never sentences or numbers.
 - panels is a list of up to eight objects. type is one of {", ".join(PANELS)}. trend takes a
