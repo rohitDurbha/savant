@@ -441,3 +441,15 @@ The 30 development tables could not choose between checkpoints, because every ro
 
 Round two remains the best adapter for the relationship skill. It meets every gate target except the seen group, at 95.7% of confirmed pairs named against the 97% target. Further rounds of relationship-only self-play are not planned. The relationship conversations from round two will be mixed into analyst self-play in Phase C, so the skill is kept while the model learns the other four. The numbers are in results/eval-06.json.
 
+## Plan robustness for real tables
+
+The base model's real-table score of 0.25 showed three structural failures: truncated JSON on wide tables, dropped columns still expected to have a role, and invented roles or time panels on tables without time. These are addressed before analyst training starts.
+
+A compact roles format lets the model map each role to its columns instead of repeating the role for every column. On HR attrition, with 35 columns, this cuts the roles section from 35 entries to about 7. `normalize_roles()` in `plan.py` detects the format by checking whether keys are known roles and any value is a list, and expands it to the standard column-to-role dict before validation.
+
+`_dropped_columns()` collects the columns that a plan's `drop_column` clean steps will remove. The validator skips those columns when checking that every column has a role, so the model no longer has to assign a role to a column it already decided to drop.
+
+Error messages for invented roles now list the valid options, so the model can correct itself in one round instead of guessing. The time-panel-without-time check was already in place and needed no change.
+
+The cleaning section of the analyst prompt was compressed from ten lines to eight, with each fix on one line instead of a flowing paragraph, to reduce the tendency toward false fixes that the Dec 14 eval showed on generated tables.
+
