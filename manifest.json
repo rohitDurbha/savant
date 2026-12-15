@@ -1,0 +1,124 @@
+{
+ "pyodide": "314.0.8",
+ "wheel": "wheel/savant-0.1.0-py3-none-any.whl",
+ "demos": [
+  {
+   "id": "plant-000",
+   "label": "Planted table A",
+   "about": "2,000 orders with three planted relationships",
+   "file": "demo/plant-000.csv",
+   "truth": "demo/plant-000.truth.json",
+   "planted": 3
+  },
+  {
+   "id": "plant-001",
+   "label": "Planted table B",
+   "about": "2,000 orders with three different planted relationships",
+   "file": "demo/plant-001.csv",
+   "truth": "demo/plant-001.truth.json",
+   "planted": 3
+  },
+  {
+   "id": "null-000",
+   "label": "Null table",
+   "about": "2,000 orders where no two columns are related",
+   "file": "demo/null-000.csv",
+   "truth": "demo/null-000.truth.json",
+   "planted": 0
+  },
+  {
+   "id": "hard-null-000",
+   "label": "Hard null table",
+   "about": "Repeat customers, drifting sensors, heavy tails and no real relationship",
+   "file": "demo/hard-null-000.csv",
+   "truth": "demo/hard-null-000.truth.json",
+   "planted": 0
+  }
+ ],
+ "public": [
+  {
+   "label": "Seattle weather",
+   "url": "https://cdn.jsdelivr.net/npm/vega-datasets@2.8.0/data/seattle-weather.csv",
+   "about": "Daily rain, wind and temperature from 2012 to 2015"
+  },
+  {
+   "label": "Bird strikes",
+   "url": "https://cdn.jsdelivr.net/npm/vega-datasets@2.8.0/data/birdstrikes.csv",
+   "about": "9,975 wildlife strikes on US aircraft, with costs, 1990 to 2002"
+  },
+  {
+   "label": "Movies",
+   "url": "https://cdn.jsdelivr.net/npm/vega-datasets@2.8.0/data/movies.json",
+   "about": "3,201 films with budgets, box office, ratings and genres"
+  },
+  {
+   "label": "CO\u2082 at Mauna Loa",
+   "url": "https://cdn.jsdelivr.net/npm/vega-datasets@2.8.0/data/co2-concentration.csv",
+   "about": "Monthly carbon dioxide readings since 1958"
+  },
+  {
+   "label": "Gapminder",
+   "url": "https://cdn.jsdelivr.net/npm/vega-datasets@2.8.0/data/gapminder.json",
+   "about": "Population, life expectancy and fertility for 63 countries"
+  },
+  {
+   "label": "Tech stocks",
+   "url": "https://cdn.jsdelivr.net/npm/vega-datasets@2.8.0/data/stocks.csv",
+   "about": "Monthly prices for Apple, Amazon, Google, IBM and Microsoft"
+  },
+  {
+   "label": "Cars",
+   "url": "https://cdn.jsdelivr.net/npm/vega-datasets@2.8.0/data/cars.json",
+   "about": "406 cars from 1970 to 1982, too small to confirm anything"
+  },
+  {
+   "label": "Palmer penguins",
+   "url": "https://cdn.jsdelivr.net/npm/vega-datasets@2.8.0/data/penguins.json",
+   "about": "Body measurements of three penguin species in Antarctica"
+  }
+ ],
+ "real": [
+  {
+   "label": "Superstore sales",
+   "about": "9,994 order lines behind Tableau's best-known sales dashboard",
+   "url": "https://raw.githubusercontent.com/leonism/sample-superstore/1daa6302c8ec9c9f1ef4f4bf7eeb251e53aa3eff/data/superstore.csv"
+  },
+  {
+   "label": "Telco churn",
+   "about": "7,043 phone customers, who left and what they paid",
+   "url": "https://raw.githubusercontent.com/IBM/telco-customer-churn-on-icp4d/d5371f5d83a446ad5673cbcca3b814b926491f8a/data/Telco-Customer-Churn.csv"
+  },
+  {
+   "label": "HR attrition",
+   "about": "1,470 employees from IBM's attrition study",
+   "url": "https://raw.githubusercontent.com/IBM/employee-attrition-aif360/13287d5f717dc978eda249aef4665e04c7cec8b0/data/emp_attrition.csv"
+  },
+  {
+   "label": "Fremont Bridge bikes",
+   "about": "Hourly bike counts on a Seattle bridge",
+   "url": "https://raw.githubusercontent.com/wangyingsm/Python-Data-Science-Handbook/15e7588d15d8068eb23a8dc9d37790eadf5a5db2/notebooks/data/FremontBridge.csv"
+  },
+  {
+   "label": "Capital Bikeshare",
+   "about": "Two years of daily rentals with the weather",
+   "url": "https://raw.githubusercontent.com/justmarkham/DAT3/03099f4777170d838680d923ed2a67c674ba297c/data/day.csv"
+  },
+  {
+   "label": "Walmart weekly sales",
+   "about": "45 stores over three years of weekly sales",
+   "url": "https://raw.githubusercontent.com/shohei1029/book-azureml-sample/4b1cb8dbffeb22a1960b589563b5dc415041c968/data/Walmart.csv"
+  },
+  {
+   "label": "Global temperature",
+   "about": "Monthly anomalies from NASA and NOAA since 1850",
+   "url": "https://raw.githubusercontent.com/datasets/global-temp/299820b3fd75843d0f7e54d3761be9f34b0ee5d6/data/monthly.csv"
+  },
+  {
+   "label": "S&P 500 since 1871",
+   "about": "Robert Shiller's monthly prices, earnings and dividends",
+   "url": "https://raw.githubusercontent.com/datasets/s-and-p-500/e047b638c47206bc4edddc1c52be1c94d6e6baf1/data/data.csv"
+  }
+ ],
+ "commit": "61b2ab2",
+ "built": "2026-12-15 10:50 UTC"
+}

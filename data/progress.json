@@ -1,0 +1,736 @@
+{
+ "analyst": {
+  "tables": 60,
+  "rules": {
+   "named": {
+    "clean": 0.6935,
+    "roles": 0.9194,
+    "dashboard": 0.7726,
+    "forecast": 0.4809,
+    "predict": 0.1935,
+    "overall": 0.612
+   },
+   "renamed": {
+    "clean": 0.4828,
+    "roles": 0.746,
+    "dashboard": 0.4678,
+    "forecast": 0.0831,
+    "predict": 0.2931,
+    "overall": 0.4145
+   },
+   "all": {
+    "clean": 0.5917,
+    "roles": 0.8356,
+    "dashboard": 0.6253,
+    "forecast": 0.2886,
+    "predict": 0.2417,
+    "overall": 0.5165
+   }
+  },
+  "base": {
+   "named": {
+    "clean": 0.5172,
+    "roles": 0.8844,
+    "dashboard": 0.6793,
+    "forecast": 0.2415,
+    "predict": 0.7742,
+    "overall": 0.6193
+   },
+   "renamed": {
+    "clean": 0.4914,
+    "roles": 0.6592,
+    "dashboard": 0.4777,
+    "forecast": 0.1205,
+    "predict": 0.2931,
+    "overall": 0.4084
+   },
+   "all": {
+    "clean": 0.5047,
+    "roles": 0.7756,
+    "dashboard": 0.5819,
+    "forecast": 0.183,
+    "predict": 0.5417,
+    "overall": 0.5174
+   }
+  }
+ },
+ "real": {
+  "gold": {
+   "clean": 1.0,
+   "roles": 1.0,
+   "dashboard": 1.0,
+   "forecast": 0.7437,
+   "predict": 1.0,
+   "overall": 0.9487
+  },
+  "rules": {
+   "named": {
+    "clean": 0.6154,
+    "roles": 0.8253,
+    "dashboard": 0.5361,
+    "forecast": 0.3846,
+    "predict": 0.3462,
+    "overall": 0.5415
+   },
+   "renamed": {
+    "clean": 0.6154,
+    "roles": 0.8037,
+    "dashboard": 0.4206,
+    "forecast": 0.3404,
+    "predict": 0.3846,
+    "overall": 0.5129
+   },
+   "all": {
+    "clean": 0.6154,
+    "roles": 0.8145,
+    "dashboard": 0.4784,
+    "forecast": 0.3625,
+    "predict": 0.3654,
+    "overall": 0.5272
+   }
+  },
+  "tables": [
+   {
+    "name": "Superstore sales",
+    "reference": "Tableau Viz of the Day Superstore sales dashboards (sales, profit, orders, margin, category and region breakdowns, monthly trend and forecast)",
+    "rules": 0.557,
+    "gold": 0.9,
+    "base": 0.0
+   },
+   {
+    "name": "Hotel bookings",
+    "reference": "Hotel booking demand dashboards in Tableau and Power BI (bookings, cancellation rate, ADR, lead time, revenue, market segment and deposit type, monthly demand)",
+    "rules": 0.218,
+    "gold": 0.9596,
+    "base": 0.352
+   },
+   {
+    "name": "Telco churn",
+    "reference": "Telco churn dashboards, such as the PwC Switzerland Power BI churn case (churn rate, lost revenue, churn by contract, tenure, internet service and payment method)",
+    "rules": 0.456,
+    "gold": 1.0,
+    "base": 0.374
+   },
+   {
+    "name": "HR attrition",
+    "reference": "IBM HR analytics attrition dashboards (attrition rate, by department, job role, overtime, income and years at the company)",
+    "rules": 0.461,
+    "gold": 1.0,
+    "base": 0.372
+   },
+   {
+    "name": "Netflix titles",
+    "reference": "Netflix catalogue dashboards in Tableau (titles added over time, movies against TV shows, ratings, top countries and genres)",
+    "rules": 0.635,
+    "gold": 0.9,
+    "base": 0.0
+   },
+   {
+    "name": "Spotify songs",
+    "reference": "Spotify songs dashboards (popularity by genre and subgenre, top artists, audio features such as danceability and energy)",
+    "rules": 0.736,
+    "gold": 1.0,
+    "base": 0.0
+   },
+   {
+    "name": "Chocolate ratings",
+    "reference": "Flavors of Cacao chocolate rating dashboards (average rating by bean origin and maker country, cocoa percent against rating, ratings by review year)",
+    "rules": 0.74,
+    "gold": 1.0,
+    "base": 0.302
+   },
+   {
+    "name": "Fremont Bridge bikes",
+    "reference": "Seattle DOT Fremont Bridge bike counter dashboard and the Seattle Times bike counter page (daily and monthly totals, weekday against weekend, the hourly commute pattern)",
+    "rules": 0.508,
+    "gold": 0.9349,
+    "base": 0.361
+   },
+   {
+    "name": "Capital Bikeshare",
+    "reference": "Capital Bikeshare demand dashboards (daily rentals, season and weather, casual against registered riders, working days)",
+    "rules": 0.496,
+    "gold": 0.9667,
+    "base": 0.675
+   },
+   {
+    "name": "Walmart weekly sales",
+    "reference": "Walmart store sales forecasting dashboards (weekly sales trend, holiday weeks, top stores, sales against temperature, fuel price and unemployment)",
+    "rules": 0.421,
+    "gold": 0.9725,
+    "base": 0.0
+   },
+   {
+    "name": "Global temperature",
+    "reference": "NASA GISS and NOAA global temperature anomaly dashboards (the monthly anomaly over time, each source drawn as its own line)",
+    "rules": 0.767,
+    "gold": 0.9,
+    "base": 0.0
+   },
+   {
+    "name": "S&P 500",
+    "reference": "Shiller S&P 500 dashboards such as multpl (nominal and real price, earnings, dividends and the cyclically adjusted PE ratio)",
+    "rules": 0.64,
+    "gold": 0.9,
+    "base": 0.427
+   },
+   {
+    "name": "CO\u2082 by country",
+    "reference": "Our World in Data CO2 explorer (emissions by country, per person, share of the world, cumulative emissions and the split by fuel)",
+    "rules": 0.218,
+    "gold": 0.9,
+    "base": 0.411
+   }
+  ],
+  "base": {
+   "named": {
+    "clean": 0.0423,
+    "roles": 0.5945,
+    "dashboard": 0.3196,
+    "forecast": 0.2949,
+    "predict": 0.4615,
+    "overall": 0.3426
+   },
+   "renamed": {
+    "clean": 0.0,
+    "roles": 0.3647,
+    "dashboard": 0.1644,
+    "forecast": 0.1218,
+    "predict": 0.1538,
+    "overall": 0.161
+   },
+   "all": {
+    "clean": 0.0212,
+    "roles": 0.4796,
+    "dashboard": 0.242,
+    "forecast": 0.2083,
+    "predict": 0.3077,
+    "overall": 0.2518
+   }
+  }
+ },
+ "latest": {
+  "named": 111,
+  "confirmed": 114,
+  "tables": 100,
+  "groups": {
+   "seen": {
+    "tables": 30,
+    "recall": 0.863,
+    "confirmed_named": 0.957,
+    "failed_step_share": 0.0,
+    "mean_rounds": 1.33,
+    "false_per_null_table": 0.0,
+    "false_per_hard_null_table": 0.0
+   },
+   "unseen": {
+    "tables": 40,
+    "recall": 0.938,
+    "confirmed_named": 0.978,
+    "failed_step_share": 0.0,
+    "mean_rounds": 1.38,
+    "false_per_null_table": 0.0,
+    "false_per_hard_null_table": 0.0
+   },
+   "fresh": {
+    "tables": 30,
+    "recall": 0.88,
+    "confirmed_named": 1.0,
+    "failed_step_share": 0.5,
+    "mean_rounds": 1.2,
+    "false_per_null_table": 0.0,
+    "false_per_hard_null_table": 0.0
+   }
+  }
+ },
+ "journey": [
+  {
+   "date": "Nov 9",
+   "name": "Untrained, guided",
+   "slice": "Blind and guided baseline, 10 tables",
+   "tables": null,
+   "recall": 0.7,
+   "confirmed_named": null,
+   "failed_step_share": 0.286,
+   "mean_rounds": 2.5,
+   "false_per_null_table": 0.0,
+   "false_per_hard_null_table": 0.0
+  },
+  {
+   "date": "Nov 10",
+   "name": "Better prompts",
+   "slice": "Guided fixes, 30 tables",
+   "tables": 30,
+   "recall": 0.784,
+   "confirmed_named": null,
+   "failed_step_share": 0.333,
+   "mean_rounds": 2.833,
+   "false_per_null_table": 0.0,
+   "false_per_hard_null_table": 0.0
+  },
+  {
+   "date": "Nov 10",
+   "name": "First adapter",
+   "slice": "LoRA pilot, 10 tables",
+   "tables": 10,
+   "recall": 0.364,
+   "confirmed_named": null,
+   "failed_step_share": 0.32,
+   "mean_rounds": 4.2,
+   "false_per_null_table": 0.0,
+   "false_per_hard_null_table": 0.0
+  },
+  {
+   "date": "Nov 10",
+   "name": "Second adapter",
+   "slice": "Learned the planted mistakes, 30 tables",
+   "tables": 30,
+   "recall": 0.275,
+   "confirmed_named": null,
+   "failed_step_share": 0.533,
+   "mean_rounds": 5.5,
+   "false_per_null_table": 0.0,
+   "false_per_hard_null_table": 0.0
+  },
+  {
+   "date": "Nov 11",
+   "name": "Self-play one",
+   "slice": "Unseen bench, 40 tables",
+   "tables": 40,
+   "recall": 0.792,
+   "confirmed_named": 0.826,
+   "failed_step_share": 0.083,
+   "mean_rounds": 2.2,
+   "false_per_null_table": 0.1,
+   "false_per_hard_null_table": 0.0
+  },
+  {
+   "date": "Nov 12",
+   "name": "Self-play two",
+   "slice": "Fresh bench, 30 tables",
+   "tables": 30,
+   "recall": 0.8,
+   "confirmed_named": 0.909,
+   "failed_step_share": 0.125,
+   "mean_rounds": 1.87,
+   "false_per_null_table": 0.0,
+   "false_per_hard_null_table": 0.0
+  },
+  {
+   "date": "Dec 9",
+   "name": "Pair feedback",
+   "slice": "Same fresh bench, 30 tables",
+   "tables": 30,
+   "recall": 0.88,
+   "confirmed_named": 1.0,
+   "failed_step_share": 0.5,
+   "mean_rounds": 1.2,
+   "false_per_null_table": 0.0,
+   "false_per_hard_null_table": 0.0
+  },
+  {
+   "date": "Dec 13",
+   "name": "Self-play three",
+   "slice": "Same fresh bench, 30 tables",
+   "tables": 30,
+   "recall": 0.8,
+   "confirmed_named": 0.909,
+   "failed_step_share": 0.0,
+   "mean_rounds": 1.13,
+   "false_per_null_table": 0.0,
+   "false_per_hard_null_table": 0.0
+  }
+ ],
+ "fresh": {
+  "base": {
+   "tables": 30,
+   "recall": 0.64,
+   "confirmed_named": 0.727,
+   "failed_step_share": 0.271,
+   "mean_rounds": 3.1,
+   "false_per_null_table": 0.0,
+   "false_per_hard_null_table": 0.0
+  },
+  "round1": {
+   "tables": 30,
+   "recall": 0.8,
+   "confirmed_named": 0.909,
+   "failed_step_share": 0.311,
+   "mean_rounds": 2.63,
+   "false_per_null_table": 0.0,
+   "false_per_hard_null_table": 3.3
+  },
+  "round2": {
+   "tables": 30,
+   "recall": 0.8,
+   "confirmed_named": 0.909,
+   "failed_step_share": 0.125,
+   "mean_rounds": 1.87,
+   "false_per_null_table": 0.0,
+   "false_per_hard_null_table": 0.0
+  },
+  "feedback": {
+   "tables": 30,
+   "recall": 0.88,
+   "confirmed_named": 1.0,
+   "failed_step_share": 0.5,
+   "mean_rounds": 1.2,
+   "false_per_null_table": 0.0,
+   "false_per_hard_null_table": 0.0
+  }
+ },
+ "losses": {
+  "Round one": {
+   "curve": [
+    [
+     5,
+     0.1724
+    ],
+    [
+     10,
+     0.128
+    ],
+    [
+     15,
+     0.1271
+    ],
+    [
+     20,
+     0.1475
+    ],
+    [
+     25,
+     0.1268
+    ],
+    [
+     30,
+     0.153
+    ],
+    [
+     35,
+     0.1203
+    ],
+    [
+     40,
+     0.1118
+    ],
+    [
+     45,
+     0.1205
+    ],
+    [
+     50,
+     0.1408
+    ],
+    [
+     55,
+     0.1197
+    ],
+    [
+     60,
+     0.1282
+    ],
+    [
+     65,
+     0.113
+    ],
+    [
+     70,
+     0.1143
+    ],
+    [
+     75,
+     0.1076
+    ],
+    [
+     80,
+     0.0955
+    ],
+    [
+     85,
+     0.0979
+    ],
+    [
+     90,
+     0.1078
+    ],
+    [
+     95,
+     0.0994
+    ],
+    [
+     100,
+     0.1296
+    ],
+    [
+     105,
+     0.1066
+    ],
+    [
+     110,
+     0.091
+    ],
+    [
+     115,
+     0.0993
+    ],
+    [
+     120,
+     0.1139
+    ],
+    [
+     125,
+     0.0987
+    ],
+    [
+     130,
+     0.1106
+    ],
+    [
+     135,
+     0.0972
+    ],
+    [
+     140,
+     0.0944
+    ],
+    [
+     142,
+     0.1045
+    ]
+   ],
+   "checkpoints": [
+    {
+     "name": "epoch-0.5",
+     "step": 36,
+     "held_out_loss": 0.1273
+    },
+    {
+     "name": "epoch-1.0",
+     "step": 71,
+     "held_out_loss": 0.1235
+    },
+    {
+     "name": "epoch-1.5",
+     "step": 106,
+     "held_out_loss": 0.1182
+    },
+    {
+     "name": "epoch-2.0",
+     "step": 142,
+     "held_out_loss": 0.1163
+    }
+   ],
+   "hours": 2.6
+  },
+  "Round two": {
+   "curve": [
+    [
+     5,
+     0.17
+    ],
+    [
+     10,
+     0.1428
+    ],
+    [
+     15,
+     0.1076
+    ],
+    [
+     20,
+     0.1053
+    ],
+    [
+     25,
+     0.1267
+    ],
+    [
+     30,
+     0.0883
+    ],
+    [
+     35,
+     0.1163
+    ],
+    [
+     40,
+     0.1115
+    ],
+    [
+     45,
+     0.0964
+    ],
+    [
+     50,
+     0.1048
+    ],
+    [
+     55,
+     0.0878
+    ],
+    [
+     60,
+     0.0869
+    ],
+    [
+     65,
+     0.0924
+    ],
+    [
+     70,
+     0.099
+    ],
+    [
+     75,
+     0.0995
+    ],
+    [
+     80,
+     0.0813
+    ],
+    [
+     85,
+     0.0784
+    ],
+    [
+     90,
+     0.0727
+    ],
+    [
+     95,
+     0.0692
+    ],
+    [
+     100,
+     0.0635
+    ],
+    [
+     105,
+     0.08
+    ],
+    [
+     110,
+     0.0703
+    ],
+    [
+     115,
+     0.0845
+    ],
+    [
+     120,
+     0.0833
+    ],
+    [
+     125,
+     0.0783
+    ],
+    [
+     130,
+     0.0698
+    ],
+    [
+     135,
+     0.0717
+    ],
+    [
+     140,
+     0.0591
+    ],
+    [
+     145,
+     0.0771
+    ],
+    [
+     150,
+     0.0726
+    ],
+    [
+     155,
+     0.081
+    ],
+    [
+     160,
+     0.0619
+    ],
+    [
+     162,
+     0.0749
+    ]
+   ],
+   "checkpoints": [
+    {
+     "name": "epoch-0.5",
+     "step": 40,
+     "held_out_loss": 0.0922
+    },
+    {
+     "name": "epoch-1.0",
+     "step": 81,
+     "held_out_loss": 0.082
+    },
+    {
+     "name": "epoch-1.5",
+     "step": 122,
+     "held_out_loss": 0.0809
+    },
+    {
+     "name": "epoch-2.0",
+     "step": 162,
+     "held_out_loss": 0.0782
+    }
+   ],
+   "hours": 3.1
+  }
+ },
+ "selfplay": [
+  {
+   "label": "Probe",
+   "tables": 24,
+   "kept_share": 0.74,
+   "failed_step_share": 0.265,
+   "fidelity": 0.859,
+   "chosen": 31
+  },
+  {
+   "label": "Round one",
+   "tables": 500,
+   "kept_share": 0.741,
+   "failed_step_share": 0.274,
+   "fidelity": 0.796,
+   "chosen": 621
+  },
+  {
+   "label": "Round two",
+   "tables": 600,
+   "kept_share": 0.805,
+   "failed_step_share": 0.217,
+   "fidelity": 0.838,
+   "chosen": 722
+  }
+ ],
+ "engine": {
+  "phase0": {
+   "recall": 0.882,
+   "hard_null_any": 2,
+   "null_any": 0
+  },
+  "phase1": {
+   "recall": 0.9193548387096774,
+   "hard_null_any": 1,
+   "null_any": 0
+  },
+  "recall_by_kind": {
+   "association": 0.92,
+   "correlation": 1.0,
+   "segment": 0.84,
+   "shift": 0.818,
+   "trend": 1.0
+  },
+  "leaks_flagged": "26 of 26",
+  "seconds": 30,
+  "null_files": 50,
+  "hard_null_files": 50
+ },
+ "chosen": "round2-epoch-1.5"
+}
