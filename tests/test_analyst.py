@@ -46,7 +46,7 @@ def test_forecast_beats_naive_on_a_seasonal_series():
     )
     time = next(c for c, r in t.roles.items() if r == "time")
     fc = forecast(df, time, t.forecast["measure"], "sum", "month", 3)
-    assert fc.method in ("seasonal_naive", "trend_season")
+    assert fc.method in ("seasonal_naive", "trend_season", "hw_add")
     assert fc.skill > 0.2
     assert score_against(fc, t.forecast["future"])["skill"] > 0
 

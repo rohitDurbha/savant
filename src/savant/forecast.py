@@ -1,12 +1,19 @@
 """Forecasts that have to earn their place against simple baselines.
 
-A measure is rolled up to a regular grain, usually months. Three methods are compared on
+A measure is rolled up to a regular grain, usually months. Six methods are compared on
 the most recent stretch of history, which they never see while fitting.
 
 * Naive repeats the last value.
 * Seasonal naive repeats the value from the same month a year earlier.
+* Seasonal drift adds the recent year-over-year change to last year's pattern.
 * Trend and season fits a straight trend plus one effect per calendar month by least
   squares, which handles both growth and a yearly cycle.
+* Damped trend uses Holt's linear method with a damping factor (phi=0.9), so the forecast
+  levels off instead of projecting a straight line forever. This handles series whose
+  growth rate is slowing, such as stock indices and emissions.
+* Holt-Winters additive uses exponential smoothing with level, trend and seasonal
+  components that adapt over time, which catches shifting seasonal patterns that the
+  fixed least-squares model misses.
 
 The method with the lowest backtest error is refitted on all the history and projects the
 horizon. Its skill is how much it beats naive on the backtest, and a forecast with no skill
@@ -21,7 +28,7 @@ from dataclasses import dataclass, field
 import numpy as np
 import polars as pl
 
-METHODS = ("naive", "seasonal_naive", "seasonal_drift", "trend_season")
+METHODS = ("naive", "seasonal_naive", "seasonal_drift", "trend_season", "damped_trend", "hw_add")
 RECENT_SEASONS = 5  # fit the trend on recent years, so a curving history is not forced straight
 MIN_POINTS = 18  # a year and a half of months, so the yearly cycle is seen at least once
 
@@ -97,6 +104,112 @@ def _predict(method: str, y: np.ndarray, phase: np.ndarray, h: int, m: int) -> n
     return _design(tf, phase[n : n + h], m) @ coef
 
 
+def _predict_any(method: str, y: np.ndarray, phase: np.ndarray, h: int, m: int) -> np.ndarray:
+    """Dispatch to the right forecasting method."""
+    if method == "damped_trend":
+        return _predict_damped_trend(y, h)
+    if method == "hw_add":
+        return _predict_hw_additive(y, m, h)
+    return _predict(method, y, phase, h, m)
+
+
+def _predict_damped_trend(y: np.ndarray, h: int) -> np.ndarray:
+    """Holt's linear method with a damped trend.
+
+    The damped trend pulls long-horizon forecasts toward a flat line, which beats an
+    unbounded straight trend on many real series. Alpha, beta and phi are found by a
+    grid search on in-sample one-step errors, with phi ranging from 0.8 to 0.98 so the
+    method can be very conservative (phi near 0.8 flattens quickly) or nearly linear
+    (phi near 0.98).
+    """
+    best_alpha, best_beta, best_phi, best_err = 0.3, 0.1, 0.9, float("inf")
+    for phi_100 in (80, 85, 90, 95, 98):
+        phi = phi_100 / 100.0
+        for a10 in range(1, 10):
+            for b10 in (1, 2, 3, 5):
+                alpha, beta = a10 / 10.0, b10 / 10.0
+                level, trend = y[0], 0.0
+                err = 0.0
+                for i in range(1, len(y)):
+                    forecast_val = level + phi * trend
+                    err += abs(forecast_val - y[i])
+                    new_level = alpha * y[i] + (1 - alpha) * (level + phi * trend)
+                    trend = beta * (new_level - level) + (1 - beta) * phi * trend
+                    level = new_level
+                if err < best_err:
+                    best_err = err
+                    best_alpha, best_beta, best_phi = alpha, beta, phi
+    # Refit on the full series
+    level, trend = y[0], 0.0
+    for i in range(1, len(y)):
+        new_level = best_alpha * y[i] + (1 - best_alpha) * (level + best_phi * trend)
+        trend = best_beta * (new_level - level) + (1 - best_beta) * best_phi * trend
+        level = new_level
+    out = np.empty(h)
+    cumulative_phi = 0.0
+    for j in range(h):
+        cumulative_phi += best_phi ** (j + 1)
+        out[j] = level + cumulative_phi * trend
+    return out
+
+
+def _predict_hw_additive(y: np.ndarray, m: int, h: int) -> np.ndarray:
+    """Holt-Winters additive method with grid-searched smoothing parameters.
+
+    This handles series with both trend and additive seasonality, which the linear
+    trend_season model misses when the trend changes slope or when the seasonal pattern
+    adapts over time.
+    """
+    if len(y) < 2 * m:
+        return np.repeat(y[-1], h)
+    # Initialize: level and trend from first two seasons, seasonal from first season
+    season = np.zeros(m)
+    first_season_avg = np.mean(y[:m])
+    for i in range(m):
+        season[i] = y[i] - first_season_avg
+    level = first_season_avg
+    if len(y) >= 2 * m:
+        second_season_avg = np.mean(y[m : 2 * m])
+        trend = (second_season_avg - first_season_avg) / m
+    else:
+        trend = 0.0
+
+    best_alpha, best_beta, best_gamma, best_err = 0.3, 0.1, 0.1, float("inf")
+    for a10 in range(1, 10):
+        for b10 in (1, 2, 3):
+            for g10 in (1, 2, 3):
+                alpha, beta, gamma = a10 / 10.0, b10 / 10.0, g10 / 10.0
+                lv, tr = level, trend
+                sn = season.copy()
+                err = 0.0
+                for i in range(m, len(y)):
+                    si = i % m
+                    forecast_val = lv + tr + sn[si]
+                    err += abs(forecast_val - y[i])
+                    new_lv = alpha * (y[i] - sn[si]) + (1 - alpha) * (lv + tr)
+                    new_tr = beta * (new_lv - lv) + (1 - beta) * tr
+                    sn[si] = gamma * (y[i] - new_lv) + (1 - gamma) * sn[si]
+                    lv, tr = new_lv, new_tr
+                if err < best_err:
+                    best_err = err
+                    best_alpha, best_beta, best_gamma = alpha, beta, gamma
+
+    # Refit on the full series with best parameters
+    lv, tr = level, trend
+    sn = season.copy()
+    for i in range(m, len(y)):
+        si = i % m
+        new_lv = best_alpha * (y[i] - sn[si]) + (1 - best_alpha) * (lv + tr)
+        new_tr = best_beta * (new_lv - lv) + (1 - best_beta) * tr
+        sn[si] = best_gamma * (y[i] - new_lv) + (1 - best_gamma) * sn[si]
+        lv, tr = new_lv, new_tr
+
+    out = np.empty(h)
+    for j in range(h):
+        out[j] = lv + (j + 1) * tr + sn[(len(y) + j) % m]
+    return out
+
+
 def forecast(
     df: pl.DataFrame,
     time: str,
@@ -123,15 +236,19 @@ def forecast(
         phase_all = np.arange(len(y) + horizon) % max(m, 1)
     hold = min(max(horizon, 6), len(y) // 4)
     train, test = y[:-hold], y[-hold:]
+    # Damped trend has no seasonal component, so it should only compete on data with no
+    # yearly cycle (yearly grain, or series shorter than two seasons). On seasonal data it
+    # can win a backtest that covers a rising stretch and then miss the seasonal drop.
+    eligible = [m for m in METHODS if m != "damped_trend" or _season_length(grain) <= 1]
     maes = {}
-    for meth in METHODS:
-        pred = _predict(meth, train, phase_all, hold, m)
+    for meth in eligible:
+        pred = _predict_any(meth, train, phase_all, hold, m)
         maes[meth] = float(np.mean(np.abs(pred - test)))
-    best = min(METHODS, key=lambda k: maes[k])
+    best = min(eligible, key=lambda k: maes[k])
     skill = 1 - maes[best] / maes["naive"] if maes["naive"] > 0 else 0.0
-    resid = np.abs(_predict(best, train, phase_all, hold, m) - test)
+    resid = np.abs(_predict_any(best, train, phase_all, hold, m) - test)
     spread = float(np.quantile(resid, 0.8)) if len(resid) else 0.0
-    ahead = _predict(best, y, phase_all, horizon, m)
+    ahead = _predict_any(best, y, phase_all, horizon, m)
     if agg in ("sum", "count") and y.min() >= 0:
         ahead = np.maximum(ahead, 0)
     future_periods = _future_periods(periods[-1], grain, horizon)
@@ -182,6 +299,8 @@ METHOD_WORDS = {
     "seasonal_naive": "repeating last year's pattern",
     "seasonal_drift": "last year's pattern plus its recent growth",
     "trend_season": "a trend plus a yearly cycle",
+    "damped_trend": "a damped trend that levels off over time",
+    "hw_add": "exponential smoothing with trend and seasonality",
 }
 
 
