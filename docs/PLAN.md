@@ -75,13 +75,13 @@ The plan format grew to cover what real tables need. A plan can now drop rows wh
 
 | Planner and tables | Clean | Understand | Dashboard | Forecast | Predict | Overall |
 | --- | --- | --- | --- | --- | --- | --- |
-| Gold plans, all 26 | 1.00 | 1.00 | 1.00 | 0.74 | 1.00 | 0.95 |
+| Gold plans, all 26 | 1.00 | 1.00 | 1.00 | 0.77 | 1.00 | 0.95 |
 | Rules, real names | 0.62 | 0.83 | 0.54 | 0.38 | 0.35 | 0.54 |
 | Rules, renamed | 0.62 | 0.80 | 0.42 | 0.34 | 0.38 | 0.51 |
 | Untrained model, real names | 0.04 | 0.59 | 0.32 | 0.29 | 0.46 | 0.34 |
 | Untrained model, renamed | 0.00 | 0.36 | 0.16 | 0.12 | 0.15 | 0.16 |
 
-The gold plans earn full marks on every skill except forecasting, which confirms that the keys and the grader agree with each other. On real data, half of the forecast grade is for choosing the right measure, grain and sum or mean, and the other half for beating a repeat of the last value on the held-back rows. The gold plans stop at 0.74 because the engine's own forecaster did no better than that repeat on five of the thirteen tables, including the Superstore holiday quarter and Netflix additions in late 2020. That makes forecasting the clearest engine weakness, and it is now measured on real outcomes. The rules fall apart on the hotel bookings at 0.20 and on the CO2 table at 0.24, since they cannot build a date from parts and they add the continent rows into every total.
+The gold plans earn full marks on every skill except forecasting, which confirms that the keys and the grader agree with each other. On real data, half of the forecast grade is for choosing the right measure, grain and sum or mean, and the other half for beating a repeat of the last value on the held-back rows. The gold plans originally stopped at 0.74 because the engine's forecaster did no better than that repeat on five of the thirteen tables. After adding Holt's damped trend and Holt-Winters additive smoothing, the gold plans reach 0.77, with the CO2 table jumping from 0.50 to 0.89. Four tables still sit at 0.50 (Superstore holiday quarter, Netflix late 2020, global temperature monthly noise and the S&P 500 random walk). The rules fall apart on the hotel bookings at 0.20 and on the CO2 table at 0.24, since they cannot build a date from parts and they add the continent rows into every total.
 
 Building the bench found eight engine bugs, all now fixed. The cleaner could not read times written with AM and PM or months written as 1880-01. A forecast that counts rows crashed. Yearly trends refused to draw more than 90 years. A season panel failed on data shorter than two years, and hourly data with a measure had no hour by weekday view. Two panels of one kind silently replaced each other, and a trend starting at zero divided by zero. Results are in `results/real-baseline.json`, and notebook 09 now scores the model on this bench beside the synthetic one.
 
