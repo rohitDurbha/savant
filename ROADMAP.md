@@ -20,8 +20,9 @@ The `pages` workflow builds the site, checks it in headless Chromium before publ
 1. Done. Publish an in-browser demo of the engine with the bench results.
 2. Done on 2026-12-09. Measure the missing confirmed pairs feedback on Kaggle. With the feedback, the round two adapter named 111 of 114 confirmed pairs (97.4%, up from 85.1%) with no false pair on any null table. The seen group sits at 95.7% and the fresh group fails half of its few code steps, so the Phase 2 gate is close but not yet passed. Results are in `results/eval-05.json`.
 3. Done on 2026-12-13. Round three of self-play regressed, naming 105 of 114 confirmed pairs against 111 for round two, so round two stays the best adapter. Relationship conversations will be mixed into analyst self-play. Results in `results/eval-06.json`.
-4. Phase 3, rewards with GRPO, once the Phase 2 gate of 97% of confirmed pairs named is met.
-5. Phase 4, the model-backed demo on a Hugging Face Space with a model card, after the distilled 2B model exists.
+4. Done on 2026-12-20. Forecast engine improved with two exponential smoothing methods: Holt's damped trend for non-seasonal data and Holt-Winters additive for seasonal data. Both use grid-searched smoothing parameters and compete on backtest MAE. Average real-table forecast score rose from 0.6298 to 0.6728, with owid_co2 jumping from 0.50 to 0.89. Tables stuck at 0.50 (no skill) dropped from five to four. No existing table regressed. The four remaining tables (superstore, netflix, global_temp, sp500) resist improvement because their holdout periods contain structural breaks, holiday effects or random-walk behavior that backtesting cannot anticipate.
+5. Phase 3, rewards with GRPO, once the Phase 2 gate of 97% of confirmed pairs named is met.
+6. Phase 4, the model-backed demo on a Hugging Face Space with a model card, after the distilled 2B model exists.
 
 ## Needs Rohit
 
