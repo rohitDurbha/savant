@@ -453,3 +453,24 @@ Error messages for invented roles now list the valid options, so the model can c
 
 The cleaning section of the analyst prompt was compressed from ten lines to eight, with each fix on one line instead of a flowing paragraph, to reduce the tendency toward false fixes that the Dec 14 eval showed on generated tables.
 
+
+## Research roadmap from December 23, 2026
+
+A review of recent work on self-training, reinforcement learning for small models, structured output, column typing, forecasting and evaluation was checked against this code base. It showed that measurement and plan structure are the weakest links today, more than the training recipe. Training rounds already restart from the base model and the supervised loss is already masked, so those stay as they are. The items below run in order, one per working session where possible, and each has a gate fixed before the work starts. Phases C and D above become items R10 and R11, and they wait until the cheaper engine-side items have landed.
+
+| Item | Work | Compute | Gate |
+| --- | --- | --- | --- |
+| R1 | Table-clustered bootstrap intervals and paired tests (McNemar for pass or fail items, paired bootstrap for skill scores) in `agrade.summarize`, `scripts/real_bench.py` and notebook 09, plus the named minus renamed gap as a contamination signal | CPU | Rules and gold baselines on both benches are reported with intervals |
+| R2 | Grow `realbench.py` to at least 40 pinned tables, then 60 to 100, split into development and frozen test by source, with a 2026 stratum and two annotators on ten tables | CPU, several sessions | At least 40 tables, Cohen's kappa reported, gold plans at least 0.9 on development |
+| R3 | `plan_schema(df)` with column names, roles, fixes and operations as enums, passed to vLLM structured outputs with the XGrammar backend, and a larger answer cap for wide tables | About 2 GPU hours | At least 95% valid plans on real tables, with no skill lower where plans were already valid |
+| R4 | Split the plan into short calls for roles, cleaning, metrics and panels, then forecast and prediction, each with a short rationale field before the constrained fields | About 2 GPU hours | A paired gain over R3 with an interval above zero, or a recorded null result |
+| R5 | The engine turns its table facts into candidate cleaning fixes and the model accepts or rejects each one | CPU, then about 2 GPU hours | Clean skill on real tables from about 0.02 to at least 0.5, with no fall on generated tables |
+| R6 | Cheap column features shown as a role prior, and remapping of any role outside the schema to the nearest valid one | CPU | Roles on renamed real tables beat R5 with an interval |
+| R7 | Rolling-origin backtests over at least three origins, MASE against seasonal naive, and AutoETS, AutoTheta and Chronos-Bolt small in the Python method pool | CPU | Gold forecast score above 0.77, and no table worse than seasonal naive beyond its interval |
+| R8 | TabPFN v2 against the current gradient boosting on every prediction task, after a licence check | CPU | A recorded comparison and decision |
+| R9 | Base model comparison of Qwen3-4B-Instruct-2507, Qwen3.5-4B, Qwen3.5-2B and Qwen3.5-9B in 4-bit on the R3 to R6 harness | About 4 GPU hours | A chosen base model, with the README and command line default made consistent |
+| R10 | Analyst self-play (Phase C) on corrupted real public tables disjoint from both benches, 8 samples per table, at most 4 kept, with free teacher models where the student rarely passes | About 6 GPU hours a round | A paired gain on renamed real tables, confirmed once on the frozen test split |
+| R11 | Rewards (Phase D) with the Dr. GRPO loss, a raised upper clip near 0.28, dynamic sampling and groups of 8, watching reward variance and entropy | Several GPU sessions | A real-table gain with an interval above zero and no false finding on the null tables |
+| R12 | A critic or variance filtering over revision rounds if R11 plateaus, hypothesis tests with sequential error control, and serving on a free CPU Space | Later | Set when started |
+
+Both current benches have been read many times while the engine and prompts were built, so from now on they count as development sets. The frozen test split from R2 is read only to confirm a decision already made, and every read is recorded. The answer caps of 1,536 tokens in notebook 09 and 768 tokens in notebook 05 are a likely cause of the plans cut off on wide tables, and R3 measures this directly.
