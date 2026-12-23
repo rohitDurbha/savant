@@ -242,9 +242,9 @@ def _clean_text(s: pl.Series, report: Report) -> pl.Series:
     raw = s.to_list()
     stripped = [re.sub(r"\s+", " ", v).strip() if v is not None else None for v in raw]
     padded = [r for r, v in zip(raw, stripped, strict=True) if r is not None and r != v]
-    report.add(name, "trimmed spacing", len(padded), [repr(v) for v in dict.fromkeys(padded)])
+    report.add(name, "trimmed spacing", len(padded), [_shown(v) for v in dict.fromkeys(padded)])
     holes = [v for v in stripped if v is not None and v.lower() in MISSING]
-    report.add(name, "missing placeholders", len(holes), [repr(v) for v in dict.fromkeys(holes)])
+    report.add(name, "missing placeholders", len(holes), [_shown(v) for v in dict.fromkeys(holes)])
     values = [None if v is None or v.lower() in MISSING else v for v in stripped]
     present = [v for v in values if v is not None]
     if not present:

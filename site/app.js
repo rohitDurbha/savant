@@ -1,5 +1,5 @@
 // The Try page. The engine itself runs in worker.js under Pyodide.
-import { initChrome, el, ticker, css, splitWords } from "./common.js";
+import { initChrome, el, ticker, css, splitWords, tieAll } from "./common.js";
 import { countsFromResult, GATES } from "./checks.js";
 
 const $ = (sel) => document.querySelector(sel);
@@ -15,7 +15,7 @@ let activeTile = null;
 
 // The Superstore run through this same engine, so the hero shows a real run before any table is picked.
 const EXAMPLE = {
-  clean: [6, "fixes", "806 rows from other sheets set aside"],
+  clean: [6, "fixes", "806 stray rows set aside"],
   understand: [21, "columns", "1 time, 4 measures, 7 groups"],
   dashboard: [8, "charts", "plus 4 headline numbers"],
   forecast: [1, "forecast", "Sales, three months out"],
@@ -309,7 +309,7 @@ function showStages(values, label, hint) {
 
 function stagesWorking(label) {
   $("#run-label").textContent = `Running ${label}`;
-  $("#run-hint").textContent = "Each stage lights up as the engine finishes it.";
+  $("#run-hint").textContent = "Each stage is marked as the engine completes it.";
   $("#run").classList.add("working");
   STAGES.forEach((name) => {
     const row = stageRow(name);
@@ -328,12 +328,12 @@ function stagesWorking(label) {
 
 const ROLE_WORDS = {
   time: "Time",
-  measure_sum: "Measures that add up",
-  measure_level: "Measures to average",
-  group: "Groups to compare",
-  entity: "Things that repeat, such as customers",
-  id: "Row ids",
-  text: "Free text",
+  measure_sum: "Summed measures",
+  measure_level: "Averaged measures",
+  group: "Grouping columns",
+  entity: "Repeated entities",
+  id: "Identifiers",
+  text: "Text",
 };
 
 function isAhead(p) {
@@ -355,12 +355,12 @@ function stageValues(result) {
   const measures = count(["measure_sum", "measure_level"]);
   const groups = count(["group"]);
   return {
-    clean: [Math.max(0, lines.length - 1), lines.length - 1 === 1 ? "fix" : "fixes", lines[1] ? short(lines[1]) : "Nothing needed fixing"],
+    clean: [Math.max(0, lines.length - 1), lines.length - 1 === 1 ? "fix" : "fixes", lines[1] ? short(lines[1]) : "No defects found"],
     understand: [ncols, "columns", `${count(["time"])} time, ${measures} measure${measures === 1 ? "" : "s"}, ${groups} group${groups === 1 ? "" : "s"}`],
     dashboard: [panels.length, panels.length === 1 ? "chart" : "charts", `plus ${(ov.kpis || []).length} headline numbers`],
-    forecast: fc.length ? [fc.length, fc.length === 1 ? "forecast" : "forecasts", fc[0].title.replace(/^Forecast of /, "")] : [null, "", "No measure moves over time"],
-    predict: pr.length ? [pr.length, pr.length === 1 ? "model" : "models", pr[0].title] : [null, "", "Nothing worth predicting"],
-    verify: [kept, "kept", result.tests ? `of ${fmt(result.tests)} tests` : "after every check"],
+    forecast: fc.length ? [fc.length, fc.length === 1 ? "forecast" : "forecasts", fc[0].title.replace(/^Forecast of /, "")] : [null, "", "No measure observed over time"],
+    predict: pr.length ? [pr.length, pr.length === 1 ? "model" : "models", pr[0].title] : [null, "", "No suitable target column"],
+    verify: [kept, "kept", result.tests ? `of ${fmt(result.tests)} tests` : "after five checks"],
   };
 }
 
@@ -417,12 +417,12 @@ function render(result, label, ms) {
   output.replaceChildren();
   if (result.error) {
     setStatus(result.error, true);
-    showStages(EXAMPLE, "An example run on Superstore sales", "Pick a table below and this fills in with yours.");
+    showStages(EXAMPLE, "Example run on the Superstore sales table", "Select a table below to replace this example with your own run.");
     return;
   }
   const secs = (ms / 1000).toFixed(1);
   const values = stageValues(result);
-  showStages(values, label, `Finished in ${secs} seconds inside your browser.`);
+  showStages(values, label, `Completed in ${secs} seconds in this browser tab.`);
 
   const ov = result.overview || {};
   const kept = values.verify[0];
@@ -431,22 +431,22 @@ function render(result, label, ms) {
       "div",
       { class: "result-title" },
       el("h2", { text: label }),
-      el("p", { text: `${fmt(result.rows)} rows and ${fmt(result.columns)} columns, analyzed in ${secs} seconds inside your browser` }),
+      el("p", { text: `${fmt(result.rows)} rows and ${fmt(result.columns)} columns, analyzed in ${secs} seconds in this browser tab` }),
     ),
   );
   const panels = (ov.panels || []).filter((p) => !isAhead(p));
   const ahead = (ov.panels || []).filter(isAhead);
   output.append(
     el("p", { class: "headline" }, [
-      `Savant made ${values.clean[0]} cleaning ${values.clean[0] === 1 ? "fix" : "fixes"}, read ${values.understand[0]} columns and built `,
+      `Savant applied ${values.clean[0]} cleaning ${values.clean[0] === 1 ? "fix" : "fixes"}, assigned roles to ${values.understand[0]} columns and built `,
       el("b", { text: `${panels.length} ${panels.length === 1 ? "chart" : "charts"}` }),
-      ahead.length ? ` with ${ahead.length} ${ahead.length === 1 ? "look" : "looks"} ahead, and ` : ", and ",
-      el("b", { text: `${kept} ${kept === 1 ? "finding" : "findings"} held up` }),
-      " through every check.",
+      ahead.length ? ` with ${ahead.length} ${ahead.length === 1 ? "forecast or prediction" : "forecasts and predictions"}. ` : ". ",
+      el("b", { text: `${kept} ${kept === 1 ? "relationship" : "relationships"}` }),
+      " passed all five statistical checks.",
     ]),
   );
   if (ov.planner === "rules")
-    output.append(el("p", { class: "note planner", text: "Savant's built-in rules planned this analysis. A language model is learning to write the plan itself, and it takes over once it plans better on the benchmarks described on the Learn page." }));
+    output.append(el("p", { class: "note planner", text: "The plan for this run was produced by the built-in rules. The language model planner replaces the rules once it scores higher on both benchmarks described on the Learn page." }));
 
   if (result.truth) output.append(verdict(result.truth));
 
@@ -456,16 +456,16 @@ function render(result, label, ms) {
     el(
       "section",
       { class: "step" },
-      step(1, "How the table was cleaned", "Every change is listed, and nothing was changed silently."),
+      step(1, "Cleaning", "Every change made to the data is listed below, with the number of values it affected."),
       lines.length
         ? el("ul", { class: "cleaning" }, lines.map((l) => el("li", { text: l.replace(/^- /, "").replace(/^./, (c) => c.toUpperCase()) })))
-        : el("p", { class: "empty", text: "The table was already clean, so nothing needed changing." }),
+        : el("p", { class: "empty", text: "The table contained no defects that required a change." }),
     ),
   );
 
   // 2. Understanding
   if (ov.roles && Object.keys(ov.roles).length)
-    output.append(el("section", { class: "step" }, step(2, "What each column is", "Savant decides how each column should be counted, added, averaged or compared before it draws anything."), rolesBlock(ov.roles)));
+    output.append(el("section", { class: "step" }, step(2, "Column roles", "The role of a column determines whether it is summed, averaged, compared across groups or tracked over time."), rolesBlock(ov.roles)));
 
   // 3. Dashboard
   if (ov.kpis)
@@ -473,7 +473,7 @@ function render(result, label, ms) {
       el(
         "section",
         { class: "step dash" },
-        step(3, "The dashboard", "Headline numbers first, then the charts an analyst would put in front of a team."),
+        step(3, "Dashboard", "Headline measures appear first, followed by the charts selected for this table."),
         el("div", { class: "kpi-row" }, ov.kpis.map(kpiTile)),
         ov.notes && ov.notes.length ? el("p", { class: "note dash-note", text: ov.notes.join(". ") + "." }) : null,
         panels.length ? el("div", { class: "panels" }, panels.map(panelCard)) : null,
@@ -485,15 +485,15 @@ function render(result, label, ms) {
     el(
       "section",
       { class: "step" },
-      step(4, "Looking ahead", "Forecasts are checked against simply repeating the last value, and predictions name what a measure depends on."),
+      step(4, "Forecasts and predictions", "Each forecast is compared with a naive forecast on held-out periods, and each prediction lists the columns its target depends on."),
       ahead.length
         ? el("div", { class: "panels" }, ahead.map(panelCard))
-        : el("p", { class: "empty", text: "This table has no measure that moves over time and nothing worth predicting, so Savant leaves this part out." }),
+        : el("p", { class: "empty", text: "This table has no measure observed over time and no suitable prediction target." }),
     ),
   );
 
   // 5. Verified findings
-  const verify = el("section", { class: "step" }, step(5, "What held up through every check", "Each relationship between columns must be real, large enough to matter and stable on rows it never saw."));
+  const verify = el("section", { class: "step" }, step(5, "Verified relationships", "Each relationship passed false discovery control, an effect size threshold, a leakage screen, holdout confirmation and bootstrap resampling."));
   findingsInto(verify, result);
   output.append(verify);
 
@@ -502,7 +502,8 @@ function render(result, label, ms) {
     activeTile.classList.remove("running");
     activeTile.classList.add("chosen");
   }
-  setStatus(`Done. ${label} took ${secs} seconds.`);
+  tieAll(output);
+  setStatus(`Finished ${label} in ${secs} seconds.`);
   setTimeout(() => output.scrollIntoView({ behavior: "smooth", block: "start" }), 1100);
 }
 
@@ -519,8 +520,8 @@ function verdict(t) {
   const falseText = `${t.false_findings} false finding${t.false_findings === 1 ? "" : "s"}`;
   const summary =
     t.planted === 0
-      ? `Nothing was planted in this table, and Savant reported ${falseText}. Staying quiet is the right answer here.`
-      : `Savant found ${t.found} of the ${t.planted} relationships planted in this table and reported ${falseText}.`;
+      ? `Against the hidden answer key, this table contains no planted relationship, and Savant reported ${falseText}.`
+      : `Against the hidden answer key, Savant found ${t.found} of the ${t.planted} planted relationships and reported ${falseText}.`;
   return el(
     "div",
     { class: `verdict${share < 1 ? " miss" : ""}` },
@@ -528,7 +529,6 @@ function verdict(t) {
     el(
       "div",
       {},
-      el("span", { class: "key", text: "Graded against the hidden answer key" }),
       el("p", { text: summary }),
       t.plants.length
         ? el(
@@ -543,11 +543,11 @@ function verdict(t) {
 
 function findingsInto(box, result) {
   if (result.measures) {
-    box.append(el("p", { class: "note", text: `This is a ${result.layout}, so Savant checked each measure on its own.` }));
+    box.append(el("p", { class: "note", text: `The table is a ${result.layout}, so each measure was tested separately.` }));
     for (const m of result.measures) {
       box.append(el("h4", { class: "measure-name", text: m.measure }));
       if (m.notes.length) box.append(el("p", { class: "note", text: m.notes.join(". ") }));
-      box.append(m.insights.length ? el("div", { class: "insights" }, insightCards(m.insights)) : el("p", { class: "empty", text: "No finding for this measure survived the checks." }));
+      box.append(m.insights.length ? el("div", { class: "insights" }, insightCards(m.insights)) : el("p", { class: "empty", text: "No relationship for this measure passed all five checks." }));
     }
     return;
   }
@@ -557,12 +557,12 @@ function findingsInto(box, result) {
       el("p", {
         class: "empty",
         text: result.confirmed_split
-          ? "No relationship in this table survived the checks, and Savant stays silent instead of guessing."
-          : "This table is too small to hold rows back for a second check, so nothing could be confirmed.",
+          ? "No relationship in this table passed all five checks, so none is reported."
+          : "The table is too small to hold out rows for confirmation, so no relationship could be confirmed.",
       }),
     );
   if (result.leads && result.leads.length)
-    box.append(el("h4", { class: "measure-name", text: "Leads worth a second look" }), el("p", { class: "note", text: result.leads_note }), el("div", { class: "insights" }, insightCards(result.leads, true)));
+    box.append(el("h4", { class: "measure-name", text: "Unconfirmed leads" }), el("p", { class: "note", text: result.leads_note }), el("div", { class: "insights" }, insightCards(result.leads, true)));
 
   const counts = countsFromResult(result);
   if (counts.tests > 0) {
@@ -579,7 +579,7 @@ function findingsInto(box, result) {
       el(
         "details",
         { class: "more" },
-        el("summary", { text: `Where the ${fmt(counts.tests)} tests went` }),
+        el("summary", { text: `Outcome of all ${fmt(counts.tests)} tests` }),
         el(
           "div",
           { class: "body" },
@@ -600,7 +600,7 @@ function findingsInto(box, result) {
       el(
         "details",
         { class: "more" },
-        el("summary", { text: `Every finding that reached the final checks (${result.findings.length})` }),
+        el("summary", { text: `All ${result.findings.length} candidates that reached the final checks` }),
         el(
           "div",
           { class: "body" },
@@ -676,7 +676,7 @@ async function main() {
   initChrome();
   splitWords($("#hero-title"));
   tabs();
-  showStages(EXAMPLE, "An example run on Superstore sales", "Pick a table below and this fills in with yours.");
+  showStages(EXAMPLE, "Example run on the Superstore sales table", "Select a table below to replace this example with your own run.");
   const manifest = await (await fetch("manifest.json")).json();
   $("#build").textContent = `Engine build ${manifest.commit || "local"} from ${manifest.built}`;
 
@@ -741,7 +741,7 @@ async function main() {
       bootLine.style.width = "100%";
       setState("ready");
       setBusy(false);
-      setStatus(`The engine is ready, running Python ${msg.python} in your browser. Pick a table.`);
+      setStatus(`The engine is ready and runs Python ${msg.python} in this browser tab.`);
     } else if (msg.type === "result" && pending && msg.id === pending.id) {
       const label = pending.label;
       pending = null;

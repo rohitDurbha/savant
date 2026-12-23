@@ -44,7 +44,13 @@ export function initChrome() {
     },
     { threshold: 0.18 },
   );
+  document.querySelectorAll(".page-head h1, .section-head h2, .hero h1").forEach(splitWords);
   document.querySelectorAll(".reveal, .viz").forEach((n) => io.observe(n));
+  // Titles outside a revealed section rise as soon as the page is ready.
+  requestAnimationFrame(() =>
+    requestAnimationFrame(() => document.querySelectorAll(".page-head .wi, .hero .wi").forEach((n) => n.classList.add("in"))),
+  );
+  tieAll();
   return io;
 }
 
@@ -85,14 +91,36 @@ export function css(name) {
 }
 
 // Splits a headline into words that rise in one after another, once, on load.
+// Splits a heading into words that rise from a clipping line. The last two words share one
+// span, so a heading never ends on a single word.
 export function splitWords(node) {
-  if (!node) return;
-  const words = node.textContent.trim().split(/\s+/);
-  node.setAttribute("aria-label", node.textContent.trim());
+  if (!node || node.dataset.split) return;
+  const text = node.textContent.trim().replace(/\s+/g, " ");
+  const words = text.split(" ");
+  if (words.length > 2) words.splice(-2, 2, `${words.at(-2)}\u00a0${words.at(-1)}`);
+  node.dataset.split = "1";
+  node.setAttribute("aria-label", text);
   node.replaceChildren(
     ...words.flatMap((w, i) => {
-      const span = el("span", { class: "w", style: `--i:${i}`, "aria-hidden": "true", text: w });
+      const span = el("span", { class: "w", "aria-hidden": "true" }, el("span", { class: "wi", style: `--i:${i}`, text: w }));
       return i < words.length - 1 ? [span, " "] : [span];
     }),
   );
+}
+
+// Joins the last two words of a block with a no-break space, so it never ends on one word.
+export function tieLast(node) {
+  if (!node || node.dataset.split || node.dataset.tied) return;
+  const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
+  let last = null;
+  while (walker.nextNode()) if (walker.currentNode.textContent.trim()) last = walker.currentNode;
+  if (!last) return;
+  const t = last.textContent.replace(/\s+$/, "");
+  const i = t.lastIndexOf(" ");
+  if (i > 0) last.textContent = `${t.slice(0, i)}\u00a0${t.slice(i + 1)}`;
+  node.dataset.tied = "1";
+}
+
+export function tieAll(scope = document) {
+  scope.querySelectorAll("h1, h2, h3, h4, .lede, .section-head p, .page-head > p, .note, figcaption span").forEach(tieLast);
 }

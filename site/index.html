@@ -3,9 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Savant, a data analyst built from scratch</title>
-<meta name="description" content="Savant turns a raw table into a finished analysis. It cleans the data, works out what every column means, builds the dashboard, forecasts and predicts, and keeps only findings that hold up. It runs in your browser.">
-<meta name="theme-color" content="#eef1f5">
+<title>Savant, automated analysis of raw tables</title>
+<meta name="description" content="Savant analyzes a raw table from cleaning to verified findings. It corrects defects, assigns a role to every column, builds a dashboard, forecasts and predicts, and reports only relationships that pass five statistical checks. It runs in the browser.">
+<meta name="theme-color" content="#eef1f5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)">
 <script>
   try {
     var t = localStorage.getItem("savant-theme");
@@ -13,7 +14,7 @@
   document.documentElement.dataset.theme = t || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
 </script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='8' cy='6' r='2.4' fill='%23a6b0be'/%3E%3Ccircle cx='16' cy='9' r='2.4' fill='%23a6b0be'/%3E%3Ccircle cx='24' cy='5' r='2.4' fill='%23a6b0be'/%3E%3Cpath d='M4 16h24' stroke='%2313233a' stroke-width='2.4' stroke-linecap='round' stroke-dasharray='3 3.5'/%3E%3Ccircle cx='16' cy='25' r='4.6' fill='%23d9a21b'/%3E%3C/svg%3E">
-<link rel="preload" href="fonts/GeistSerif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Bagnard.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/Geist.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 <script defer src="vendor/vega.min.js"></script>
@@ -27,7 +28,8 @@
       <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="8" cy="6" r="2.4" fill="var(--drop)"/><circle cx="16" cy="9" r="2.4" fill="var(--drop)"/><circle cx="24" cy="5" r="2.4" fill="var(--drop)"/><path d="M4 16h24" stroke="var(--ink)" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="3 3.5"/><circle cx="16" cy="25" r="4.6" fill="var(--keep)"/></svg>
       Savant
     </a>
-    <nav class="nav" aria-label="Pages">
+    <nav class="nav" aria-label="Pages" data-page="try">
+      <span class="nav-pill" aria-hidden="true"></span>
       <a href="./" aria-current="page">Try it</a>
       <a href="learn.html">Learn</a>
     </nav>
@@ -45,22 +47,22 @@
 <main>
   <section class="wrap hero">
     <div>
-      <h1 id="hero-title">Savant turns a raw table into a finished analysis.</h1>
-      <p class="lede">It cleans the table, works out what every column means and chooses the numbers worth watching. Then it builds the dashboard, looks ahead wherever the data allows and keeps only the findings that survive its checks. Every number comes from code that actually ran, and the whole engine runs inside your browser, so your file never leaves your computer.</p>
+      <h1 id="hero-title">Savant analyzes a raw table from cleaning to verified findings</h1>
+      <p class="lede">Savant profiles the table, corrects defects such as sentinel codes and dates split across columns, and assigns every column a role. It then builds a dashboard, forecasts and predicts where the data allow, and reports a relationship only after it passes five statistical checks. All computation runs in your browser, and the file is never uploaded.</p>
       <div class="engine-pill" aria-live="polite"><span class="led" aria-hidden="true"></span><span class="status" id="status" role="status">Starting the engine in your browser</span></div>
     </div>
     <figure class="run" id="run" aria-labelledby="run-label">
       <figcaption class="run-head">
-        <span id="run-label">An example run on Superstore sales</span>
-        <span id="run-hint">Pick a table below and this fills in with yours.</span>
+        <span id="run-label">Example run on the Superstore sales table</span>
+        <span id="run-hint">Select a table below to replace this example with your own run.</span>
       </figcaption>
       <ol class="stages" id="stages">
-        <li data-stage="clean"><span class="glyph" aria-hidden="true"></span><div><b>Clean</b><span class="what">Dates, codes, blanks and stray rows</span></div><span class="val"></span></li>
-        <li data-stage="understand"><span class="glyph" aria-hidden="true"></span><div><b>Understand</b><span class="what">What each column is and how it adds up</span></div><span class="val"></span></li>
-        <li data-stage="dashboard"><span class="glyph" aria-hidden="true"></span><div><b>Dashboard</b><span class="what">The numbers and charts that matter</span></div><span class="val"></span></li>
-        <li data-stage="forecast"><span class="glyph" aria-hidden="true"></span><div><b>Forecast</b><span class="what">Where a measure is heading next</span></div><span class="val"></span></li>
-        <li data-stage="predict"><span class="glyph" aria-hidden="true"></span><div><b>Predict</b><span class="what">What a key measure depends on</span></div><span class="val"></span></li>
-        <li data-stage="verify"><span class="glyph" aria-hidden="true"></span><div><b>Verify</b><span class="what">Only findings that pass five checks</span></div><span class="val"></span></li>
+        <li data-stage="clean"><span class="glyph" aria-hidden="true"></span><div><b>Clean</b><span class="what">Sentinel codes, blank rows, split dates</span></div><span class="val"></span></li>
+        <li data-stage="understand"><span class="glyph" aria-hidden="true"></span><div><b>Understand</b><span class="what">A role for every column</span></div><span class="val"></span></li>
+        <li data-stage="dashboard"><span class="glyph" aria-hidden="true"></span><div><b>Dashboard</b><span class="what">Headline measures and charts</span></div><span class="val"></span></li>
+        <li data-stage="forecast"><span class="glyph" aria-hidden="true"></span><div><b>Forecast</b><span class="what">Held-out periods against a naive forecast</span></div><span class="val"></span></li>
+        <li data-stage="predict"><span class="glyph" aria-hidden="true"></span><div><b>Predict</b><span class="what">The columns a target depends on</span></div><span class="val"></span></li>
+        <li data-stage="verify"><span class="glyph" aria-hidden="true"></span><div><b>Verify</b><span class="what">Five sequential statistical checks</span></div><span class="val"></span></li>
       </ol>
     </figure>
   </section>
@@ -68,8 +70,8 @@
   <section class="wrap section try" id="pick" aria-labelledby="pick-title">
     <div class="try-head">
       <div>
-        <h2 id="pick-title">Pick a table and watch Savant work through it</h2>
-        <p>Start with the real tables that well-known dashboards were built on, try a public dataset, or bring your own file. The answer key tables hide the truth, so you can see Savant graded against it.</p>
+        <h2 id="pick-title">Choose a table to analyze</h2>
+        <p>The first tab holds real tables from the evaluation benchmark. Public datasets and your own files are also supported. The answer key tables contain planted relationships, so each of those runs is graded against the known truth.</p>
       </div>
       <div class="seg" role="tablist" aria-label="Kind of table">
         <span class="thumb" aria-hidden="true"></span>
@@ -115,10 +117,10 @@
   <section class="wrap">
     <div class="cta-learn">
       <div>
-        <h3>How does Savant decide what to show?</h3>
-        <p>The Learn page explains the engine, the language model that is learning to plan each analysis, and how both are measured on real and generated tables.</p>
+        <h3>Method and evaluation</h3>
+        <p>The Learn page describes the planner, the engine, the six evaluated skills and the results of each landmark experiment.</p>
       </div>
-      <a class="btn" href="learn.html">Read how Savant works</a>
+      <a class="btn" href="learn.html">Read the method</a>
     </div>
   </section>
 </main>

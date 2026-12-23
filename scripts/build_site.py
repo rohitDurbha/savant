@@ -195,6 +195,7 @@ def build(out: Path) -> None:
     (out / "manifest.json").write_text(json.dumps(manifest, indent=1))
     (out / "data" / "progress.json").write_text(json.dumps(progress(results), indent=1))
     (out / "data" / "runs.json").write_text(json.dumps(kaggle_runs(), indent=1))
+    (out / "data" / "landmarks.json").write_text(json.dumps(LANDMARKS, indent=1))
     (out / ".nojekyll").write_text("")
     print(f"built {out} with {wheel} and {len(demos)} demo tables")
 
@@ -395,6 +396,11 @@ def real(results: Path) -> dict:
             )
         out["tables"].append(row)
     return out
+
+
+# The experiments that changed the course of the project, for the Learn page. Each names the
+# problem, the change, the measured result and whether it fixed or broke something.
+LANDMARKS = json.loads((ROOT / "docs" / "landmarks.json").read_text())
 
 
 def kaggle_runs() -> list[dict]:

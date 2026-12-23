@@ -31,11 +31,11 @@ def run_one(page, selector: str, label: str, expect_insights: bool) -> str:
     page.click(selector)
     page.wait_for_function(
         "() => { const s = document.querySelector('#status');"
-        " return s.textContent.startsWith('Done.') || s.classList.contains('error'); }",
+        " return s.textContent.startsWith('Finished') || s.classList.contains('error'); }",
         timeout=RUN_MS,
     )
     status = page.inner_text("#status")
-    if not status.startswith("Done."):
+    if not status.startswith("Finished"):
         raise SystemExit(f"{label}: {status}")
     insights = page.locator("#output .insight").count()
     page.wait_for_timeout(1500)  # let Vega finish drawing
@@ -115,7 +115,7 @@ def main(url: str, shot: str | None) -> None:
             page.wait_for_timeout(500)
             page.click("[data-demo='plant-000']")
             page.wait_for_function(
-                "() => document.querySelector('#status').textContent.startsWith('Done.')",
+                "() => document.querySelector('#status').textContent.startsWith('Finished')",
                 timeout=RUN_MS,
             )
             page.wait_for_timeout(1500)

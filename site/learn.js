@@ -1,5 +1,5 @@
 // The Learn page. Every chart reads data/progress.json, which the build writes from results/.
-import { initChrome, el, ticker } from "./common.js";
+import { initChrome, el, ticker, tieAll } from "./common.js";
 
 const NS = "http://www.w3.org/2000/svg";
 const tip = document.querySelector("#tip");
@@ -60,15 +60,15 @@ function mount(id, build) {
 
 // ---------- at a glance ----------
 
-function glance(p, runs) {
+function glance(p, marks) {
   const box = document.getElementById("glance");
   const e = p.engine;
   const a = p.analyst;
   const items = [
-    [p.real.tables.length, "", "real tables from well-known dashboards, each with a key written by hand", "gold"],
-    [a.base.all.overall * 100, "%", `analyst score of the untrained model on ${a.tables} generated tables, against ${Math.round(a.rules.all.overall * 100)}% for the rules`, ""],
-    [e.phase1.recall * 100, "%", "of planted relationships found by the engine on unseen tables", "gold"],
-    [runs.length, "", "experiments logged on free Kaggle GPUs, failures included", ""],
+    [p.real.tables.length, "", "public tables with hand-written keys, drawn from widely shared dashboards", "gold"],
+    [a.base.all.overall * 100, "%", `overall score of the untrained planner on ${a.tables} generated tables, against ${Math.round(a.rules.all.overall * 100)}% for the rules`, ""],
+    [e.phase1.recall * 100, "%", "of planted relationships recovered by the engine on held-out tables", "gold"],
+    [marks.length, "", "landmark experiments, each recorded with its measured result", ""],
   ];
   for (const [v, suffix, label, cls] of items) {
     const b = el("b", { text: "0" });
@@ -425,34 +425,57 @@ function beams() {
 
 // ---------- log and roadmap ----------
 
-function timeline(runs) {
+function timeline(items) {
   const list = document.getElementById("timeline");
-  for (const r of [...runs].reverse()) {
-    const when = new Date(`${r.date}T12:00:00`).toLocaleDateString(undefined, { month: "short", day: "numeric" });
-    list.append(el("li", { class: r.state }, el("div", { class: "when", text: when }), el("div", { class: "what", text: r.notebook }), el("p", { class: "why", text: r.reason })));
-  }
+  items.forEach((x, i) => {
+    const when = new Date(`${x.date}T12:00:00`).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+    list.append(
+      el(
+        "li",
+        { class: `landmark ${x.outcome}`, style: `--i:${i}` },
+        el("div", { class: "lm-side" }, el("time", { datetime: x.date, text: when }), el("span", { class: "lm-verdict", text: x.verdict })),
+        el(
+          "div",
+          { class: "lm-body" },
+          el("h3", { text: x.title }),
+          el(
+            "dl",
+            {},
+            el("dt", { text: "Problem" }),
+            el("dd", { text: x.issue }),
+            el("dt", { text: "Change" }),
+            el("dd", { text: x.change }),
+            el("dt", { text: "Result" }),
+            el("dd", { text: x.result }),
+          ),
+        ),
+      ),
+    );
+  });
 }
 
 function phases(p, runs) {
   const pending = runs.filter((r) => r.state === "wait").map((r) => r.notebook.split(",")[0]);
-  const nowText = pending.length ? ` Running now on Kaggle, ${pending.join(" and ")}.` : "";
   const a = p.analyst;
+  const named = Math.round((p.latest.named / p.latest.confirmed) * 1000) / 10;
   const items = [
-    ["done", "Done", "The engine", "Cleaning, the five checks, dashboards, forecasts with backtests and predictions, all computed from scratch and able to run inside a browser."],
-    ["done", "Done", "Relationships", `Self-play taught the model to name the relationships the engine confirmed. It names ${Math.round((p.latest.named / p.latest.confirmed) * 1000) / 10}% of them across ${p.latest.tables} held-out tables.`],
-    ["done", "Done", "Benchmarks", `Generated tables with an answer key and thirteen real tables with hand-written keys. The untrained model scores ${pct(a.base.all.overall)} on the generated tables against ${pct(a.rules.all.overall)} for the rules.${nowText}`],
-    ["now", "Next", "Analyst training", "Self-play on whole plans, keeping only the plans that grade well on every skill, until the model clearly beats the rules on both benchmarks."],
-    ["", "Then", "Rewards", "Reinforcement learning that uses the six skill grades as its reward, so better plans are learned directly."],
-    ["", "Later", "On this site", "The trained model writes the plan for every table you try here, in place of the hand-written rules."],
+    ["done", "Engine", "Cleaning, the five statistical checks, dashboards, backtested forecasts and predictions are implemented and run in the browser through Pyodide."],
+    ["done", "Relationship skill", `Two rounds of self-play produced an adapter that names ${named}% of confirmed relationships across ${p.latest.tables} held-out tables, with no false pair on any null table.`],
+    ["done", "Benchmarks", `Sixty generated tables and thirteen public tables are scored on six skills. The untrained planner scores ${pct(a.base.all.overall)} on the generated tables against ${pct(a.rules.all.overall)} for the rules.${pending.length ? ` A run of ${pending.join(" and ")} is in progress on Kaggle.` : ""}`],
+    ["now", "Planner robustness", "The plan schema now accepts compact roles for wide tables and needs no role for dropped columns. These changes are awaiting measurement on the public tables."],
+    ["", "Analyst self-play", "Self-play on complete plans over generated and public-style tables, until the planner exceeds the rules on both benchmarks."],
+    ["", "Reinforcement learning", "Group relative policy optimization with the six skill grades as the reward signal."],
   ];
   const box = document.getElementById("phases");
-  for (const [cls, tag, title, text] of items) box.append(el("div", { class: `phase ${cls}` }, el("span", { class: "tag", text: tag }), el("h3", { text: title }), el("p", { text })));
+  for (const [cls, title, text] of items) box.append(el("div", { class: `phase ${cls}` }, el("h3", {}, el("i", { class: "dot", "aria-hidden": "true" }), title), el("p", { text })));
 }
 
 async function main() {
   beams();
-  const [p, runs] = await Promise.all([fetch("data/progress.json").then((r) => r.json()), fetch("data/runs.json").then((r) => r.json())]);
-  glance(p, runs);
+  const [p, runs, marks] = await Promise.all(
+    ["data/progress.json", "data/runs.json", "data/landmarks.json"].map((u) => fetch(u).then((r) => r.json())),
+  );
+  glance(p, marks);
   const a = p.analyst;
   mount(
     "gen-bench",
@@ -476,8 +499,9 @@ async function main() {
   mount("fresh", fresh(p.fresh));
   mount("loss", loss(p.losses));
   mount("selfplay", selfplay(p.selfplay));
-  timeline(runs);
+  timeline(marks);
   phases(p, runs);
+  tieAll();
   document.body.dataset.learn = "ready";
 }
 
