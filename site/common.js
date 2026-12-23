@@ -46,12 +46,21 @@ export function initChrome() {
   );
   document.querySelectorAll(".page-head h1, .section-head h2, .hero h1").forEach(splitWords);
   document.querySelectorAll(".reveal, .viz").forEach((n) => io.observe(n));
+  document.querySelectorAll(".skills, .checks, .plan-notes, .loop").forEach((n) => stagger(n, io));
   // Titles outside a revealed section rise as soon as the page is ready.
   requestAnimationFrame(() =>
     requestAnimationFrame(() => document.querySelectorAll(".page-head .wi, .hero .wi").forEach((n) => n.classList.add("in"))),
   );
   tieAll();
   return io;
+}
+
+// Marks a list so its items enter one after another, once, when it first comes into view.
+export function stagger(list, io) {
+  if (!list) return;
+  [...list.children].forEach((c, k) => c.style.setProperty("--k", Math.min(k, 8)));
+  list.classList.add("stagger");
+  io.observe(list);
 }
 
 export function el(tag, attrs = {}, ...children) {

@@ -1,5 +1,5 @@
 // The Learn page. Every chart reads data/progress.json, which the build writes from results/.
-import { initChrome, el, ticker, tieAll } from "./common.js";
+import { initChrome, el, ticker, tieAll, stagger } from "./common.js";
 
 const NS = "http://www.w3.org/2000/svg";
 const tip = document.querySelector("#tip");
@@ -68,7 +68,7 @@ function glance(p, marks) {
     [p.real.tables.length, "", "public tables with hand-written keys, drawn from widely shared dashboards", "gold"],
     [a.base.all.overall * 100, "%", `overall score of the untrained planner on ${a.tables} generated tables, against ${Math.round(a.rules.all.overall * 100)}% for the rules`, ""],
     [e.phase1.recall * 100, "%", "of planted relationships recovered by the engine on held-out tables", "gold"],
-    [marks.length, "", "landmark experiments, each recorded with its measured result", ""],
+    [marks.length, "", "experiments in the log, each recorded with its measured result", ""],
   ];
   for (const [v, suffix, label, cls] of items) {
     const b = el("b", { text: "0" });
@@ -425,32 +425,44 @@ function beams() {
 
 // ---------- log and roadmap ----------
 
+// The experiments log, newest first. Each row opens to show what the experiment found.
 function timeline(items) {
   const list = document.getElementById("timeline");
-  items.forEach((x, i) => {
+  [...items].sort((x, y) => (x.date < y.date ? 1 : x.date > y.date ? -1 : 0)).forEach((x, i) => {
     const when = new Date(`${x.date}T12:00:00`).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
-    list.append(
+    const id = `exp-${i}`;
+    const head = el(
+      "button",
+      { class: "exp-head", type: "button", "aria-expanded": "false", "aria-controls": id },
+      el("time", { datetime: x.date, text: when }),
+      el("span", { class: "exp-title", text: x.title }),
+      el("span", { class: "exp-verdict", text: x.verdict }),
+      el("span", { class: "exp-chev", "aria-hidden": "true" }),
+    );
+    const panel = el(
+      "div",
+      { class: "exp-panel", id, role: "region", "aria-label": x.title },
       el(
-        "li",
-        { class: `landmark ${x.outcome}`, style: `--i:${i}` },
-        el("div", { class: "lm-side" }, el("time", { datetime: x.date, text: when }), el("span", { class: "lm-verdict", text: x.verdict })),
+        "div",
+        { class: "exp-inner" },
         el(
-          "div",
-          { class: "lm-body" },
-          el("h3", { text: x.title }),
-          el(
-            "dl",
-            {},
-            el("dt", { text: "Problem" }),
-            el("dd", { text: x.issue }),
-            el("dt", { text: "Change" }),
-            el("dd", { text: x.change }),
-            el("dt", { text: "Result" }),
-            el("dd", { text: x.result }),
-          ),
+          "dl",
+          {},
+          el("div", {}, el("dt", { text: "Problem" }), el("dd", { text: x.issue })),
+          el("div", {}, el("dt", { text: "Change" }), el("dd", { text: x.change })),
+          el("div", {}, el("dt", { text: "Result" }), el("dd", { text: x.result })),
         ),
       ),
     );
+    panel.inert = true;
+    const li = el("li", { class: `landmark exp ${x.outcome}` }, head, panel);
+    head.addEventListener("click", () => {
+      const open = head.getAttribute("aria-expanded") !== "true";
+      head.setAttribute("aria-expanded", String(open));
+      li.classList.toggle("open", open);
+      panel.inert = !open;
+    });
+    list.append(li);
   });
 }
 
@@ -501,6 +513,7 @@ async function main() {
   mount("selfplay", selfplay(p.selfplay));
   timeline(marks);
   phases(p, runs);
+  ["glance", "kpis", "phases", "timeline"].forEach((id) => stagger(document.getElementById(id), io));
   tieAll();
   document.body.dataset.learn = "ready";
 }
