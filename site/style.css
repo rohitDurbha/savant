@@ -86,15 +86,6 @@
 ::view-transition-new(root) {
   animation: none;
 }
-::view-transition-group(nav-pill) {
-  animation-duration: 0.42s;
-  animation-timing-function: cubic-bezier(0.34, 1.32, 0.64, 1);
-}
-::view-transition-old(nav-pill),
-::view-transition-new(nav-pill) {
-  animation: none;
-  mix-blend-mode: normal;
-}
 ::view-transition-old(page) {
   animation: page-out 0.26s cubic-bezier(0.32, 0, 0.67, 0) both;
 }
@@ -242,7 +233,8 @@ input {
   font-weight: 400;
   text-decoration: none;
   color: var(--ink-2);
-  transition: color 0.2s;
+  transition: color 0.24s ease;
+  -webkit-tap-highlight-color: transparent;
 }
 .nav a[aria-current="page"] {
   color: var(--ink);
@@ -258,12 +250,12 @@ input {
   left: 4px;
   width: 84px;
   transform: translateX(0);
-  transition: transform 0.42s cubic-bezier(0.34, 1.32, 0.64, 1);
+  transition: transform 0.34s cubic-bezier(0.32, 0.72, 0, 1);
   border-radius: 999px;
   background: var(--surface);
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12), 0 0 0 1px var(--line);
-  view-transition-name: nav-pill;
   pointer-events: none;
+  will-change: transform;
 }
 .nav a:hover {
   color: var(--ink);

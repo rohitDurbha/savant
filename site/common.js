@@ -28,6 +28,7 @@ export function initChrome() {
       } else setTheme(next);
     });
   }
+  initNav();
   const bar = document.querySelector(".bar");
   const onScroll = () => bar && bar.classList.toggle("scrolled", window.scrollY > 8);
   window.addEventListener("scroll", onScroll, { passive: true });
@@ -53,6 +54,43 @@ export function initChrome() {
   );
   tieAll();
   return io;
+}
+
+// Slides the pill under the chosen page link inside this page, then loads that page.
+// The new page already draws the pill in its resting place, so nothing jumps on arrival.
+function initNav() {
+  const nav = document.querySelector(".nav");
+  if (!nav) return;
+  const home = nav.dataset.page;
+  const links = [...nav.querySelectorAll("a")];
+  const pages = ["try", "learn"];
+  const show = (page) => {
+    nav.dataset.page = page;
+    links.forEach((a, i) => {
+      if (pages[i] === page) a.setAttribute("aria-current", "page");
+      else a.removeAttribute("aria-current");
+    });
+  };
+  let leaving = false;
+  links.forEach((a, i) => {
+    a.addEventListener("click", (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+      e.preventDefault();
+      if (pages[i] === home || leaving) {
+        if (pages[i] === home && !leaving) window.scrollTo({ top: 0, behavior: "smooth" });
+        return;
+      }
+      leaving = true;
+      show(pages[i]);
+      const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      setTimeout(() => location.assign(a.href), reduce ? 0 : 300);
+    });
+  });
+  // Coming back with the browser's back button restores this page's own state.
+  window.addEventListener("pageshow", () => {
+    leaving = false;
+    show(home);
+  });
 }
 
 // Marks a list so its items enter one after another, once, when it first comes into view.
