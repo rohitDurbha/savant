@@ -3,7 +3,9 @@
     python scripts/real_bench.py [--only superstore hotels] [--out results/real-baseline.json]
 
 The gold plans should score close to 1 on every table, which checks the keys and the grader.
-The rules are the baseline a trained model has to beat.
+The rules are the baseline a trained model has to beat. Every mean comes with a 95% interval
+clustered by table, and every pair of planners is compared on the same tasks with a sign-flip
+test over tables (see src/savant/evalstats.py).
 """
 
 from __future__ import annotations
@@ -18,6 +20,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from savant.agrade import SKILLS, grade, summarize  # noqa: E402
 from savant.clean import clean  # noqa: E402
+from savant.evalstats import compare  # noqa: E402
 from savant.plan import execute, rule_plan, validate  # noqa: E402
 from savant.realbench import gold_plan, make_real_suite, rename_plan, spec  # noqa: E402
 
@@ -50,6 +53,7 @@ def main() -> None:
     a = ap.parse_args()
     tasks = make_real_suite(only=a.only)
     report = {"tables": [t.id for t in tasks]}
+    by_planner = {}
     for planner in a.planners:
         grades = []
         for t in tasks:
@@ -59,17 +63,26 @@ def main() -> None:
             print(f"{planner:5} {t.id:22} {cells} {g['seconds']}s", flush=True)
             for e in g["errors"] + g["failed"]:
                 print("      ", e[:160])
+        by_planner[planner] = grades
         report[planner] = {
             "summary": summarize(grades, tasks),
             "per_table": dict(zip([t.id for t in tasks], grades, strict=True)),
         }
+    # Every pair of planners, paired on the same tasks and clustered by table.
+    ids = [t.id for t in tasks]
+    report["compare"] = {
+        f"{x}_minus_{y}": compare(by_planner[x], by_planner[y], ids, SKILLS)
+        for i, x in enumerate(a.planners)
+        for y in a.planners[i + 1 :]
+    }
     Path(a.out).write_text(json.dumps(report, indent=1, default=str))
     for planner in a.planners:
-        print(
-            planner,
-            json.dumps(report[planner]["summary"]["named"]),
-            json.dumps(report[planner]["summary"]["renamed"]),
-        )
+        sm = report[planner]["summary"]
+        ci = sm["ci"]["all"]["overall"]
+        print(planner, "overall", ci["mean"], "95% CI", ci["ci"], "rename gap", sm["rename_gap"])
+    for name, c in report["compare"].items():
+        o = c["overall"]
+        print(name, "overall", o["mean"], "95% CI", o["ci"], "sign-flip p", o["p_sign_flip"])
 
 
 if __name__ == "__main__":

@@ -22,6 +22,7 @@ The relationship skill keeps its own grade in grade.py, on the planted pair tabl
 from __future__ import annotations
 
 from .atasks import AnalystTask
+from .evalstats import cluster_of, mean_ci, rename_gap
 from .forecast import _series, score_against
 
 SKILLS = ("clean", "roles", "dashboard", "forecast", "predict")
@@ -294,15 +295,23 @@ def summarize(grades: list[dict], tasks: list[AnalystTask]) -> dict:
         return round(sum(xs) / len(xs), 4) if xs else None
 
     out = {"tasks": len(grades)}
+    out["ci"] = {}
     for label, keep in (
         ("named", lambda t: not t.id.endswith("-r")),
         ("renamed", lambda t: t.id.endswith("-r")),
         ("all", lambda t: True),
     ):
-        sel = [g for g, t in zip(grades, tasks, strict=True) if keep(t)]
+        pairs = [(g, t) for g, t in zip(grades, tasks, strict=True) if keep(t)]
+        sel = [g for g, _ in pairs]
         out[label] = {s: mean(g[s] for g in sel) for s in (*SKILLS, "overall")} | {
             "tasks": len(sel)
         }
+        # 95% intervals clustered by table, so a named and a renamed copy count as one draw.
+        out["ci"][label] = {
+            s: mean_ci([g[s] for g in sel], [cluster_of(t.id) for _, t in pairs])
+            for s in (*SKILLS, "overall")
+        }
+    out["rename_gap"] = rename_gap(grades, [t.id for t in tasks])
     shapes = sorted({t.shape for t in tasks})
     out["by_shape"] = {
         sh: mean(g["overall"] for g, t in zip(grades, tasks, strict=True) if t.shape == sh)
