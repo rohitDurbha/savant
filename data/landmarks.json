@@ -1,0 +1,119 @@
+[
+ {
+  "date": "2026-11-05",
+  "title": "Engine baseline on held-out tables",
+  "issue": "The statistics engine had been tuned on development tables only, so its accuracy on unseen data was unknown.",
+  "change": "The engine was run once on 50 planted tables and 50 null tables generated from a seed that had never been used for tuning.",
+  "result": "It recovered 88.2% of planted relationships and reported no finding on any of the 50 null tables. Recall on group differences was weakest at 72.2%.",
+  "outcome": "fixed",
+  "verdict": "Baseline established"
+ },
+ {
+  "date": "2026-11-10",
+  "title": "First run on large public tables",
+  "issue": "On 172,796 electric vehicle registrations and 144,053 CDC indicator rows, a rule that merged rare spellings rewrote real values, including 12,501 VIN prefixes and the town Creston to Preston.",
+  "change": "Possible typos are now reported and never changed. Integer codes such as postal codes are no longer tested as quantities, and the planner sees at most fifteen findings to avoid running out of GPU memory.",
+  "result": "The second run changed no value and returned four confirmed findings on the vehicle table, each one a relationship a domain expert would recognize.",
+  "outcome": "fixed",
+  "verdict": "Data corruption removed"
+ },
+ {
+  "date": "2026-11-10",
+  "title": "Supervised fine-tuning on scripted answers",
+  "issue": "The base model failed more than a third of its code steps, and a LoRA adapter trained on scripted conversations was expected to reduce that.",
+  "change": "Two pilots trained adapters on 333 and 606 scripted conversations, the second including deliberately failed first steps followed by corrections.",
+  "result": "Guided recall fell from 0.70 to 0.36 in the first pilot and from 0.82 to 0.28 in the second. The adapters copied the scripts' sentence templates and reproduced the planted mistakes.",
+  "outcome": "broke",
+  "verdict": "Approach abandoned"
+ },
+ {
+  "date": "2026-11-10",
+  "title": "Engine-side fixes for failed code steps",
+  "issue": "The base model in guided mode was the strongest configuration, but its code failed on dates, text columns and stale variables.",
+  "change": "Date columns now reach the model's code as datetimes, and the prompt states that each step starts in a fresh process. Claimed pairs without an engine finding are marked as unconfirmed.",
+  "result": "Failed code steps fell to 33%, recall reached 0.784, and no pair was reported on any null or hard null table.",
+  "outcome": "fixed",
+  "verdict": "False pairs eliminated"
+ },
+ {
+  "date": "2026-11-11",
+  "title": "Self-play, round one",
+  "issue": "Training needed examples of correct behavior that did not come from scripts written by hand.",
+  "change": "The base model answered 2,000 generated tables, and 621 conversations from 462 tables were kept by the filters and used to train a LoRA adapter for two epochs.",
+  "result": "Held-out loss fell from 0.20 to 0.116. The epoch 1.0 checkpoint beat the base model on seen and unseen benchmark tables but missed the gate for confirmed pairs.",
+  "outcome": "fixed",
+  "verdict": "First adapter above baseline"
+ },
+ {
+  "date": "2026-11-12",
+  "title": "Self-play, round two",
+  "issue": "The round one adapter still omitted confirmed relationships on unseen tables.",
+  "change": "Round two sampled from the round one adapter on 2,400 tables and trained a new adapter on 722 conversations from 550 tables.",
+  "result": "The epoch 1.5 checkpoint named 85.1% of confirmed pairs, reported no false pair on any null table and needed the fewest rounds of any model.",
+  "outcome": "fixed",
+  "verdict": "Best relationship adapter"
+ },
+ {
+  "date": "2026-12-09",
+  "title": "Feedback on omitted relationships",
+  "issue": "The round two adapter left out some relationships that the engine had already confirmed.",
+  "change": "When an answer omits confirmed pairs, the engine now replies with the list of omitted pairs and asks the model to revise.",
+  "result": "Confirmed pairs named rose from 97 of 114 to 111 of 114, or 97.4%, with no false pair on any null table. The base model with the same feedback rose only from 91 to 93.",
+  "outcome": "fixed",
+  "verdict": "Gate nearly met"
+ },
+ {
+  "date": "2026-12-13",
+  "title": "Self-play, round three",
+  "issue": "The seen benchmark group remained at 95.7% of confirmed pairs, just under the 97% target.",
+  "change": "Round three sampled 600 new tables with the feedback active and trained an adapter on 607 conversations.",
+  "result": "The adapter named 105 of 114 confirmed pairs against 111 for round two. Every checkpoint scored perfectly on the development set, which could no longer separate them.",
+  "outcome": "broke",
+  "verdict": "Regression, round two kept"
+ },
+ {
+  "date": "2026-12-13",
+  "title": "Untrained model as a full analyst",
+  "issue": "In the first attempts the model wrote no valid plan. Of its 89 code steps, 53 were the word python copied from the prompt, and 19 read a file that does not exist.",
+  "change": "The instructions now contain one complete example plan, code is cleaned before execution, and the validator returns specific corrections.",
+  "result": "The model wrote a valid plan for 59 of 60 generated tables with no failed code step and scored 0.58 overall against 0.52 for the rules.",
+  "outcome": "fixed",
+  "verdict": "Valid plans established"
+ },
+ {
+  "date": "2026-12-13",
+  "title": "Benchmark of thirteen public tables",
+  "issue": "Every score so far came from generated tables, which share the habits of their generator.",
+  "change": "Thirteen public tables behind widely shared dashboards were pinned by commit and given hand-written keys and gold plans. The plan schema gained steps for date assembly, flags, ranges and derived measures.",
+  "result": "Gold plans scored 0.95 and the rules 0.53. Building the benchmark exposed and fixed eight engine bugs, including unreadable AM and PM timestamps and a crash on count forecasts.",
+  "outcome": "fixed",
+  "verdict": "Eight engine bugs fixed"
+ },
+ {
+  "date": "2026-12-14",
+  "title": "Untrained model on the public tables",
+  "issue": "The model had not yet been measured on real tables.",
+  "change": "The model planned all 26 public tasks, named and renamed, with the same instructions as on generated tables.",
+  "result": "It scored 0.25 against 0.53 for the rules, and only 54% of its plans were valid. Plans were truncated on wide tables, omitted roles for dropped columns and used roles outside the schema.",
+  "outcome": "broke",
+  "verdict": "Failure modes identified"
+ },
+ {
+  "date": "2026-12-20",
+  "title": "Damped trend and Holt-Winters forecasting",
+  "issue": "The engine's forecaster did not outperform a naive forecast on five of the thirteen public tables.",
+  "change": "Two methods were added, a damped linear trend and additive Holt-Winters smoothing, each selected by backtest on the history.",
+  "result": "The gold forecast score rose from 0.74 to 0.77, and the CO2 table rose from 0.50 to 0.89. Four tables remain at the naive level.",
+  "outcome": "fixed",
+  "verdict": "Forecasting improved"
+ },
+ {
+  "date": "2026-12-25",
+  "title": "Intervals clustered by table on both benches",
+  "issue": "Every bench score was a bare mean, so nobody could tell a real gain from noise across only thirteen real tables.",
+  "change": "Each score now carries a 95% interval clustered by table, and two planners are compared with an exact sign-flip test over tables.",
+  "result": "The rules score 0.53 [0.42, 0.64] on real tables. The untrained model trails them by 0.28 [0.07, 0.48], and it scores 0.18 [0.02, 0.34] higher when column names are real than when they are renamed.",
+  "outcome": "fixed",
+  "verdict": "Measurement made honest"
+ }
+]
