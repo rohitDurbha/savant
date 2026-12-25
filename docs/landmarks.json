@@ -106,5 +106,14 @@
   "result": "The gold forecast score rose from 0.74 to 0.77, and the CO2 table rose from 0.50 to 0.89. Four tables remain at the naive level.",
   "outcome": "fixed",
   "verdict": "Forecasting improved"
+ },
+ {
+  "date": "2026-12-25",
+  "title": "Intervals clustered by table on both benches",
+  "issue": "Every bench score was a bare mean, so nobody could tell a real gain from noise across only thirteen real tables.",
+  "change": "Each score now carries a 95% interval clustered by table, and two planners are compared with an exact sign-flip test over tables.",
+  "result": "The rules score 0.53 [0.42, 0.64] on real tables. The untrained model trails them by 0.28 [0.07, 0.48], and it scores 0.18 [0.02, 0.34] higher when column names are real than when they are renamed.",
+  "outcome": "fixed",
+  "verdict": "Measurement made honest"
  }
 ]

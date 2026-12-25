@@ -22,7 +22,7 @@ The model answers in analyst mode (`savant/analyst.py`). It sees the data card a
 
 The analyst tasks (`savant/atasks.py`) are raw tables in three shapes, which are an event log of orders, a regular daily series and a panel of stores tracked month by month. Each one carries the truth about its columns, planted damage, a planted season, trend and leading group, three months of real future values held back for the forecast, and a column that can be predicted. About half of the tables have their columns renamed to col_1, col_2 and so on, so a planner has to read the values and cannot lean on names.
 
-The bench is 60 tables from seed 20261212, 20 of each shape, and it is never used to choose a setting. Self-play uses development tables from seed 7,000,000 upward.
+The bench is 60 tables from seed 20261212, 20 of each shape, and it is never used to choose a setting. Self-play uses development tables from seed 7,000,000 upward. Because every evaluation since December 12 has read it, it now counts as a development bench. Seed 20261225 is reserved as the frozen generated test bench, has never been generated, and is read only to confirm a decision already made.
 
 ## Baseline from the built-in rules
 
@@ -33,6 +33,8 @@ The dashboard on the website is built by hand-written rules today. They are grad
 | Real column names, 31 tables | 0.69 | 0.92 | 0.77 | 0.48 | 0.19 | 0.61 |
 | Renamed columns, 29 tables | 0.48 | 0.75 | 0.47 | 0.08 | 0.29 | 0.41 |
 | All 60 tables | 0.59 | 0.84 | 0.63 | 0.29 | 0.24 | 0.52 |
+
+Since December 25 every summary also carries 95% intervals clustered by table (`savant/evalstats.py`). With the December 20 forecaster the rules score 0.52 [0.47, 0.57] overall on all 60 generated tables and 0.53 [0.42, 0.64] on the 13 real tables, and gold plans score 0.95 [0.93, 0.98] on the real tables. The method, every skill with its interval and the reanalysis of the December 14 base model are in `docs/experiments/R1.md`.
 
 The rules lose a third of their score once the names are gone, and they do worst on the order log at 0.37 overall, where they lead with the unit price over the revenue. These are the gaps the model is trained to close.
 
@@ -460,7 +462,7 @@ A review of recent work on self-training, reinforcement learning for small model
 
 | Item | Work | Compute | Gate |
 | --- | --- | --- | --- |
-| R1 | Table-clustered bootstrap intervals and paired tests (McNemar for pass or fail items, paired bootstrap for skill scores) in `agrade.summarize`, `scripts/real_bench.py` and notebook 09, plus the named minus renamed gap as a contamination signal | CPU | Rules and gold baselines on both benches are reported with intervals |
+| R1 (done 2026-12-25) | Table-clustered bootstrap intervals and paired tests (McNemar for pass or fail items, paired bootstrap for skill scores) in `agrade.summarize`, `scripts/real_bench.py` and notebook 09, plus the named minus renamed gap as a contamination signal | CPU | Rules and gold baselines on both benches are reported with intervals |
 | R2 | Grow `realbench.py` to at least 40 pinned tables, then 60 to 100, split into development and frozen test by source, with a 2026 stratum and two annotators on ten tables | CPU, several sessions | At least 40 tables, Cohen's kappa reported, gold plans at least 0.9 on development |
 | R3 | `plan_schema(df)` with column names, roles, fixes and operations as enums, passed to vLLM structured outputs with the XGrammar backend, and a larger answer cap for wide tables | About 2 GPU hours | At least 95% valid plans on real tables, with no skill lower where plans were already valid |
 | R4 | Split the plan into short calls for roles, cleaning, metrics and panels, then forecast and prediction, each with a short rationale field before the constrained fields | About 2 GPU hours | A paired gain over R3 with an interval above zero, or a recorded null result |

@@ -3,20 +3,280 @@
  "bench_seed": 20261212,
  "summary": {
   "tasks": 60,
+  "ci": {
+   "named": {
+    "clean": {
+     "mean": 0.6935,
+     "n": 31,
+     "clusters": 31,
+     "se": 0.0721,
+     "ci": [
+      0.5462,
+      0.8409
+     ],
+     "ci_boot": [
+      0.5484,
+      0.8226
+     ]
+    },
+    "roles": {
+     "mean": 0.9194,
+     "n": 31,
+     "clusters": 31,
+     "se": 0.0085,
+     "ci": [
+      0.9021,
+      0.9367
+     ],
+     "ci_boot": [
+      0.9037,
+      0.936
+     ]
+    },
+    "dashboard": {
+     "mean": 0.7726,
+     "n": 31,
+     "clusters": 31,
+     "se": 0.0402,
+     "ci": [
+      0.6904,
+      0.8547
+     ],
+     "ci_boot": [
+      0.6935,
+      0.85
+     ]
+    },
+    "forecast": {
+     "mean": 0.4914,
+     "n": 31,
+     "clusters": 31,
+     "se": 0.0775,
+     "ci": [
+      0.3331,
+      0.6496
+     ],
+     "ci_boot": [
+      0.3451,
+      0.6418
+     ]
+    },
+    "predict": {
+     "mean": 0.1935,
+     "n": 31,
+     "clusters": 31,
+     "se": 0.0445,
+     "ci": [
+      0.1027,
+      0.2844
+     ],
+     "ci_boot": [
+      0.1129,
+      0.2742
+     ]
+    },
+    "overall": {
+     "mean": 0.6141,
+     "n": 31,
+     "clusters": 31,
+     "se": 0.0272,
+     "ci": [
+      0.5585,
+      0.6697
+     ],
+     "ci_boot": [
+      0.5603,
+      0.6661
+     ]
+    }
+   },
+   "renamed": {
+    "clean": {
+     "mean": 0.4828,
+     "n": 29,
+     "clusters": 29,
+     "se": 0.0841,
+     "ci": [
+      0.3105,
+      0.655
+     ],
+     "ci_boot": [
+      0.3103,
+      0.6379
+     ]
+    },
+    "roles": {
+     "mean": 0.746,
+     "n": 29,
+     "clusters": 29,
+     "se": 0.0182,
+     "ci": [
+      0.7088,
+      0.7832
+     ],
+     "ci_boot": [
+      0.7127,
+      0.7816
+     ]
+    },
+    "dashboard": {
+     "mean": 0.4678,
+     "n": 29,
+     "clusters": 29,
+     "se": 0.0521,
+     "ci": [
+      0.3612,
+      0.5745
+     ],
+     "ci_boot": [
+      0.3721,
+      0.567
+     ]
+    },
+    "forecast": {
+     "mean": 0.083,
+     "n": 29,
+     "clusters": 29,
+     "se": 0.0471,
+     "ci": [
+      -0.0134,
+      0.1794
+     ],
+     "ci_boot": [
+      0.0007,
+      0.1806
+     ]
+    },
+    "predict": {
+     "mean": 0.2931,
+     "n": 29,
+     "clusters": 29,
+     "se": 0.0766,
+     "ci": [
+      0.1363,
+      0.4499
+     ],
+     "ci_boot": [
+      0.1552,
+      0.4483
+     ]
+    },
+    "overall": {
+     "mean": 0.4145,
+     "n": 29,
+     "clusters": 29,
+     "se": 0.0308,
+     "ci": [
+      0.3514,
+      0.4777
+     ],
+     "ci_boot": [
+      0.3542,
+      0.4732
+     ]
+    }
+   },
+   "all": {
+    "clean": {
+     "mean": 0.5917,
+     "n": 60,
+     "clusters": 60,
+     "se": 0.0564,
+     "ci": [
+      0.4789,
+      0.7044
+     ],
+     "ci_boot": [
+      0.4833,
+      0.7
+     ]
+    },
+    "roles": {
+     "mean": 0.8356,
+     "n": 60,
+     "clusters": 60,
+     "se": 0.0149,
+     "ci": [
+      0.8058,
+      0.8654
+     ],
+     "ci_boot": [
+      0.8058,
+      0.865
+     ]
+    },
+    "dashboard": {
+     "mean": 0.6253,
+     "n": 60,
+     "clusters": 60,
+     "se": 0.0379,
+     "ci": [
+      0.5493,
+      0.7012
+     ],
+     "ci_boot": [
+      0.5524,
+      0.6978
+     ]
+    },
+    "forecast": {
+     "mean": 0.294,
+     "n": 60,
+     "clusters": 60,
+     "se": 0.0528,
+     "ci": [
+      0.1883,
+      0.3997
+     ],
+     "ci_boot": [
+      0.1963,
+      0.3995
+     ]
+    },
+    "predict": {
+     "mean": 0.2417,
+     "n": 60,
+     "clusters": 60,
+     "se": 0.0437,
+     "ci": [
+      0.1543,
+      0.329
+     ],
+     "ci_boot": [
+      0.1583,
+      0.325
+     ]
+    },
+    "overall": {
+     "mean": 0.5176,
+     "n": 60,
+     "clusters": 60,
+     "se": 0.0241,
+     "ci": [
+      0.4694,
+      0.5659
+     ],
+     "ci_boot": [
+      0.4704,
+      0.565
+     ]
+    }
+   }
+  },
   "named": {
    "clean": 0.6935,
    "roles": 0.9194,
    "dashboard": 0.7726,
-   "forecast": 0.4809,
+   "forecast": 0.4914,
    "predict": 0.1935,
-   "overall": 0.612,
+   "overall": 0.6141,
    "tasks": 31
   },
   "renamed": {
    "clean": 0.4828,
    "roles": 0.746,
    "dashboard": 0.4678,
-   "forecast": 0.0831,
+   "forecast": 0.083,
    "predict": 0.2931,
    "overall": 0.4145,
    "tasks": 29
@@ -25,15 +285,26 @@
    "clean": 0.5917,
    "roles": 0.8356,
    "dashboard": 0.6253,
-   "forecast": 0.2886,
+   "forecast": 0.294,
    "predict": 0.2417,
-   "overall": 0.5165,
+   "overall": 0.5176,
    "tasks": 60
   },
+  "rename_gap": {
+   "paired": false,
+   "gap": 0.1995,
+   "ci": [
+    0.1172,
+    0.2819
+   ],
+   "p_welch": 1e-05,
+   "named": 31,
+   "renamed": 29
+  },
   "by_shape": {
-   "daily": 0.6565,
+   "daily": 0.6575,
    "orders": 0.3665,
-   "panel": 0.5266
+   "panel": 0.5289
   }
  },
  "per_task": [
@@ -97,9 +368,9 @@
    "clean": 0.5,
    "roles": 0.9167,
    "dashboard": 0.75,
-   "forecast": 0.364,
+   "forecast": 0.518,
    "predict": 0.5,
-   "overall": 0.6061,
+   "overall": 0.6369,
    "valid": true,
    "errors": []
   },
@@ -251,9 +522,9 @@
    "clean": 0.5,
    "roles": 0.9,
    "dashboard": 1.0,
-   "forecast": 0.885,
+   "forecast": 0.972,
    "predict": 0.0,
-   "overall": 0.657,
+   "overall": 0.6744,
    "valid": true,
    "errors": []
   },
@@ -328,9 +599,9 @@
    "clean": 0.0,
    "roles": 0.6667,
    "dashboard": 0.75,
-   "forecast": 0.001,
+   "forecast": 0.0,
    "predict": 0.5,
-   "overall": 0.3835,
+   "overall": 0.3833,
    "valid": true,
    "errors": []
   },
@@ -383,9 +654,9 @@
    "clean": 1.0,
    "roles": 0.9,
    "dashboard": 1.0,
-   "forecast": 0.975,
+   "forecast": 0.973,
    "predict": 0.0,
-   "overall": 0.775,
+   "overall": 0.7746,
    "valid": true,
    "errors": []
   },
@@ -460,9 +731,9 @@
    "clean": 0.5,
    "roles": 0.6667,
    "dashboard": 0.75,
-   "forecast": 0.021,
+   "forecast": 0.0205,
    "predict": 0.5,
-   "overall": 0.4875,
+   "overall": 0.4874,
    "valid": true,
    "errors": []
   },
@@ -515,9 +786,9 @@
    "clean": 1.0,
    "roles": 0.9,
    "dashboard": 1.0,
-   "forecast": 0.917,
+   "forecast": 0.932,
    "predict": 0.0,
-   "overall": 0.7634,
+   "overall": 0.7664,
    "valid": true,
    "errors": []
   },
@@ -526,9 +797,9 @@
    "clean": 1.0,
    "roles": 0.8333,
    "dashboard": 0.75,
-   "forecast": 0.015,
+   "forecast": 0.0165,
    "predict": 0.5,
-   "overall": 0.6197,
+   "overall": 0.62,
    "valid": true,
    "errors": []
   },
@@ -559,9 +830,9 @@
    "clean": 0.0,
    "roles": 0.9167,
    "dashboard": 0.75,
-   "forecast": 0.254,
+   "forecast": 0.337,
    "predict": 0.5,
-   "overall": 0.4841,
+   "overall": 0.5007,
    "valid": true,
    "errors": []
   },
@@ -625,9 +896,9 @@
    "clean": 1.0,
    "roles": 0.9167,
    "dashboard": 0.75,
-   "forecast": 0.928,
+   "forecast": 0.915,
    "predict": 0.5,
-   "overall": 0.8189,
+   "overall": 0.8163,
    "valid": true,
    "errors": []
   },

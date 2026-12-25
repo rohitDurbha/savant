@@ -22,7 +22,7 @@ The `pages` workflow builds the site, checks it in headless Chromium before publ
 3. Done on 2026-12-13. Round three of self-play regressed, naming 105 of 114 confirmed pairs against 111 for round two, so round two stays the best adapter. Relationship conversations will be mixed into analyst self-play. Results in `results/eval-06.json`.
 4. Done on 2026-12-20. Forecast engine improved with two exponential smoothing methods: Holt's damped trend for non-seasonal data and Holt-Winters additive for seasonal data. Both use grid-searched smoothing parameters and compete on backtest MAE. Average real-table forecast score rose from 0.6298 to 0.6728, with owid_co2 jumping from 0.50 to 0.89. Tables stuck at 0.50 (no skill) dropped from five to four. No existing table regressed. The four remaining tables (superstore, netflix, global_temp, sp500) resist improvement because their holdout periods contain structural breaks, holiday effects or random-walk behavior that backtesting cannot anticipate.
 5. Research roadmap items R1 to R12 in `docs/PLAN.md`, worked in order with a gate fixed for each.
-   - [ ] R1 intervals and paired tests on both benches
+   - [x] R1 intervals and paired tests on both benches, done on 2026-12-25. Rules score 0.53 [0.42, 0.64] on real tables, and the December 14 base model trails them by 0.28 [0.07, 0.48] with a sign-flip p of 0.016. Details are in `docs/experiments/R1.md`.
    - [ ] R2 a real bench of at least 40 tables with a frozen test split
    - [ ] R3 grammar-constrained plans
    - [ ] R4 plans split into short calls with a rationale field
