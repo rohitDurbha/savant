@@ -199,3 +199,31 @@ def test_bikeshare_gold_plan_runs_and_holds_back_the_last_quarter():
     assert validate(plan, cleaned) == []
     r = execute(plan, t.table, cleaned=cleaned)
     assert not r["failed"] and r["forecasts"]
+
+
+def test_dev_and_test_never_share_a_publisher():
+    from savant.realbench import V1, split_for
+
+    assert len({s.id for s in SPECS}) == len(SPECS)
+    dev = {s.group for s in SPECS if s.split == "dev"}
+    test = {s.group for s in SPECS if s.split == "test"}
+    assert all(s.group for s in SPECS) and not dev & test
+    for s in SPECS:
+        # The first thirteen tables were read many times, so they stay dev whatever the hash.
+        assert s.split == ("dev" if s.id in V1 else split_for(s.group)), s.id
+
+
+def test_fresh_tables_carry_their_publication_date():
+    from savant.realbench import FRESH, V1
+
+    for s in SPECS:
+        if s.id not in V1:
+            assert s.published is not None, s.id
+    assert sum(s.published is not None and s.published >= FRESH for s in SPECS) >= 5
+
+
+def test_suite_refuses_an_unknown_split():
+    from savant.realbench import make_real_suite
+
+    with pytest.raises(ValueError):
+        make_real_suite(split="holdout")

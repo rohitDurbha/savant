@@ -57,6 +57,9 @@ class Spec:
     predict: list[str] = field(default_factory=list)
     gold: dict = field(default_factory=dict)
     keep: list[str] | None = None  # a column subset, for very wide tables
+    group: str = ""  # the original publisher, so dev and test never share a source
+    published: date | None = None  # when this exact table first appeared in public
+    split: str = "dev"  # dev, or test, which is read only to confirm a decision
 
 
 def _m(op: str, a: str, b: str) -> str:
@@ -874,6 +877,328 @@ SPECS: list[Spec] = [
 ]
 
 
+# The thirteen tables of the first bench and their original publishers. Every one of them
+# was read many times while the keys, prompts and forecaster were built, so all are dev.
+V1 = {
+    "superstore": "tableau-superstore",
+    "hotels": "antonio-hotel-bookings",
+    "telco": "ibm",
+    "hr_attrition": "ibm",
+    "netflix": "netflix-shivam-bansal",
+    "spotify": "spotify-spotifyr",
+    "chocolate": "flavors-of-cacao",
+    "fremont": "seattle-dot",
+    "bikeshare": "capital-bikeshare",
+    "walmart": "walmart-kaggle",
+    "global_temp": "nasa-noaa",
+    "sp500": "shiller",
+    "owid_co2": "owid",
+}
+for _s in SPECS:
+    _s.group = V1[_s.id]
+
+TT = "rfordatascience/tidytuesday"
+TT_2026 = "8383fa7db0259757228a67dbe7847a4df3fc64ad"  # tidytuesday main on 2026-12-26
+FRESH = date(2026, 1, 1)  # published after Qwen3-4B-Instruct-2507 was released in July 2025
+
+
+def split_for(group: str) -> str:
+    """The split a new source falls in, fixed by a hash of its publisher before any key is read.
+
+    About two sources in five go to test. A source never spans both splits, so a test table
+    never shares a publisher, a column scheme or a quirk with any dev table.
+    """
+    return "test" if int(hashlib.sha256(group.encode()).hexdigest()[:8], 16) % 5 < 2 else "dev"
+
+
+SPECS += [
+    Spec(
+        "repairs",
+        "events",
+        Source(
+            TT,
+            TT_2026,
+            "data/2026/2026-04-07/repairs.csv",
+            "87cb126f2ba5e68938ce66fe95775bf15c69a50958c41ded19d3946d9a5f94b8",
+        ),
+        "Repair Monitor dashboards of repair cafes worldwide (repairs over time, the share "
+        "repaired, product categories, countries and the most repaired kinds of product)",
+        roles={
+            "repair_id": "id|entity|drop",
+            "repair_date": "time",
+            "repair_cafe_number": "id|entity|group|drop",
+            "repair_cafe_name": "entity|group",
+            "country": "group",
+            "kind_of_product": "entity|group|text",
+            "category": "group",
+            "brand": "entity|group|text",
+            "estimated_year_of_production": "measure_level|group|drop",
+            "repaired": "measure_level|group",
+            "repairability": "measure_level",
+        },
+        damage=[
+            # Repaired is yes, half or no, and the repair rate needs it as a flag.
+            {"kind": "flag", "column": "repaired"},
+            # 33 repair ids appear twice with different details, so removing them is a choice.
+            {"kind": "dedupe", "column": None, "optional": True},
+            {
+                "kind": "drop_column",
+                "column": ["repair_id", "repair_cafe_number"],
+                "optional": True,
+            },
+        ],
+        story={
+            "key_measure": ["repaired", "rows"],
+            "season": ["rows"],
+            "trend": ["rows", "repaired"],
+            "top_group": ["category", "country", "kind_of_product", "repair_cafe_name"],
+        },
+        forecast={
+            "measures": ["rows"],
+            "agg": "count",
+            "grains": ["month"],
+            "split": ("repair_date", "%Y-%m-%d"),
+            "cutoff": date(2025, 10, 1),
+        },
+        predict=["repaired", "repairability"],
+        gold={
+            "clean": [{"fix": "flag", "column": "repaired", "value": "yes"}],
+            "headline": ["repaired", "repairability"],
+            "panels": [
+                {"type": "trend", "measure": None, "grain": "month"},
+                {"type": "season", "measure": None},
+                {"type": "compare", "group": "category", "measure": "repaired"},
+                {"type": "top", "group": "kind_of_product", "measure": None},
+                {"type": "compare", "group": "country", "measure": "repaired"},
+                {"type": "top", "group": "repair_cafe_name", "measure": None},
+                {"type": "distribution", "measure": "repairability"},
+            ],
+            "forecast": [{"measure": None, "agg": "count", "grain": "month", "horizon": 3}],
+            "predict": [{"target": "repaired"}],
+        },
+        group="repair-monitor",
+        published=date(2026, 4, 7),
+        split="test",
+    ),
+    Spec(
+        "ikea",
+        "records",
+        Source(
+            TT,
+            TT_2026,
+            "data/2026/2026-10-27/ikea_seating.csv",
+            "381643d92b2ee2d759120eb1b6115a7baeb2461893fa255b7a3cc8228f334833",
+        ),
+        "IKEA sofa and armchair price comparisons across markets (price in US dollars by "
+        "country and category, the most listed ranges and the spread of prices)",
+        roles={
+            "country": "group",
+            "language": "group|drop",
+            "category": "group",
+            "product_name": "entity|group",
+            "name": "entity|group|drop",
+            "product_type": "group|text|entity",
+            "item_no": "id|entity",
+            # Prices in 35 local currencies cannot be compared, so price_usd is the measure.
+            "price": "measure_level|drop",
+            "price_usd": "measure_level",
+            "currency": "group|drop",
+            "variants": "measure_level|measure_sum",
+            "url": "text|id|drop",
+        },
+        damage=[
+            {
+                "kind": "drop_column",
+                "column": ["price", "url", "language", "name", "currency"],
+                "optional": True,
+            },
+        ],
+        story={
+            "key_measure": ["price_usd"],
+            "top_group": ["country", "category", "product_name"],
+        },
+        predict=["price_usd"],
+        gold={
+            "clean": [
+                {"fix": "drop_column", "column": "price"},
+                {"fix": "drop_column", "column": "url"},
+            ],
+            "headline": ["price_usd", "variants"],
+            "panels": [
+                {"type": "compare", "group": "country", "measure": "price_usd"},
+                {"type": "compare", "group": "category", "measure": "price_usd"},
+                {"type": "top", "group": "product_name", "measure": None},
+                {"type": "compare", "group": "product_name", "measure": "price_usd"},
+                {"type": "top", "group": "country", "measure": None},
+                {"type": "distribution", "measure": "price_usd"},
+            ],
+            "predict": [{"target": "price_usd"}],
+        },
+        group="ikea",
+        published=date(2026, 10, 27),
+        split="test",
+    ),
+    Spec(
+        "majors",
+        "records",
+        Source(
+            TT,
+            TT_2026,
+            "data/2026/2026-10-20/ai_salary_majors.csv",
+            "710124272594e7f3a9a09943e753be00b06692c3e7cf7bd2ebcf54c2f69abe2d",
+        ),
+        "College major salary and AI exposure dashboards built on the College Scorecard "
+        "(starting and four year salary by field, AI exposure against pay, salary growth)",
+        roles={
+            "cip4": "id|entity",
+            "field_of_study": "entity|text",
+            "broad_field": "group",
+            "broad_field_short": "group|drop",
+            "median_starting_salary": "measure_level",
+            "median_salary_4yr": "measure_level",
+            "ai_exposure": "measure_level",
+            "ai_exposure_percentile": "measure_level|drop",
+            "ai_exposure_language": "measure_level",
+            "ai_exposure_image": "measure_level",
+            "n_occupations": "measure_level|measure_sum",
+            "n_institutions": "measure_level|measure_sum",
+            "n_graduates": "measure_sum|measure_level",
+        },
+        damage=[
+            {
+                "kind": "drop_column",
+                "column": ["broad_field_short", "ai_exposure_percentile"],
+                "optional": True,
+            },
+        ],
+        story={
+            "key_measure": ["median_starting_salary", "median_salary_4yr"],
+            "top_group": ["broad_field", "broad_field_short"],
+            "derived": [_m("ratio", "median_salary_4yr", "median_starting_salary")],
+        },
+        # 285 majors is under the engine's floor for held-out drivers, so it would refuse any
+        # target, and the key asks for none.
+        predict=[],
+        gold={
+            "clean": [],
+            "derive": [
+                {
+                    "name": "salary_growth",
+                    "op": "ratio",
+                    "columns": ["median_salary_4yr", "median_starting_salary"],
+                }
+            ],
+            "headline": ["median_starting_salary", "median_salary_4yr", "ai_exposure"],
+            "panels": [
+                {"type": "compare", "group": "broad_field", "measure": "median_starting_salary"},
+                {"type": "compare", "group": "broad_field", "measure": "ai_exposure"},
+                {"type": "compare", "group": "broad_field", "measure": "salary_growth"},
+                {"type": "top", "group": "field_of_study", "measure": "median_starting_salary"},
+                {"type": "distribution", "measure": "median_starting_salary"},
+                {"type": "distribution", "measure": "ai_exposure"},
+            ],
+        },
+        group="college-scorecard",
+        published=date(2026, 10, 20),
+        split="test",
+    ),
+    Spec(
+        "treasure",
+        "panel",
+        Source(
+            TT,
+            TT_2026,
+            "data/2026/2026-12-22/treasure.csv",
+            "6461fb73bbba17664c67d3999ef25f5404dcd0f2e3f2b98f1aba6f26b5b582a7",
+        ),
+        "UK Treasure Act annual report charts (reported finds per year, the leading counties "
+        "and the split between England, Wales and Northern Ireland)",
+        roles={
+            "Area": "group|entity",
+            "Country": "group",
+            "Year": "time|group",
+            "n": "measure_sum",
+        },
+        story={
+            "key_measure": ["n"],
+            "trend": ["n"],
+            "top_group": ["Area", "Country"],
+        },
+        forecast={
+            "measures": ["n"],
+            "agg": "sum",
+            "grains": ["year"],
+            "split": ("Year", "year"),
+            "cutoff": date(2023, 1, 1),
+        },
+        gold={
+            "clean": [],
+            "headline": ["n"],
+            "panels": [
+                {"type": "trend", "measure": "n", "grain": "year"},
+                {"type": "top", "group": "Area", "measure": "n"},
+                {"type": "compare", "group": "Country", "measure": "n"},
+                {"type": "series", "group": "Country", "measure": "n"},
+                {"type": "distribution", "measure": "n"},
+            ],
+            "forecast": [{"measure": "n", "agg": "sum", "grain": "year", "horizon": 3}],
+        },
+        group="uk-dcms-treasure",
+        published=date(2026, 12, 22),
+        split="dev",
+    ),
+    Spec(
+        "istat_food",
+        "yearly",
+        Source(
+            TT,
+            TT_2026,
+            "data/2026/2026-05-05/food_beverages.csv",
+            "d26aa2f75f9811a24adc622c84067be9c51bee9bccc347e10349750fd9f25cc5",
+        ),
+        "ISTAT historical series charts of Italian food and drink production (sugar, beer, "
+        "alcohol and seed oil output by year, each in its own unit)",
+        roles={
+            "Year": "time",
+            "Sugar": "measure_sum",
+            "Glucose": "measure_sum",
+            "Coffee_substitute": "measure_sum",
+            "Seed_oil": "measure_sum",
+            "Ethyl_alcohol_1": "measure_sum",
+            "Ethyl_alcohol_2": "measure_sum",
+            "Beer": "measure_sum",
+        },
+        story={
+            # The columns are in tons, quintals and hectolitres, so none is the one total.
+            "key_measure": ["Sugar", "Beer", "Ethyl_alcohol_1", "Seed_oil"],
+            "trend": ["Sugar", "Beer", "Ethyl_alcohol_1", "Ethyl_alcohol_2", "Seed_oil"],
+        },
+        forecast={
+            "measures": ["Sugar", "Beer"],
+            "agg": "sum",
+            "grains": ["year"],
+            "split": ("Year", "year"),
+            "cutoff": date(1982, 1, 1),
+        },
+        gold={
+            "clean": [],
+            "headline": ["Sugar", "Beer"],
+            "panels": [
+                {"type": "trend", "measure": "Sugar", "grain": "year"},
+                {"type": "trend", "measure": "Beer", "grain": "year"},
+                {"type": "trend", "measure": "Ethyl_alcohol_1", "grain": "year"},
+                {"type": "trend", "measure": "Seed_oil", "grain": "year"},
+                {"type": "distribution", "measure": "Sugar"},
+            ],
+            "forecast": [{"measure": "Sugar", "agg": "sum", "grain": "year", "horizon": 3}],
+        },
+        group="istat",
+        published=date(2026, 5, 5),
+        split="dev",
+    ),
+]
+
+
 # ---------------------------------------------------------------- loading
 
 
@@ -1054,12 +1379,23 @@ def rename_plan(plan: dict, rn: dict[str, str]) -> dict:
 
 
 def make_real_suite(
-    cache: Path = CACHE, rename: bool = True, only: list[str] | None = None
+    cache: Path = CACHE,
+    rename: bool = True,
+    only: list[str] | None = None,
+    split: str = "dev",
 ) -> list[AnalystTask]:
-    """Every bench table, named, and again with meaningless names when rename is on."""
+    """Every bench table in a split, named, and again with meaningless names when rename is on.
+
+    The default is dev. The test split is read only to confirm a decision already made, so
+    asking for it has to be explicit, and every such read is logged as burned.
+    """
+    if split not in ("dev", "test", "all"):
+        raise ValueError(f"split must be dev, test or all, not {split}")
     out = []
     for spec in SPECS:
         if only and spec.id not in only:
+            continue
+        if split != "all" and spec.split != split:
             continue
         out.append(make_real_task(spec, False, cache))
         if rename:

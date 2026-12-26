@@ -1,8 +1,13 @@
 """Grade the gold plans and the built-in rules on the real-table bench.
 
     python scripts/real_bench.py [--only superstore hotels] [--out results/real-baseline.json]
+    python scripts/real_bench.py --split test --planners gold      # checks the test keys only
+    python scripts/real_bench.py --split test --burn "confirm R3"  # a logged test read
 
 The gold plans should score close to 1 on every table, which checks the keys and the grader.
+The default split is dev. Grading the gold plans on test only checks the hand-written keys,
+so it is allowed. Running any other planner on test is a read that burns the split, and it
+needs --burn with the reason, which is stored in the report so the read can be logged.
 The rules are the baseline a trained model has to beat. Every mean comes with a 95% interval
 clustered by table, and every pair of planners is compared on the same tasks with a sign-flip
 test over tables (see src/savant/evalstats.py).
@@ -50,9 +55,13 @@ def main() -> None:
     ap.add_argument("--only", nargs="*")
     ap.add_argument("--planners", nargs="*", default=["gold", "rules"])
     ap.add_argument("--out", default="results/real-baseline.json")
+    ap.add_argument("--split", default="dev", choices=["dev", "test", "all"])
+    ap.add_argument("--burn", help="why a planner other than gold may read the test split")
     a = ap.parse_args()
-    tasks = make_real_suite(only=a.only)
-    report = {"tables": [t.id for t in tasks]}
+    if a.split != "dev" and set(a.planners) != {"gold"} and not a.burn:
+        ap.error("only the gold plans may read the test split without --burn and a reason")
+    tasks = make_real_suite(only=a.only, split=a.split)
+    report = {"split": a.split, "burn": a.burn, "tables": [t.id for t in tasks]}
     by_planner = {}
     for planner in a.planners:
         grades = []

@@ -381,6 +381,8 @@ def real(results: Path) -> dict:
         out["base"] = {g: _skills(model["real_base"][g]) for g in ("named", "renamed", "all")}
     per = d["rules"]["per_table"]
     for sp in SPECS:
+        if f"real-{sp.id}" not in per or sp.split != "dev":
+            continue
         row = {
             "name": REAL_NAMES[sp.id],
             "reference": sp.reference,
