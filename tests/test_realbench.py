@@ -227,3 +227,14 @@ def test_suite_refuses_an_unknown_split():
 
     with pytest.raises(ValueError):
         make_real_suite(split="holdout")
+
+
+def test_split_dates_reads_numeric_months_and_year_month_pairs():
+    from savant.realbench import Source, Spec, _split_dates
+
+    raw = pl.DataFrame({"y": ["2024", "2024", None], "m": ["3", "December", "1"]})
+    sp = Spec(
+        "x", "monthly", Source("r", "s", "p", ""), "", {}, forecast={"split": ("parts", ["y", "m"])}
+    )
+    got = _split_dates(sp, raw).to_list()
+    assert got == [date(2024, 3, 1), date(2024, 12, 1), None]

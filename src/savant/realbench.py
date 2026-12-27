@@ -1559,6 +1559,702 @@ SPECS += [
         published=date(2026, 6, 30),
         split=split_for("national-monuments-service"),
     ),
+    # Part 3. More 2026 tables and TidyTuesday 2025 tables, all at the same pinned commit.
+    Spec(
+        "longbeach",
+        "events",
+        Source(
+            TT,
+            TT_2026,
+            "data/2025/2025-03-04/longbeach.csv",
+            "a816438e7f9818841596ec89b9c8ad81439f2791e5c2d79729484b823e373ab5",
+        ),
+        "Long Beach Animal Care Services dashboards (intakes per month, intake and outcome "
+        "types, animal types and the share of animals that died or were euthanised)",
+        roles={
+            "animal_id": "id|entity",
+            "animal_name": "entity|text|drop",
+            "animal_type": "group",
+            "primary_color": "group|entity",
+            "secondary_color": "group|drop",
+            "sex": "group",
+            "dob": "text|group|drop",
+            "intake_date": "time",
+            "intake_condition": "group",
+            "intake_type": "group",
+            "intake_subtype": "group",
+            "reason_for_intake": "group|drop",
+            "outcome_date": "text|group|drop",
+            "crossing": "text|entity|drop",
+            "jurisdiction": "group",
+            "outcome_type": "group",
+            "outcome_subtype": "group|entity|drop",
+            "latitude": "measure_level|drop",
+            "longitude": "measure_level|drop",
+            # TRUE or FALSE, and the death rate needs it as a flag.
+            "outcome_is_dead": "measure_level|group",
+            # The same fact reversed.
+            "was_outcome_alive": "measure_level|group|drop",
+            "geopoint": "text|drop",
+        },
+        damage=[
+            {"kind": "flag", "column": ["outcome_is_dead", "was_outcome_alive"]},
+            {
+                "kind": "drop_column",
+                "column": [
+                    "geopoint",
+                    "crossing",
+                    "was_outcome_alive",
+                    "latitude",
+                    "longitude",
+                    "animal_name",
+                    "reason_for_intake",
+                    "outcome_subtype",
+                ],
+                "optional": True,
+            },
+        ],
+        story={
+            "key_measure": ["outcome_is_dead", "was_outcome_alive", "rows"],
+            "season": ["rows"],
+            "trend": ["rows"],
+            "top_group": ["animal_type", "intake_type", "outcome_type", "intake_condition"],
+        },
+        forecast={
+            "measures": ["rows"],
+            "agg": "count",
+            "grains": ["month"],
+            "split": ("intake_date", "%Y-%m-%d"),
+            "cutoff": date(2024, 10, 1),
+        },
+        predict=["outcome_is_dead", "was_outcome_alive"],
+        gold={
+            "clean": [
+                {"fix": "flag", "column": "outcome_is_dead", "value": "TRUE"},
+                {"fix": "drop_column", "column": "geopoint"},
+            ],
+            "headline": ["outcome_is_dead"],
+            "panels": [
+                {"type": "trend", "measure": None, "grain": "month"},
+                {"type": "season", "measure": None},
+                {"type": "top", "group": "animal_type", "measure": None},
+                {"type": "compare", "group": "animal_type", "measure": "outcome_is_dead"},
+                {"type": "top", "group": "intake_type", "measure": None},
+                {"type": "top", "group": "outcome_type", "measure": None},
+                {"type": "compare", "group": "intake_condition", "measure": "outcome_is_dead"},
+            ],
+            "forecast": [{"measure": None, "agg": "count", "grain": "month", "horizon": 3}],
+            "predict": [{"target": "outcome_is_dead"}],
+        },
+        group="city-of-long-beach",
+        published=date(2025, 3, 4),
+        split=split_for("city-of-long-beach"),
+    ),
+    Spec(
+        "vesuvius",
+        "events",
+        Source(
+            TT,
+            TT_2026,
+            "data/2025/2025-05-13/vesuvius.csv",
+            "775cd9f9bad8632b32e35c7c30a23e82e0f17e6b1f7110ab63a07b1048bdcb02",
+        ),
+        "Vesuvius Observatory seismic bulletins (earthquakes per month, magnitudes over "
+        "time and the depth of events under the volcano)",
+        roles={
+            "event_id": "id",
+            "time": "time",
+            "latitude": "measure_level|drop",
+            "longitude": "measure_level|drop",
+            "depth_km": "measure_level",
+            "duration_magnitude_md": "measure_level",
+            "md_error": "measure_level|drop",
+            # One value on every row.
+            "area": "group|drop",
+            "type": "group|drop",
+            "review_level": "group",
+            "year": "group|time|drop",
+        },
+        damage=[
+            {
+                "kind": "drop_column",
+                "column": ["area", "type", "md_error", "year", "latitude", "longitude"],
+                "optional": True,
+            },
+        ],
+        story={
+            "key_measure": ["duration_magnitude_md", "rows"],
+            "trend": ["rows", "duration_magnitude_md"],
+        },
+        forecast={
+            "measures": ["rows"],
+            "agg": "count",
+            "grains": ["month"],
+            "split": ("time", "%Y-%m-%dT%H:%M:%SZ"),
+            "cutoff": date(2024, 10, 1),
+        },
+        gold={
+            "clean": [
+                {"fix": "drop_column", "column": "area"},
+                {"fix": "drop_column", "column": "type"},
+            ],
+            "headline": ["duration_magnitude_md", "depth_km"],
+            "panels": [
+                {"type": "trend", "measure": None, "grain": "month"},
+                {"type": "trend", "measure": "duration_magnitude_md", "grain": "year"},
+                {"type": "distribution", "measure": "duration_magnitude_md"},
+                {"type": "distribution", "measure": "depth_km"},
+            ],
+            "forecast": [{"measure": None, "agg": "count", "grain": "month", "horizon": 3}],
+        },
+        group="ingv",
+        published=date(2025, 5, 13),
+        split=split_for("ingv"),
+    ),
+    Spec(
+        "cranes",
+        "counts",
+        Source(
+            TT,
+            TT_2026,
+            "data/2025/2025-09-30/cranes.csv",
+            "f5280364f3cab9304e6f5f7e0474fb0d8700b88019e04fcc0f02085174d2215e",
+        ),
+        "Lake Hornborgasjön crane count charts (cranes counted on each count day, the "
+        "spring and autumn peaks, and how peak counts grew over thirty years)",
+        roles={
+            "date": "time",
+            # Each count is the birds present that day, so counts on different days must not
+            # be added.
+            "observations": "measure_level",
+            "comment": "text|group|drop",
+            "weather_disruption": "group|measure_level",
+        },
+        damage=[{"kind": "drop_column", "column": ["comment"], "optional": True}],
+        story={
+            "key_measure": ["observations"],
+            "season": ["observations"],
+            "trend": ["observations"],
+        },
+        gold={
+            "clean": [],
+            "headline": ["observations"],
+            "panels": [
+                {"type": "trend", "measure": "observations", "grain": "year"},
+                {"type": "season", "measure": "observations"},
+                {"type": "distribution", "measure": "observations"},
+            ],
+        },
+        group="naturum-hornborgasjon",
+        published=date(2025, 9, 30),
+        split=split_for("naturum-hornborgasjon"),
+    ),
+    Spec(
+        "uk_met",
+        "panel",
+        Source(
+            TT,
+            TT_2026,
+            "data/2025/2025-10-21/historic_station_met.csv",
+            "7e32a577482fb64d880555d207bdf021d9f1cb8d188baa17199cd9cd286d105e",
+        ),
+        "Met Office historic station data charts (monthly maximum and minimum temperature, "
+        "rain and sunshine by station, the yearly cycle and the long warming trend)",
+        roles={
+            "station": "group|entity",
+            "year": "time|group",
+            "month": "group|time",
+            "tmax": "measure_level",
+            "tmin": "measure_level",
+            "af": "measure_level|measure_sum",
+            "rain": "measure_level|measure_sum",
+            "sun": "measure_level|measure_sum",
+        },
+        damage=[{"kind": "make_date", "column": "year"}],
+        story={
+            "key_measure": ["tmax", "rain", "tmin"],
+            "season": ["tmax", "tmin", "rain", "sun"],
+            "trend": ["tmax", "tmin"],
+            "top_group": ["station"],
+        },
+        forecast={
+            "measures": ["tmax"],
+            "agg": "mean",
+            "grains": ["month"],
+            "split": ("parts", ["year", "month"]),
+            "cutoff": date(2024, 7, 1),
+        },
+        gold={
+            "clean": [{"fix": "make_date", "columns": ["year", "month"], "name": "date"}],
+            "headline": ["tmax", "rain"],
+            "panels": [
+                {"type": "trend", "measure": "tmax", "grain": "year"},
+                {"type": "season", "measure": "tmax"},
+                {"type": "season", "measure": "rain"},
+                {"type": "compare", "group": "station", "measure": "rain"},
+                {"type": "compare", "group": "station", "measure": "tmax"},
+                {"type": "distribution", "measure": "tmax"},
+            ],
+            "forecast": [{"measure": "tmax", "agg": "mean", "grain": "month", "horizon": 3}],
+        },
+        group="met-office",
+        published=date(2025, 10, 21),
+        split=split_for("met-office"),
+    ),
+    Spec(
+        "who_tb",
+        "panel",
+        Source(
+            TT,
+            TT_2026,
+            "data/2025/2025-11-11/who_tb_data.csv",
+            "743abf6b96454c274ea95b8bdad6886bca891d10ce570cedbbb947b64b147167",
+        ),
+        "WHO Global Tuberculosis Report charts (estimated cases and deaths per year, rates "
+        "per 100,000 by region, and the countries with the most cases)",
+        roles={
+            "country": "entity|group",
+            "g_whoregion": "group",
+            "iso_numeric": "id|entity|drop",
+            "iso2": "id|entity|drop",
+            "iso3": "id|entity|drop",
+            "year": "time",
+            "c_cdr": "measure_level",
+            "c_newinc_100k": "measure_level",
+            "cfr": "measure_level",
+            "e_inc_100k": "measure_level",
+            "e_inc_num": "measure_sum",
+            "e_mort_100k": "measure_level",
+            "e_mort_exc_tbhiv_100k": "measure_level",
+            "e_mort_exc_tbhiv_num": "measure_sum",
+            "e_mort_num": "measure_sum",
+            "e_mort_tbhiv_100k": "measure_level",
+            "e_mort_tbhiv_num": "measure_sum",
+            "e_pop_num": "measure_sum",
+        },
+        damage=[
+            {
+                "kind": "drop_column",
+                "column": ["iso_numeric", "iso2", "iso3"],
+                "optional": True,
+            },
+        ],
+        story={
+            "key_measure": ["e_inc_num", "e_mort_num"],
+            "trend": ["e_inc_num", "e_mort_num"],
+            "top_group": ["country", "g_whoregion"],
+            "derived": [
+                _m("ratio", "e_mort_num", "e_inc_num"),
+                _m("ratio", "e_inc_num", "e_pop_num"),
+            ],
+        },
+        forecast={
+            "measures": ["e_inc_num"],
+            "agg": "sum",
+            "grains": ["year"],
+            "split": ("year", "year"),
+            "cutoff": date(2021, 1, 1),
+        },
+        gold={
+            "clean": [
+                {"fix": "drop_column", "column": "iso2"},
+                {"fix": "drop_column", "column": "iso3"},
+                {"fix": "drop_column", "column": "iso_numeric"},
+            ],
+            "derive": [
+                {"name": "death_share", "op": "ratio", "columns": ["e_mort_num", "e_inc_num"]}
+            ],
+            "headline": ["e_inc_num", "e_mort_num"],
+            "panels": [
+                {"type": "trend", "measure": "e_inc_num", "grain": "year"},
+                {"type": "trend", "measure": "e_mort_num", "grain": "year"},
+                {"type": "top", "group": "country", "measure": "e_inc_num"},
+                {"type": "compare", "group": "g_whoregion", "measure": "e_inc_100k"},
+                {"type": "series", "group": "g_whoregion", "measure": "e_inc_num"},
+                {"type": "compare", "group": "g_whoregion", "measure": "death_share"},
+            ],
+            "forecast": [{"measure": "e_inc_num", "agg": "sum", "grain": "year", "horizon": 3}],
+        },
+        group="who",
+        published=date(2025, 11, 11),
+        split=split_for("who"),
+    ),
+    Spec(
+        "measles",
+        "panel",
+        Source(
+            TT,
+            TT_2026,
+            "data/2025/2025-06-24/cases_month.csv",
+            "99592b21eca046c6feb8aba2b54413ddb20111337f970dc2e189b31f92b80105",
+        ),
+        "WHO measles and rubella surveillance charts (cases per month, the yearly cycle, "
+        "regions and the countries with the most cases)",
+        roles={
+            "region": "group",
+            "country": "entity|group",
+            "iso3": "id|entity|drop",
+            "year": "time|group",
+            "month": "group|time",
+            "measles_suspect": "measure_sum",
+            "measles_clinical": "measure_sum",
+            "measles_epi_linked": "measure_sum",
+            "measles_lab_confirmed": "measure_sum",
+            "measles_total": "measure_sum",
+            "rubella_clinical": "measure_sum",
+            "rubella_epi_linked": "measure_sum",
+            "rubella_lab_confirmed": "measure_sum",
+            "rubella_total": "measure_sum",
+            "discarded": "measure_sum",
+        },
+        damage=[
+            {"kind": "make_date", "column": "year"},
+            {"kind": "drop_column", "column": ["iso3"], "optional": True},
+        ],
+        story={
+            "key_measure": ["measles_total"],
+            "season": ["measles_total"],
+            "trend": ["measles_total"],
+            "top_group": ["country", "region"],
+        },
+        forecast={
+            "measures": ["measles_total"],
+            "agg": "sum",
+            "grains": ["month"],
+            "split": ("parts", ["year", "month"]),
+            "cutoff": date(2025, 1, 1),
+        },
+        gold={
+            "clean": [{"fix": "make_date", "columns": ["year", "month"], "name": "date"}],
+            "headline": ["measles_total", "rubella_total"],
+            "panels": [
+                {"type": "trend", "measure": "measles_total", "grain": "month"},
+                {"type": "season", "measure": "measles_total"},
+                {"type": "top", "group": "country", "measure": "measles_total"},
+                {"type": "compare", "group": "region", "measure": "measles_total"},
+                {"type": "series", "group": "region", "measure": "measles_total"},
+                {"type": "trend", "measure": "rubella_total", "grain": "month"},
+            ],
+            "forecast": [
+                {"measure": "measles_total", "agg": "sum", "grain": "month", "horizon": 3}
+            ],
+        },
+        group="who",
+        published=date(2025, 6, 24),
+        split=split_for("who"),
+    ),
+    Spec(
+        "pokemon",
+        "records",
+        Source(
+            TT,
+            TT_2026,
+            "data/2025/2025-04-01/pokemon_df.csv",
+            "dad1557eaf53135f40b7d6bde7f984af1ff9acaedadc4fda36aa17a149e72f84",
+        ),
+        "PokeAPI stat explorers (attack, hit points and base experience by type and "
+        "generation, the most common types, and the spread of sizes)",
+        roles={
+            "id": "id",
+            "pokemon": "entity|text",
+            "species_id": "id|entity|drop",
+            "height": "measure_level",
+            "weight": "measure_level",
+            "base_experience": "measure_level",
+            "type_1": "group",
+            "type_2": "group",
+            "hp": "measure_level",
+            "attack": "measure_level",
+            "defense": "measure_level",
+            "special_attack": "measure_level",
+            "special_defense": "measure_level",
+            "speed": "measure_level",
+            "color_1": "text|group|drop",
+            "color_2": "text|group|drop",
+            "color_f": "text|group|drop",
+            "egg_group_1": "group",
+            "egg_group_2": "group|drop",
+            "url_icon": "text|drop",
+            "generation_id": "group",
+            "url_image": "text|id|drop",
+        },
+        damage=[
+            {
+                "kind": "drop_column",
+                "column": ["url_icon", "url_image", "color_1", "color_2", "color_f", "species_id"],
+                "optional": True,
+            },
+        ],
+        story={
+            "key_measure": ["base_experience", "attack", "hp"],
+            "top_group": ["type_1", "generation_id", "egg_group_1"],
+        },
+        predict=["base_experience"],
+        gold={
+            "clean": [
+                {"fix": "drop_column", "column": "url_icon"},
+                {"fix": "drop_column", "column": "url_image"},
+            ],
+            "headline": ["base_experience", "attack"],
+            "panels": [
+                {"type": "compare", "group": "type_1", "measure": "attack"},
+                {"type": "compare", "group": "type_1", "measure": "base_experience"},
+                {"type": "top", "group": "type_1", "measure": None},
+                {"type": "compare", "group": "generation_id", "measure": "hp"},
+                {"type": "distribution", "measure": "base_experience"},
+                {"type": "distribution", "measure": "weight"},
+            ],
+            "predict": [{"target": "base_experience"}],
+        },
+        group="pokeapi",
+        published=date(2025, 4, 1),
+        split=split_for("pokeapi"),
+    ),
+    Spec(
+        "road_deaths",
+        "daily",
+        Source(
+            TT,
+            TT_2026,
+            "data/2025/2025-04-22/daily_accidents.csv",
+            "009f161dfd6a1b1630c14a0adc163658d47f57c36309e166848a02f39fdfdfc1",
+        ),
+        "FARS traffic fatality charts (deaths per day and per month, the yearly cycle and "
+        "the long run trend in US road deaths)",
+        roles={"date": "time", "fatalities_count": "measure_sum"},
+        story={
+            "key_measure": ["fatalities_count"],
+            "season": ["fatalities_count"],
+            "trend": ["fatalities_count"],
+        },
+        forecast={
+            "measures": ["fatalities_count"],
+            "agg": "sum",
+            "grains": ["month"],
+            "split": ("date", "%Y-%m-%d"),
+            "cutoff": date(2016, 10, 1),
+        },
+        gold={
+            "clean": [],
+            "headline": ["fatalities_count"],
+            "panels": [
+                {"type": "trend", "measure": "fatalities_count", "grain": "month"},
+                {"type": "season", "measure": "fatalities_count"},
+                {"type": "distribution", "measure": "fatalities_count"},
+            ],
+            "forecast": [
+                {"measure": "fatalities_count", "agg": "sum", "grain": "month", "horizon": 3}
+            ],
+        },
+        group="nhtsa-fars",
+        published=date(2025, 4, 22),
+        split=split_for("nhtsa-fars"),
+    ),
+    Spec(
+        "qatarcars",
+        "records",
+        Source(
+            TT,
+            TT_2026,
+            "data/2025/2025-12-09/qatarcars.csv",
+            "917a51301f502686fd969dd56b746072c7e8b2bd405dc15b930e83efd2a96031",
+        ),
+        "Qatar car price comparisons (price and horsepower by origin, body type and engine "
+        "type, the most listed makes and the spread of prices)",
+        roles={
+            "origin": "group",
+            "make": "group|entity",
+            "model": "entity|text|id",
+            "length": "measure_level",
+            "width": "measure_level",
+            "height": "measure_level",
+            "seating": "measure_level|group",
+            "trunk": "measure_level",
+            "economy": "measure_level",
+            "horsepower": "measure_level",
+            "price": "measure_level",
+            "mass": "measure_level",
+            "performance": "measure_level",
+            "type": "group",
+            "enginetype": "group",
+        },
+        story={
+            "key_measure": ["price", "horsepower"],
+            "top_group": ["origin", "make", "type", "enginetype"],
+        },
+        # 105 cars is under the engine's floor for held-out drivers.
+        predict=[],
+        gold={
+            "clean": [],
+            "headline": ["price", "horsepower"],
+            "panels": [
+                {"type": "compare", "group": "origin", "measure": "price"},
+                {"type": "compare", "group": "type", "measure": "price"},
+                {"type": "compare", "group": "enginetype", "measure": "horsepower"},
+                {"type": "top", "group": "make", "measure": None},
+                {"type": "distribution", "measure": "price"},
+                {"type": "distribution", "measure": "horsepower"},
+            ],
+        },
+        group="qatarcars",
+        published=date(2025, 12, 9),
+        split=split_for("qatarcars"),
+    ),
+    Spec(
+        "himalaya",
+        "records",
+        Source(
+            TT,
+            TT_2026,
+            "data/2025/2025-01-21/exped_tidy.csv",
+            "4af2cb8f2d3a0090f7dbb5a35f03ac84d577a1614c160ad0600e5fba0f5313bc",
+        ),
+        "Himalayan Database expedition summaries (success rates by peak, season and host "
+        "country, reasons expeditions ended, team sizes and deaths)",
+        roles={
+            "EXPID": "id",
+            "PEAKID": "entity|group",
+            "YEAR": "group|time",
+            "SEASON_FACTOR": "group",
+            "HOST_FACTOR": "group",
+            "NATION": "group|entity",
+            # TRUE or FALSE, and the success rate needs it as a flag.
+            "SUCCESS1": "measure_level|group",
+            "SMTDATE": "text|time|drop",
+            "TOTDAYS": "measure_level",
+            "TERMREASON_FACTOR": "group",
+            "HIGHPOINT": "measure_level",
+            "CAMPS": "measure_level",
+            "ROPE": "measure_level|measure_sum",
+            "TOTMEMBERS": "measure_sum|measure_level",
+            "SMTMEMBERS": "measure_sum|measure_level",
+            "MDEATHS": "measure_sum",
+            "TOTHIRED": "measure_sum|measure_level",
+            "HDEATHS": "measure_sum",
+            "O2USED": "measure_level|group",
+            "AGENCY": "entity|group",
+        },
+        damage=[
+            {"kind": "flag", "column": "SUCCESS1"},
+            {"kind": "flag", "column": "O2USED", "optional": True},
+            {"kind": "drop_column", "column": ["SMTDATE"], "optional": True},
+        ],
+        story={
+            "key_measure": ["SUCCESS1", "SMTMEMBERS", "MDEATHS"],
+            "top_group": [
+                "PEAKID",
+                "SEASON_FACTOR",
+                "NATION",
+                "TERMREASON_FACTOR",
+                "HOST_FACTOR",
+            ],
+            "derived": [_m("ratio", "SMTMEMBERS", "TOTMEMBERS")],
+        },
+        predict=["SUCCESS1"],
+        gold={
+            "clean": [{"fix": "flag", "column": "SUCCESS1", "value": "TRUE"}],
+            "derive": [
+                {"name": "summit_rate", "op": "ratio", "columns": ["SMTMEMBERS", "TOTMEMBERS"]}
+            ],
+            "headline": ["SUCCESS1", "summit_rate"],
+            "panels": [
+                {"type": "top", "group": "PEAKID", "measure": None},
+                {"type": "compare", "group": "SEASON_FACTOR", "measure": "SUCCESS1"},
+                {"type": "compare", "group": "HOST_FACTOR", "measure": "SUCCESS1"},
+                {"type": "top", "group": "TERMREASON_FACTOR", "measure": None},
+                {"type": "top", "group": "NATION", "measure": "SMTMEMBERS"},
+                {"type": "distribution", "measure": "TOTDAYS"},
+            ],
+            "predict": [{"target": "SUCCESS1"}],
+        },
+        keep=[
+            "EXPID",
+            "PEAKID",
+            "YEAR",
+            "SEASON_FACTOR",
+            "HOST_FACTOR",
+            "NATION",
+            "SUCCESS1",
+            "SMTDATE",
+            "TOTDAYS",
+            "TERMREASON_FACTOR",
+            "HIGHPOINT",
+            "CAMPS",
+            "ROPE",
+            "TOTMEMBERS",
+            "SMTMEMBERS",
+            "MDEATHS",
+            "TOTHIRED",
+            "HDEATHS",
+            "O2USED",
+            "AGENCY",
+        ],
+        group="himalayan-database",
+        published=date(2025, 1, 21),
+        split=split_for("himalayan-database"),
+    ),
+    Spec(
+        "urban_health",
+        "records",
+        Source(
+            TT,
+            TT_2026,
+            "data/2026/2026-09-29/health.csv",
+            "905832bc244278863f2688f1e763ab415811da4d2a2e8969077ab8f17542d355",
+        ),
+        "GHSL urban centre health access maps and charts (hospitals and pharmacies per "
+        "city, the share of people within a kilometre of one, by region and income group)",
+        roles={
+            "ID_UC_G0": "id",
+            "GC_UCN_MAI_2025": "entity|text",
+            "GC_CNT_GAD_2025": "group|entity",
+            "GC_UCA_KM2_2025": "measure_sum|measure_level",
+            "GC_POP_TOT_2025": "measure_sum",
+            "GC_DEV_WIG_2025": "group",
+            "GC_DEV_USR_2025": "group",
+            "HL_FCL_HOS_2024": "measure_sum",
+            "HL_FCL_PHA_2024": "measure_sum",
+            "HL_FDE_HOS_2024": "measure_level",
+            "HL_FDE_PHA_2024": "measure_level",
+            # Per capita rates written partly in scientific notation, which stay text.
+            "HL_FPC_HOS_2025": "measure_level|text|drop",
+            "HL_FPC_PHA_2025": "measure_level|text|drop",
+            "HL_POP_HOS_2025": "measure_sum|measure_level",
+            "HL_POP_PHA_2025": "measure_sum|measure_level",
+            "HL_SHP_HOS_2025": "measure_level",
+            "HL_SHP_PHA_2025": "measure_level",
+        },
+        damage=[
+            {
+                "kind": "drop_column",
+                "column": ["HL_FPC_HOS_2025", "HL_FPC_PHA_2025"],
+                "optional": True,
+            },
+        ],
+        story={
+            "key_measure": ["GC_POP_TOT_2025", "HL_FCL_HOS_2024", "HL_SHP_HOS_2025"],
+            "top_group": ["GC_CNT_GAD_2025", "GC_DEV_USR_2025", "GC_DEV_WIG_2025"],
+        },
+        predict=[],
+        gold={
+            "clean": [
+                {"fix": "drop_column", "column": "HL_FPC_HOS_2025"},
+                {"fix": "drop_column", "column": "HL_FPC_PHA_2025"},
+            ],
+            "headline": ["HL_SHP_HOS_2025", "HL_FCL_HOS_2024"],
+            "panels": [
+                {"type": "top", "group": "GC_CNT_GAD_2025", "measure": "GC_POP_TOT_2025"},
+                {"type": "compare", "group": "GC_DEV_USR_2025", "measure": "HL_SHP_HOS_2025"},
+                {"type": "compare", "group": "GC_DEV_WIG_2025", "measure": "HL_SHP_HOS_2025"},
+                {"type": "compare", "group": "GC_DEV_USR_2025", "measure": "HL_FDE_HOS_2024"},
+                {"type": "top", "group": "GC_UCN_MAI_2025", "measure": "HL_FCL_HOS_2024"},
+                {"type": "distribution", "measure": "HL_SHP_HOS_2025"},
+            ],
+        },
+        group="ghsl",
+        published=date(2026, 9, 29),
+        split=split_for("ghsl"),
+    ),
 ]
 
 
@@ -1589,11 +2285,19 @@ def read_raw(spec: Spec, cache: Path = CACHE) -> pl.DataFrame:
 def _split_dates(spec: Spec, raw: pl.DataFrame) -> pl.Series:
     col, fmt = spec.forecast["split"]
     if col == "parts":
-        y, mo, d = fmt
+        # Year, month and day columns, or year and month only, with the month as a name or a
+        # number.
+        y, mo, *d = fmt
+        days = raw[d[0]] if d else ["1"] * raw.height
+
+        def month(b: str) -> int:
+            b = b.strip()
+            return int(b) if b.isdigit() else _MONTHS[b.lower()]
+
         return pl.Series(
             [
-                date(int(a), _MONTHS[b.lower()], int(c)) if a and b and c else None
-                for a, b, c in zip(raw[y], raw[mo], raw[d], strict=True)
+                date(int(a), month(b), int(c)) if a and b and c else None
+                for a, b, c in zip(raw[y], raw[mo], days, strict=True)
             ],
             dtype=pl.Date,
         )
