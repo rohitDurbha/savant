@@ -1196,6 +1196,369 @@ SPECS += [
         published=date(2026, 5, 5),
         split="dev",
     ),
+    Spec(
+        "sfi_grants",
+        "records",
+        Source(
+            TT,
+            TT_2026,
+            "data/2026/2026-02-24/sfi_grants.csv",
+            "417b7ed1c49be76e767f3f3a413ccd9d9cb33eacda25494d16946e35399b9064",
+        ),
+        "Science Foundation Ireland grant commitment summaries (money committed per year, "
+        "the leading research bodies and programmes, and the spread of award sizes)",
+        roles={
+            "start_date": "time",
+            "end_date": "text|group|drop",
+            "proposal_id": "id|entity",
+            "programme_name": "group",
+            "sub_programme": "group|drop",
+            "supplement": "group|drop",
+            "research_body": "group|entity",
+            "research_body_ror_id": "id|group|drop",
+            # One funder on every row, so both funder columns carry nothing.
+            "funder_name": "group|drop",
+            "crossref_funder_registry_id": "id|group|drop",
+            "proposal_title": "text|entity",
+            "current_total_commitment": "measure_sum",
+        },
+        damage=[
+            {
+                "kind": "drop_column",
+                "column": [
+                    "funder_name",
+                    "crossref_funder_registry_id",
+                    "research_body_ror_id",
+                    "end_date",
+                ],
+                "optional": True,
+            },
+        ],
+        story={
+            "key_measure": ["current_total_commitment"],
+            "trend": ["current_total_commitment", "rows"],
+            "top_group": ["research_body", "programme_name"],
+        },
+        forecast={
+            "measures": ["current_total_commitment"],
+            "agg": "sum",
+            "grains": ["year"],
+            "split": ("start_date", "%Y-%m-%d"),
+            "cutoff": date(2022, 1, 1),
+        },
+        predict=["current_total_commitment"],
+        gold={
+            "clean": [
+                {"fix": "drop_column", "column": "funder_name"},
+                {"fix": "drop_column", "column": "crossref_funder_registry_id"},
+            ],
+            "headline": ["current_total_commitment"],
+            "panels": [
+                {"type": "trend", "measure": "current_total_commitment", "grain": "year"},
+                {"type": "top", "group": "research_body", "measure": "current_total_commitment"},
+                {
+                    "type": "compare",
+                    "group": "programme_name",
+                    "measure": "current_total_commitment",
+                },
+                {"type": "top", "group": "programme_name", "measure": None},
+                {"type": "distribution", "measure": "current_total_commitment"},
+            ],
+            "forecast": [
+                {
+                    "measure": "current_total_commitment",
+                    "agg": "sum",
+                    "grain": "year",
+                    "horizon": 3,
+                }
+            ],
+            "predict": [{"target": "current_total_commitment"}],
+        },
+        group="science-foundation-ireland",
+        published=date(2026, 2, 24),
+        split=split_for("science-foundation-ireland"),
+    ),
+    Spec(
+        "ocean_temp",
+        "measurements",
+        Source(
+            TT,
+            TT_2026,
+            "data/2026/2026-03-31/ocean_temperature.csv",
+            "ca9ed1ac30d91c82be2b0bc82f87fc9c1a3fa75681e05560918568696a52bd4e",
+        ),
+        "Nova Scotia coastal monitoring story charts (daily water temperature by sensor "
+        "depth, the yearly warming and cooling cycle, and how depth damps it)",
+        roles={
+            "date": "time",
+            "sensor_depth_at_low_tide_m": "group|measure_level",
+            # Daily means of readings, so they average and never add up.
+            "mean_temperature_degree_c": "measure_level",
+            "sd_temperature_degree_c": "measure_level",
+            "n_obs": "measure_level|measure_sum|drop",
+        },
+        damage=[{"kind": "drop_column", "column": ["n_obs"], "optional": True}],
+        story={
+            "key_measure": ["mean_temperature_degree_c"],
+            "season": ["mean_temperature_degree_c"],
+            "trend": ["mean_temperature_degree_c"],
+            "top_group": ["sensor_depth_at_low_tide_m"],
+        },
+        forecast={
+            "measures": ["mean_temperature_degree_c"],
+            "agg": "mean",
+            "grains": ["month"],
+            "split": ("date", "%Y-%m-%d"),
+            "cutoff": date(2025, 7, 1),
+        },
+        gold={
+            "clean": [],
+            "headline": ["mean_temperature_degree_c", "sd_temperature_degree_c"],
+            "panels": [
+                {"type": "trend", "measure": "mean_temperature_degree_c", "grain": "month"},
+                {"type": "season", "measure": "mean_temperature_degree_c"},
+                {
+                    "type": "compare",
+                    "group": "sensor_depth_at_low_tide_m",
+                    "measure": "mean_temperature_degree_c",
+                },
+                {
+                    "type": "series",
+                    "group": "sensor_depth_at_low_tide_m",
+                    "measure": "mean_temperature_degree_c",
+                },
+                {"type": "distribution", "measure": "mean_temperature_degree_c"},
+            ],
+            "forecast": [
+                {
+                    "measure": "mean_temperature_degree_c",
+                    "agg": "mean",
+                    "grain": "month",
+                    "horizon": 3,
+                }
+            ],
+        },
+        group="nova-scotia",
+        published=date(2026, 3, 31),
+        split=split_for("nova-scotia"),
+    ),
+    Spec(
+        "cholesterol",
+        "records",
+        Source(
+            TT,
+            TT_2026,
+            "data/2026/2026-11-17/cholesterol_mortality.csv",
+            "fe2dd9659090b52e4b0dcef1ee2bca1a540a224c97808db7be9366e21970347c",
+        ),
+        "NHANES cholesterol and mortality analyses (death rate by sex, race and survey "
+        "cycle, causes of death, and the spread of total, HDL and LDL cholesterol)",
+        roles={
+            "seqn": "id|drop",
+            "cycle": "group",
+            "age": "measure_level",
+            "sex": "group",
+            "race": "group",
+            "total_chol": "measure_level",
+            "hdl": "measure_level",
+            "ldl": "measure_level",
+            "triglycerides": "measure_level",
+            "non_hdl": "measure_level",
+            "tc_hdl_ratio": "measure_level",
+            "ldl_hdl_ratio": "measure_level",
+            # A 0 or 1 flag, so its mean is the death rate.
+            "died": "measure_level|group",
+            "followup_months": "measure_level",
+            "cause_of_death": "group|text",
+            # Survey design columns, which a dashboard does not chart.
+            "survey_weight": "measure_level|drop",
+            "psu": "group|id|drop",
+            "strata": "group|id|drop",
+        },
+        damage=[
+            {
+                "kind": "drop_column",
+                "column": ["seqn", "survey_weight", "psu", "strata"],
+                "optional": True,
+            },
+        ],
+        story={
+            "key_measure": ["died", "total_chol", "hdl"],
+            "top_group": ["cause_of_death", "race", "sex", "cycle"],
+        },
+        predict=["died"],
+        gold={
+            "clean": [],
+            "headline": ["died", "total_chol", "hdl"],
+            "panels": [
+                {"type": "compare", "group": "sex", "measure": "died"},
+                {"type": "compare", "group": "race", "measure": "died"},
+                {"type": "top", "group": "cause_of_death", "measure": None},
+                {"type": "compare", "group": "cycle", "measure": "total_chol"},
+                {"type": "distribution", "measure": "total_chol"},
+                {"type": "distribution", "measure": "hdl"},
+                {"type": "distribution", "measure": "age"},
+            ],
+            "predict": [{"target": "died"}],
+        },
+        group="nhanes",
+        published=date(2026, 11, 17),
+        split=split_for("nhanes"),
+    ),
+    Spec(
+        "shelters",
+        "records",
+        Source(
+            TT,
+            TT_2026,
+            "data/2026/2026-12-08/shelter_lifesaving.csv",
+            "1ee461079ca826e2e7ec8cf2a92e3bb8a4dd3162ded16d496252a34b8b4829f3",
+        ),
+        "Wagopedia shelter lifesaving rankings (each state's gap to no-kill, its share of "
+        "the national gap, and which states are already no-kill)",
+        roles={
+            "rank": "id|measure_level|drop",
+            "state": "entity|group",
+            "gap": "measure_sum",
+            "gap_is_upper_bound": "group|drop",
+            "share_of_us_gap_pct": "measure_level|measure_sum",
+            "no_kill_statewide": "group",
+            # Filled for five states only, and written as text such as 89%.
+            "save_rate": "text|drop|measure_level",
+            "save_rate_source": "text|drop",
+        },
+        damage=[
+            {
+                "kind": "drop_column",
+                "column": ["save_rate", "save_rate_source", "rank"],
+                "optional": True,
+            },
+        ],
+        story={
+            "key_measure": ["gap", "share_of_us_gap_pct"],
+            "top_group": ["state", "no_kill_statewide"],
+        },
+        # 51 states is far under the engine's floor for held-out drivers.
+        predict=[],
+        gold={
+            "clean": [
+                {"fix": "drop_column", "column": "save_rate"},
+                {"fix": "drop_column", "column": "save_rate_source"},
+            ],
+            "headline": ["gap", "share_of_us_gap_pct"],
+            "panels": [
+                {"type": "top", "group": "state", "measure": "gap"},
+                {"type": "top", "group": "state", "measure": "share_of_us_gap_pct"},
+                {"type": "distribution", "measure": "gap"},
+                {"type": "distribution", "measure": "share_of_us_gap_pct"},
+            ],
+        },
+        group="wagopedia",
+        published=date(2026, 12, 8),
+        split=split_for("wagopedia"),
+    ),
+    Spec(
+        "cappuccino",
+        "records",
+        Source(
+            TT,
+            TT_2026,
+            "data/2026/2026-09-08/cappuccino_index.csv",
+            "8d84e0e819994f522d639322d1fe81dc578db36284276b38887212d52a8554f4",
+        ),
+        "Cappuccino Index charts (minutes a barista works to buy a small cappuccino, by "
+        "country, with the number of cafes behind each figure)",
+        roles={
+            "country": "entity|group",
+            "index": "measure_level",
+            "n": "measure_sum|measure_level",
+            # The same index split into minutes and seconds, and again as text.
+            "minutes": "measure_level|drop",
+            "seconds": "measure_level|drop",
+            "index_as_time": "text|drop",
+        },
+        damage=[
+            {
+                "kind": "drop_column",
+                "column": ["minutes", "seconds", "index_as_time"],
+                "optional": True,
+            },
+        ],
+        story={
+            "key_measure": ["index"],
+            "top_group": ["country"],
+        },
+        predict=[],
+        gold={
+            "clean": [{"fix": "drop_column", "column": "index_as_time"}],
+            "headline": ["index", "n"],
+            "panels": [
+                {"type": "top", "group": "country", "measure": "index"},
+                {"type": "top", "group": "country", "measure": "n"},
+                {"type": "distribution", "measure": "index"},
+                {"type": "distribution", "measure": "n"},
+            ],
+        },
+        group="cappuccino-index",
+        published=date(2026, 9, 8),
+        split=split_for("cappuccino-index"),
+    ),
+    Spec(
+        "wrecks",
+        "events",
+        Source(
+            TT,
+            TT_2026,
+            "data/2026/2026-06-30/wreck_inventory.csv",
+            "5bcb8fc3131f46e7af11e187f2743edf78a37e500cef2a2efef0bb650c0a3427",
+        ),
+        "Wreck Inventory of Ireland viewer and summaries (wrecks lost per year, the most "
+        "common vessel types and the most frequent places of loss)",
+        roles={
+            "date": "time",
+            "year": "group|measure_level|drop|time",
+            "wreck_name": "entity|text",
+            "wreck_no": "id|entity",
+            "classification": "group",
+            "description": "text",
+            "descriptive_date": "text|group|drop",
+            "place_of_loss": "text|group|entity",
+            # Filled on one row in five, so a map would mislead and a mean means nothing.
+            "latitude": "measure_level|drop",
+            "longitude": "measure_level|drop",
+            "source_of_co_ordinate": "group|text|drop",
+        },
+        damage=[
+            {
+                "kind": "drop_column",
+                "column": [
+                    "latitude",
+                    "longitude",
+                    "source_of_co_ordinate",
+                    "descriptive_date",
+                    "year",
+                ],
+                "optional": True,
+            },
+        ],
+        story={
+            "trend": ["rows"],
+            "top_group": ["classification", "place_of_loss"],
+        },
+        predict=[],
+        gold={
+            "clean": [],
+            "headline": [],
+            "panels": [
+                {"type": "trend", "measure": None, "grain": "year"},
+                {"type": "top", "group": "classification", "measure": None},
+                {"type": "top", "group": "place_of_loss", "measure": None},
+            ],
+        },
+        group="national-monuments-service",
+        published=date(2026, 6, 30),
+        split=split_for("national-monuments-service"),
+    ),
 ]
 
 
