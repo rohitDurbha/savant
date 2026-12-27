@@ -1,0 +1,295 @@
+{
+ "second": "docs/annotations/roles-second.json",
+ "all": {
+  "n": 108,
+  "raw": 0.6759,
+  "kappa": 0.6219,
+  "ac1": 0.632,
+  "lenient": 0.9815,
+  "kept": {
+   "n": 82,
+   "raw": 0.8902,
+   "kappa": 0.8643,
+   "ac1": 0.8732
+  },
+  "misses": [
+   "cholesterol.cycle",
+   "shelters.share_of_us_gap_pct"
+  ],
+  "tables": 11,
+  "missing": 0,
+  "ci": {
+   "raw": [
+    0.56,
+    0.7921
+   ],
+   "kappa": [
+    0.5059,
+    0.74
+   ],
+   "ac1": [
+    0.4991,
+    0.7658
+   ],
+   "lenient": [
+    0.959,
+    1.0
+   ]
+  },
+  "confusion": {
+   "group->drop": 9,
+   "measure_level->drop": 8,
+   "text->drop": 5,
+   "id->drop": 3,
+   "group->entity": 3,
+   "measure_level->group": 1,
+   "entity->drop": 1,
+   "id->entity": 1,
+   "text->id": 1,
+   "measure_level->measure_sum": 1,
+   "group->time": 1,
+   "text->entity": 1
+  }
+ },
+ "per_table": {
+  "repairs": {
+   "n": 11,
+   "raw": 0.7273,
+   "kappa": 0.67,
+   "ac1": 0.6749,
+   "lenient": 1.0,
+   "kept": {
+    "n": 9,
+    "raw": 0.8889,
+    "kappa": 0.8548,
+    "ac1": 0.8629
+   },
+   "misses": [],
+   "tables": 1,
+   "missing": 0,
+   "ci": {},
+   "confusion": {
+    "id->drop": 1,
+    "measure_level->drop": 1,
+    "measure_level->group": 1
+   }
+  },
+  "ikea": {
+   "n": 12,
+   "raw": 0.5,
+   "kappa": 0.3793,
+   "ac1": 0.4079,
+   "lenient": 1.0,
+   "kept": {
+    "n": 9,
+    "raw": 0.6667,
+    "kappa": 0.5574,
+    "ac1": 0.5917
+   },
+   "misses": [],
+   "tables": 1,
+   "missing": 0,
+   "ci": {},
+   "confusion": {
+    "entity->drop": 1,
+    "group->entity": 1,
+    "id->entity": 1,
+    "measure_level->drop": 1,
+    "group->drop": 1,
+    "text->id": 1
+   }
+  },
+  "majors": {
+   "n": 13,
+   "raw": 0.9231,
+   "kappa": 0.87,
+   "ac1": 0.9128,
+   "lenient": 1.0,
+   "kept": {
+    "n": 12,
+    "raw": 1.0,
+    "kappa": 1.0,
+    "ac1": 1.0
+   },
+   "misses": [],
+   "tables": 1,
+   "missing": 0,
+   "ci": {},
+   "confusion": {
+    "group->drop": 1
+   }
+  },
+  "treasure": {
+   "n": 4,
+   "raw": 0.75,
+   "kappa": 0.6667,
+   "ac1": 0.6712,
+   "lenient": 1.0,
+   "kept": {
+    "n": 4,
+    "raw": 0.75,
+    "kappa": 0.6667,
+    "ac1": 0.6712
+   },
+   "misses": [],
+   "tables": 1,
+   "missing": 0,
+   "ci": {},
+   "confusion": {
+    "group->entity": 1
+   }
+  },
+  "istat_food": {
+   "n": 8,
+   "raw": 1.0,
+   "kappa": 1.0,
+   "ac1": 1.0,
+   "lenient": 1.0,
+   "kept": {
+    "n": 8,
+    "raw": 1.0,
+    "kappa": 1.0,
+    "ac1": 1.0
+   },
+   "misses": [],
+   "tables": 1,
+   "missing": 0,
+   "ci": {},
+   "confusion": {}
+  },
+  "sfi_grants": {
+   "n": 12,
+   "raw": 0.4167,
+   "kappa": 0.3636,
+   "ac1": 0.3248,
+   "lenient": 1.0,
+   "kept": {
+    "n": 6,
+    "raw": 0.8333,
+    "kappa": 0.8,
+    "ac1": 0.8007
+   },
+   "misses": [],
+   "tables": 1,
+   "missing": 0,
+   "ci": {},
+   "confusion": {
+    "group->drop": 3,
+    "id->drop": 2,
+    "text->drop": 1,
+    "group->entity": 1
+   }
+  },
+  "ocean_temp": {
+   "n": 5,
+   "raw": 0.8,
+   "kappa": 0.7059,
+   "ac1": 0.7436,
+   "lenient": 1.0,
+   "kept": {
+    "n": 5,
+    "raw": 0.8,
+    "kappa": 0.7059,
+    "ac1": 0.7436
+   },
+   "misses": [],
+   "tables": 1,
+   "missing": 0,
+   "ci": {},
+   "confusion": {
+    "measure_level->measure_sum": 1
+   }
+  },
+  "cholesterol": {
+   "n": 18,
+   "raw": 0.7778,
+   "kappa": 0.6308,
+   "ac1": 0.7396,
+   "lenient": 0.9444,
+   "kept": {
+    "n": 15,
+    "raw": 0.9333,
+    "kappa": 0.8661,
+    "ac1": 0.9201
+   },
+   "misses": [
+    "cholesterol.cycle"
+   ],
+   "tables": 1,
+   "missing": 0,
+   "ci": {},
+   "confusion": {
+    "group->drop": 2,
+    "group->time": 1,
+    "measure_level->drop": 1
+   }
+  },
+  "shelters": {
+   "n": 8,
+   "raw": 0.625,
+   "kappa": 0.5789,
+   "ac1": 0.5643,
+   "lenient": 0.875,
+   "kept": {
+    "n": 5,
+    "raw": 1.0,
+    "kappa": 1.0,
+    "ac1": 1.0
+   },
+   "misses": [
+    "shelters.share_of_us_gap_pct"
+   ],
+   "tables": 1,
+   "missing": 0,
+   "ci": {},
+   "confusion": {
+    "text->drop": 2,
+    "measure_level->drop": 1
+   }
+  },
+  "cappuccino": {
+   "n": 6,
+   "raw": 0.5,
+   "kappa": 0.4194,
+   "ac1": 0.382,
+   "lenient": 1.0,
+   "kept": {
+    "n": 3,
+    "raw": 1.0,
+    "kappa": 1.0,
+    "ac1": 1.0
+   },
+   "misses": [],
+   "tables": 1,
+   "missing": 0,
+   "ci": {},
+   "confusion": {
+    "measure_level->drop": 2,
+    "text->drop": 1
+   }
+  },
+  "wrecks": {
+   "n": 11,
+   "raw": 0.4545,
+   "kappa": 0.4054,
+   "ac1": 0.3659,
+   "lenient": 1.0,
+   "kept": {
+    "n": 6,
+    "raw": 0.8333,
+    "kappa": 0.7931,
+    "ac1": 0.7922
+   },
+   "misses": [],
+   "tables": 1,
+   "missing": 0,
+   "ci": {},
+   "confusion": {
+    "group->drop": 2,
+    "measure_level->drop": 2,
+    "text->drop": 1,
+    "text->entity": 1
+   }
+  }
+ }
+}

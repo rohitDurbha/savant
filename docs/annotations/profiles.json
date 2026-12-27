@@ -1,0 +1,1648 @@
+[
+ {
+  "table": "repairs",
+  "rows": 178749,
+  "columns": [
+   {
+    "column": "repair_id",
+    "type": "String",
+    "distinct": 178716,
+    "rows": 178749,
+    "empty_share": 0.0,
+    "examples": [
+     "0550_2026_0214_006",
+     "0550_2026_0214_005",
+     "0250_2026_0307_018",
+     "0882_2025_1122_018",
+     "0250_2026_0307_017",
+     "0882_2025_1122_017"
+    ]
+   },
+   {
+    "column": "repair_date",
+    "type": "Date",
+    "distinct": 2582,
+    "rows": 178749,
+    "empty_share": 0.0,
+    "examples": [
+     "2026-02-14",
+     "2026-03-07",
+     "2025-11-22",
+     "2025-06-07",
+     "2025-09-20",
+     "2025-11-01"
+    ]
+   },
+   {
+    "column": "repair_cafe_number",
+    "type": "Int64",
+    "distinct": 448,
+    "rows": 178749,
+    "empty_share": 0.0,
+    "examples": [
+     "550",
+     "250",
+     "882",
+     "41",
+     "621",
+     "460"
+    ]
+   },
+   {
+    "column": "repair_cafe_name",
+    "type": "String",
+    "distinct": 448,
+    "rows": 178749,
+    "empty_share": 0.0,
+    "examples": [
+     "Louth",
+     "Madrid Medialab Matadero",
+     "Berden",
+     "Utrecht-Leidsche Rijn",
+     "Gif-sur-Yvette",
+     "Kirchzarten"
+    ]
+   },
+   {
+    "column": "country",
+    "type": "String",
+    "distinct": 25,
+    "rows": 178749,
+    "empty_share": 0.0,
+    "examples": [
+     "GB",
+     "ES",
+     "NL",
+     "FR",
+     "DE",
+     "IT"
+    ]
+   },
+   {
+    "column": "kind_of_product",
+    "type": "String",
+    "distinct": 1952,
+    "rows": 178749,
+    "empty_share": 0.0,
+    "examples": [
+     "Vacuum cleaner",
+     "Accordion",
+     "Television",
+     "Table clock",
+     "Smartphone",
+     "Radio / tape recorder"
+    ]
+   },
+   {
+    "column": "category",
+    "type": "String",
+    "distinct": 15,
+    "rows": 178749,
+    "empty_share": 0.0,
+    "examples": [
+     "Household appliances electric",
+     "Display and sound equipment",
+     "Clocks / alarm clocks",
+     "Computer equipment / phones",
+     "Tools electric",
+     "Other"
+    ]
+   },
+   {
+    "column": "brand",
+    "type": "String",
+    "distinct": 8583,
+    "rows": 178749,
+    "empty_share": 0.001,
+    "examples": [
+     "Henry",
+     "Microvox",
+     "LG",
+     "Miele",
+     "Unknown/n.a.",
+     "Samsung"
+    ]
+   },
+   {
+    "column": "estimated_year_of_production",
+    "type": "Int64",
+    "distinct": 141,
+    "rows": 178749,
+    "empty_share": 0.64,
+    "examples": [
+     "2005",
+     "1999",
+     "2017",
+     "2007",
+     "NA",
+     "2010"
+    ]
+   },
+   {
+    "column": "repaired",
+    "type": "String",
+    "distinct": 5,
+    "rows": 178749,
+    "empty_share": 0.0,
+    "examples": [
+     "no",
+     "half",
+     "yes",
+     "NA",
+     "ja"
+    ]
+   },
+   {
+    "column": "repairability",
+    "type": "Int64",
+    "distinct": 12,
+    "rows": 178749,
+    "empty_share": 0.301,
+    "examples": [
+     "3",
+     "6",
+     "7",
+     "NA",
+     "9",
+     "8"
+    ]
+   }
+  ]
+ },
+ {
+  "table": "ikea",
+  "rows": 15393,
+  "columns": [
+   {
+    "column": "country",
+    "type": "String",
+    "distinct": 50,
+    "rows": 15393,
+    "empty_share": 0.0,
+    "examples": [
+     "ae",
+     "at",
+     "au",
+     "be",
+     "bh",
+     "ca"
+    ]
+   },
+   {
+    "column": "language",
+    "type": "String",
+    "distinct": 13,
+    "rows": 15393,
+    "empty_share": 0.0,
+    "examples": [
+     "en",
+     "es",
+     "da",
+     "fr",
+     "hr",
+     "hu"
+    ]
+   },
+   {
+    "column": "category",
+    "type": "String",
+    "distinct": 2,
+    "rows": 15393,
+    "empty_share": 0.0,
+    "examples": [
+     "sofas",
+     "armchairs"
+    ]
+   },
+   {
+    "column": "product_name",
+    "type": "String",
+    "distinct": 118,
+    "rows": 15393,
+    "empty_share": 0.0,
+    "examples": [
+     "GLOSTAD",
+     "KIVIK",
+     "\u00c4PPLARYD",
+     "EKTORP",
+     "J\u00c4TTEBO",
+     "LILLES\u00c4TER"
+    ]
+   },
+   {
+    "column": "name",
+    "type": "String",
+    "distinct": 110,
+    "rows": 15393,
+    "empty_share": 0.014,
+    "examples": [
+     "GLOSTAD",
+     "KIVIK",
+     "\u00c4PPLARYD",
+     "EKTORP",
+     "J\u00c4TTEBO",
+     "LILLES\u00c4TER"
+    ]
+   },
+   {
+    "column": "product_type",
+    "type": "String",
+    "distinct": 1217,
+    "rows": 15393,
+    "empty_share": 0.0,
+    "examples": [
+     "3-seat sofa",
+     "2-seat sofa",
+     "3-seat sofa with chaise longue",
+     "Chaise longue module, right",
+     "4-seat sofa",
+     "Corner section"
+    ]
+   },
+   {
+    "column": "item_no",
+    "type": "Int64",
+    "distinct": 2222,
+    "rows": 15393,
+    "empty_share": 0.0,
+    "examples": [
+     "40573285",
+     "50489012",
+     "99482839",
+     "09418051",
+     "29509007",
+     "29494586"
+    ]
+   },
+   {
+    "column": "price",
+    "type": "Float64",
+    "distinct": 3804,
+    "rows": 15393,
+    "empty_share": 0.0,
+    "examples": [
+     "595",
+     "495",
+     "3095",
+     "4495",
+     "1795",
+     "2500"
+    ]
+   },
+   {
+    "column": "price_usd",
+    "type": "Float64",
+    "distinct": 6916,
+    "rows": 15393,
+    "empty_share": 0.0,
+    "examples": [
+     "162.01",
+     "134.79",
+     "842.75",
+     "1223.96",
+     "488.77",
+     "680.74"
+    ]
+   },
+   {
+    "column": "currency",
+    "type": "String",
+    "distinct": 35,
+    "rows": 15393,
+    "empty_share": 0.0,
+    "examples": [
+     "AED",
+     "EUR",
+     "AUD",
+     "BHD",
+     "CAD",
+     "CHF"
+    ]
+   },
+   {
+    "column": "variants",
+    "type": "Int64",
+    "distinct": 27,
+    "rows": 15393,
+    "empty_share": 0.0,
+    "examples": [
+     "0",
+     "3",
+     "1",
+     "7",
+     "5",
+     "2"
+    ]
+   },
+   {
+    "column": "url",
+    "type": "String",
+    "distinct": 15381,
+    "rows": 15393,
+    "empty_share": 0.0,
+    "examples": [
+     "https://www.ikea.com/ae/en/p/glostad-3-seat-sofa-knisa-dark-",
+     "https://www.ikea.com/ae/en/p/glostad-2-seat-sofa-knisa-dark-",
+     "https://www.ikea.com/ae/en/p/kivik-3-seat-sofa-with-chaise-l",
+     "https://www.ikea.com/ae/en/p/aepplaryd-3-seat-sofa-with-chai",
+     "https://www.ikea.com/ae/en/p/ektorp-3-seat-sofa-kilanda-dark",
+     "https://www.ikea.com/ae/en/p/jaettebo-chaise-longue-module-r"
+    ]
+   }
+  ]
+ },
+ {
+  "table": "majors",
+  "rows": 285,
+  "columns": [
+   {
+    "column": "cip4",
+    "type": "Int64",
+    "distinct": 285,
+    "rows": 285,
+    "empty_share": 0.0,
+    "examples": [
+     "4604",
+     "5003",
+     "4807",
+     "4703",
+     "4903",
+     "4701"
+    ]
+   },
+   {
+    "column": "field_of_study",
+    "type": "String",
+    "distinct": 285,
+    "rows": 285,
+    "empty_share": 0.0,
+    "examples": [
+     "Building/Construction Finishing, Management, and Inspection",
+     "Dance",
+     "Woodworking",
+     "Heavy/Industrial Equipment Maintenance Technologies/Technici",
+     "Marine Transportation",
+     "Electrical/Electronics Maintenance and Repair Technologies/T"
+    ]
+   },
+   {
+    "column": "broad_field",
+    "type": "String",
+    "distinct": 37,
+    "rows": 285,
+    "empty_share": 0.0,
+    "examples": [
+     "Construction Trades",
+     "Visual and Performing Arts",
+     "Precision Production",
+     "Mechanic and Repair Technologies/Technicians",
+     "Transportation and Materials Moving",
+     "Parks, Recreation, Leisure, Fitness, and Kinesiology"
+    ]
+   },
+   {
+    "column": "broad_field_short",
+    "type": "String",
+    "distinct": 37,
+    "rows": 285,
+    "empty_share": 0.0,
+    "examples": [
+     "Construction Trades",
+     "Visual & Performing Arts",
+     "Precision Production",
+     "Mechanic & Repair Tech",
+     "Transportation",
+     "Parks & Recreation"
+    ]
+   },
+   {
+    "column": "median_starting_salary",
+    "type": "Int64",
+    "distinct": 285,
+    "rows": 285,
+    "empty_share": 0.0,
+    "examples": [
+     "72864",
+     "21878",
+     "19151",
+     "65331",
+     "84187",
+     "25583"
+    ]
+   },
+   {
+    "column": "median_salary_4yr",
+    "type": "Int64",
+    "distinct": 277,
+    "rows": 285,
+    "empty_share": 0.028,
+    "examples": [
+     "90691",
+     "39716",
+     "37055",
+     "83528",
+     "117176",
+     "NA"
+    ]
+   },
+   {
+    "column": "ai_exposure",
+    "type": "Float64",
+    "distinct": 234,
+    "rows": 285,
+    "empty_share": 0.0,
+    "examples": [
+     "-1.201",
+     "-1.162",
+     "-1.101",
+     "-1.091",
+     "-0.736",
+     "-0.684"
+    ]
+   },
+   {
+    "column": "ai_exposure_percentile",
+    "type": "Float64",
+    "distinct": 258,
+    "rows": 285,
+    "empty_share": 0.0,
+    "examples": [
+     "0",
+     "0.4",
+     "0.7",
+     "1.1",
+     "1.4",
+     "1.8"
+    ]
+   },
+   {
+    "column": "ai_exposure_language",
+    "type": "Float64",
+    "distinct": 236,
+    "rows": 285,
+    "empty_share": 0.0,
+    "examples": [
+     "-1.133",
+     "-0.557",
+     "-1.174",
+     "-1.129",
+     "-0.905",
+     "-0.783"
+    ]
+   },
+   {
+    "column": "ai_exposure_image",
+    "type": "Float64",
+    "distinct": 241,
+    "rows": 285,
+    "empty_share": 0.0,
+    "examples": [
+     "-0.984",
+     "-1.796",
+     "-0.75",
+     "-0.746",
+     "-0.139",
+     "-0.245"
+    ]
+   },
+   {
+    "column": "n_occupations",
+    "type": "Int64",
+    "distinct": 20,
+    "rows": 285,
+    "empty_share": 0.0,
+    "examples": [
+     "21",
+     "3",
+     "6",
+     "9",
+     "4",
+     "12"
+    ]
+   },
+   {
+    "column": "n_institutions",
+    "type": "Int64",
+    "distinct": 129,
+    "rows": 285,
+    "empty_share": 0.0,
+    "examples": [
+     "4",
+     "62",
+     "1",
+     "7",
+     "49",
+     "3"
+    ]
+   },
+   {
+    "column": "n_graduates",
+    "type": "Int64",
+    "distinct": 266,
+    "rows": 285,
+    "empty_share": 0.0,
+    "examples": [
+     "206",
+     "1798",
+     "24",
+     "25",
+     "632",
+     "20"
+    ]
+   }
+  ]
+ },
+ {
+  "table": "treasure",
+  "rows": 2150,
+  "columns": [
+   {
+    "column": "Area",
+    "type": "String",
+    "distinct": 85,
+    "rows": 2150,
+    "empty_share": 0.023,
+    "examples": [
+     "Bath and North East Somerset",
+     "Bedfordshire",
+     "Berkshire",
+     "Berkshire & Reading",
+     "Bristol",
+     "Buckinghamshire and Milton Keynes"
+    ]
+   },
+   {
+    "column": "Country",
+    "type": "String",
+    "distinct": 3,
+    "rows": 2150,
+    "empty_share": 0.0,
+    "examples": [
+     "England",
+     "Northern Ireland",
+     "Wales"
+    ]
+   },
+   {
+    "column": "Year",
+    "type": "Int64",
+    "distinct": 25,
+    "rows": 2150,
+    "empty_share": 0.0,
+    "examples": [
+     "1998",
+     "1999",
+     "2000",
+     "2001",
+     "2002",
+     "2003"
+    ]
+   },
+   {
+    "column": "n",
+    "type": "Int64",
+    "distinct": 103,
+    "rows": 2150,
+    "empty_share": 0.0,
+    "examples": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "6",
+     "7"
+    ]
+   }
+  ]
+ },
+ {
+  "table": "istat_food",
+  "rows": 115,
+  "columns": [
+   {
+    "column": "Year",
+    "type": "Int64",
+    "distinct": 115,
+    "rows": 115,
+    "empty_share": 0.0,
+    "examples": [
+     "1871",
+     "1872",
+     "1873",
+     "1874",
+     "1875",
+     "1876"
+    ]
+   },
+   {
+    "column": "Sugar",
+    "type": "Int64",
+    "distinct": 108,
+    "rows": 115,
+    "empty_share": 0.061,
+    "examples": [
+     "NA",
+     "102",
+     "170",
+     "19",
+     "64",
+     "192"
+    ]
+   },
+   {
+    "column": "Glucose",
+    "type": "Int64",
+    "distinct": 99,
+    "rows": 115,
+    "empty_share": 0.148,
+    "examples": [
+     "NA",
+     "4754",
+     "38919",
+     "38321",
+     "29448",
+     "32485"
+    ]
+   },
+   {
+    "column": "Coffee_substitute",
+    "type": "Int64",
+    "distinct": 98,
+    "rows": 115,
+    "empty_share": 0.157,
+    "examples": [
+     "NA",
+     "87",
+     "2369",
+     "5871",
+     "6033",
+     "5394"
+    ]
+   },
+   {
+    "column": "Seed_oil",
+    "type": "Int64",
+    "distinct": 66,
+    "rows": 115,
+    "empty_share": 0.435,
+    "examples": [
+     "NA",
+     "166800",
+     "145180",
+     "111290",
+     "252870",
+     "319770"
+    ]
+   },
+   {
+    "column": "Ethyl_alcohol_1",
+    "type": "Int64",
+    "distinct": 111,
+    "rows": 115,
+    "empty_share": 0.043,
+    "examples": [
+     "20817",
+     "30059",
+     "31744",
+     "48540",
+     "66191",
+     "54321"
+    ]
+   },
+   {
+    "column": "Ethyl_alcohol_2",
+    "type": "Int64",
+    "distinct": 105,
+    "rows": 115,
+    "empty_share": 0.096,
+    "examples": [
+     "NA",
+     "23383",
+     "28158",
+     "125811",
+     "27162",
+     "24560"
+    ]
+   },
+   {
+    "column": "Beer",
+    "type": "Int64",
+    "distinct": 105,
+    "rows": 115,
+    "empty_share": 0.096,
+    "examples": [
+     "NA",
+     "112329",
+     "116217",
+     "127364",
+     "131255",
+     "121955"
+    ]
+   }
+  ]
+ },
+ {
+  "table": "sfi_grants",
+  "rows": 7269,
+  "columns": [
+   {
+    "column": "start_date",
+    "type": "Date",
+    "distinct": 860,
+    "rows": 7269,
+    "empty_share": 0.0,
+    "examples": [
+     "2001-10-01",
+     "2001-11-01",
+     "2001-12-01",
+     "2002-04-01",
+     "2002-06-01",
+     "2002-07-01"
+    ]
+   },
+   {
+    "column": "end_date",
+    "type": "Date",
+    "distinct": 1356,
+    "rows": 7269,
+    "empty_share": 0.0,
+    "examples": [
+     "2007-03-31",
+     "2006-12-04",
+     "2007-04-04",
+     "2006-11-05",
+     "2007-05-04",
+     "2007-02-28"
+    ]
+   },
+   {
+    "column": "proposal_id",
+    "type": "String",
+    "distinct": 7269,
+    "rows": 7269,
+    "empty_share": 0.0,
+    "examples": [
+     "00/PI.1/B038",
+     "00/PI.1/B045",
+     "00/PI.1/B052",
+     "00/PI.1/C067",
+     "00/PI.1/C017",
+     "00/PI.1/C028"
+    ]
+   },
+   {
+    "column": "programme_name",
+    "type": "String",
+    "distinct": 67,
+    "rows": 7269,
+    "empty_share": 0.001,
+    "examples": [
+     "Principal Investigator Programme",
+     "ETS Walton Visitor Award",
+     "Centres for Science Engineering and Technology Programme",
+     "Infrastructural Support",
+     "China / Ireland Science & Technology Collaboration Research ",
+     "Research Professorship Programme"
+    ]
+   },
+   {
+    "column": "sub_programme",
+    "type": "String",
+    "distinct": 113,
+    "rows": 7269,
+    "empty_share": 0.619,
+    "examples": [
+     "NA",
+     "Fellow Award",
+     "Planning",
+     "ERCIM Membership",
+     "Building Grant",
+     "Basic Research Grant"
+    ]
+   },
+   {
+    "column": "supplement",
+    "type": "String",
+    "distinct": 15,
+    "rows": 7269,
+    "empty_share": 0.804,
+    "examples": [
+     "NA",
+     "Equipment / Infrastructure Supplement",
+     "Industrial Supplement",
+     "STAR Supplement",
+     "UREKA Supplement",
+     "General Supplement"
+    ]
+   },
+   {
+    "column": "research_body",
+    "type": "String",
+    "distinct": 139,
+    "rows": 7269,
+    "empty_share": 0.0,
+    "examples": [
+     "Trinity College Dublin (TCD)",
+     "Maynooth University (MU)",
+     "Technological University Dublin (TU Dublin)",
+     "Tyndall National Institute (TNI)",
+     "University College Cork (UCC)",
+     "University College Dublin (UCD)"
+    ]
+   },
+   {
+    "column": "research_body_ror_id",
+    "type": "String",
+    "distinct": 70,
+    "rows": 7269,
+    "empty_share": 0.046,
+    "examples": [
+     "https://ror.org/02tyrky19",
+     "https://ror.org/048nfjm95",
+     "https://ror.org/04t0qbt32",
+     "https://ror.org/007ecwd34",
+     "https://ror.org/03265fv13",
+     "https://ror.org/05m7pjf47"
+    ]
+   },
+   {
+    "column": "funder_name",
+    "type": "String",
+    "distinct": 1,
+    "rows": 7269,
+    "empty_share": 0.0,
+    "examples": [
+     "Science Foundation Ireland"
+    ]
+   },
+   {
+    "column": "crossref_funder_registry_id",
+    "type": "String",
+    "distinct": 1,
+    "rows": 7269,
+    "empty_share": 0.0,
+    "examples": [
+     "10.13039/501100001602"
+    ]
+   },
+   {
+    "column": "proposal_title",
+    "type": "String",
+    "distinct": 6132,
+    "rows": 7269,
+    "empty_share": 0.0,
+    "examples": [
+     "Establishing functional proteomic maps of proteins involved ",
+     "Pathogen-derived immunomodulatory molecules: future immunoth",
+     "Functional Organisation of Eukaryotic Genomes",
+     "Centre for the analysis and design of interacting computer c",
+     "Measurement-Based Resource Management in Communication Netwo",
+     "Nanostructures and Molecule Mechanics."
+    ]
+   },
+   {
+    "column": "current_total_commitment",
+    "type": "Float64",
+    "distinct": 6335,
+    "rows": 7269,
+    "empty_share": 0.0,
+    "examples": [
+     "5471668.03",
+     "8069351.7",
+     "5632098.22",
+     "7939335.11",
+     "2993354.6",
+     "7567188.72"
+    ]
+   }
+  ]
+ },
+ {
+  "table": "ocean_temp",
+  "rows": 19165,
+  "columns": [
+   {
+    "column": "date",
+    "type": "Date",
+    "distinct": 2847,
+    "rows": 19165,
+    "empty_share": 0.0,
+    "examples": [
+     "2018-02-20",
+     "2018-02-21",
+     "2018-02-22",
+     "2018-02-23",
+     "2018-02-24",
+     "2018-02-25"
+    ]
+   },
+   {
+    "column": "sensor_depth_at_low_tide_m",
+    "type": "Int64",
+    "distinct": 7,
+    "rows": 19165,
+    "empty_share": 0.0,
+    "examples": [
+     "2",
+     "5",
+     "10",
+     "15",
+     "20",
+     "30"
+    ]
+   },
+   {
+    "column": "mean_temperature_degree_c",
+    "type": "Float64",
+    "distinct": 18347,
+    "rows": 19165,
+    "empty_share": 0.0,
+    "examples": [
+     "1.5848387096774195",
+     "1.4951612903225806",
+     "1.4864285714285714",
+     "1.627",
+     "1.84375",
+     "1.9194285714285715"
+    ]
+   },
+   {
+    "column": "sd_temperature_degree_c",
+    "type": "Float64",
+    "distinct": 18671,
+    "rows": 19165,
+    "empty_share": 0.0,
+    "examples": [
+     "0.041301409801759795",
+     "0.04288519307344016",
+     "0.030671764586621676",
+     "0.04842932995613299",
+     "0.042331258945027414",
+     "0.022435622185648065"
+    ]
+   },
+   {
+    "column": "n_obs",
+    "type": "Int64",
+    "distinct": 56,
+    "rows": 19165,
+    "empty_share": 0.0,
+    "examples": [
+     "31",
+     "21",
+     "32",
+     "142",
+     "143",
+     "96"
+    ]
+   }
+  ]
+ },
+ {
+  "table": "cholesterol",
+  "rows": 52678,
+  "columns": [
+   {
+    "column": "seqn",
+    "type": "Int64",
+    "distinct": 52678,
+    "rows": 52678,
+    "empty_share": 0.0,
+    "examples": [
+     "2",
+     "5",
+     "6",
+     "7",
+     "10",
+     "12"
+    ]
+   },
+   {
+    "column": "cycle",
+    "type": "String",
+    "distinct": 10,
+    "rows": 52678,
+    "empty_share": 0.0,
+    "examples": [
+     "1999-2000",
+     "2001-2002",
+     "2003-2004",
+     "2005-2006",
+     "2007-2008",
+     "2009-2010"
+    ]
+   },
+   {
+    "column": "age",
+    "type": "Int64",
+    "distinct": 68,
+    "rows": 52678,
+    "empty_share": 0.0,
+    "examples": [
+     "77",
+     "49",
+     "19",
+     "59",
+     "43",
+     "37"
+    ]
+   },
+   {
+    "column": "sex",
+    "type": "String",
+    "distinct": 2,
+    "rows": 52678,
+    "empty_share": 0.0,
+    "examples": [
+     "Male",
+     "Female"
+    ]
+   },
+   {
+    "column": "race",
+    "type": "String",
+    "distinct": 5,
+    "rows": 52678,
+    "empty_share": 0.0,
+    "examples": [
+     "Non-Hispanic White",
+     "Other/Multi",
+     "Non-Hispanic Black",
+     "Mexican American",
+     "Other Hispanic"
+    ]
+   },
+   {
+    "column": "total_chol",
+    "type": "Int64",
+    "distinct": 353,
+    "rows": 52678,
+    "empty_share": 0.0,
+    "examples": [
+     "215",
+     "279",
+     "153",
+     "245",
+     "140",
+     "156"
+    ]
+   },
+   {
+    "column": "hdl",
+    "type": "Int64",
+    "distinct": 159,
+    "rows": 52678,
+    "empty_share": 0.0,
+    "examples": [
+     "54",
+     "42",
+     "61",
+     "105",
+     "51",
+     "38"
+    ]
+   },
+   {
+    "column": "ldl",
+    "type": "Int64",
+    "distinct": 267,
+    "rows": 52678,
+    "empty_share": 0.535,
+    "examples": [
+     "136",
+     "168",
+     "NA",
+     "127",
+     "80",
+     "89"
+    ]
+   },
+   {
+    "column": "triglycerides",
+    "type": "Int64",
+    "distinct": 690,
+    "rows": 52678,
+    "empty_share": 0.518,
+    "examples": [
+     "128",
+     "347",
+     "NA",
+     "62",
+     "45",
+     "146"
+    ]
+   },
+   {
+    "column": "non_hdl",
+    "type": "Int64",
+    "distinct": 352,
+    "rows": 52678,
+    "empty_share": 0.0,
+    "examples": [
+     "161",
+     "237",
+     "92",
+     "140",
+     "89",
+     "118"
+    ]
+   },
+   {
+    "column": "tc_hdl_ratio",
+    "type": "Float64",
+    "distinct": 973,
+    "rows": 52678,
+    "empty_share": 0.0,
+    "examples": [
+     "3.98",
+     "6.64",
+     "2.51",
+     "2.33",
+     "2.75",
+     "4.11"
+    ]
+   },
+   {
+    "column": "ldl_hdl_ratio",
+    "type": "Float64",
+    "distinct": 620,
+    "rows": 52678,
+    "empty_share": 0.535,
+    "examples": [
+     "2.52",
+     "4",
+     "NA",
+     "1.21",
+     "1.57",
+     "2.34"
+    ]
+   },
+   {
+    "column": "died",
+    "type": "Int64",
+    "distinct": 2,
+    "rows": 52678,
+    "empty_share": 0.0,
+    "examples": [
+     "1",
+     "0"
+    ]
+   },
+   {
+    "column": "followup_months",
+    "type": "Int64",
+    "distinct": 250,
+    "rows": 52678,
+    "empty_share": 0.0,
+    "examples": [
+     "177",
+     "244",
+     "245",
+     "236",
+     "231",
+     "16"
+    ]
+   },
+   {
+    "column": "cause_of_death",
+    "type": "String",
+    "distinct": 11,
+    "rows": 52678,
+    "empty_share": 0.855,
+    "examples": [
+     "Alzheimer's disease",
+     "NA",
+     "Heart disease",
+     "Chronic respiratory disease",
+     "Cancer",
+     "All other causes"
+    ]
+   },
+   {
+    "column": "survey_weight",
+    "type": "Float64",
+    "distinct": 38141,
+    "rows": 52678,
+    "empty_share": 0.0,
+    "examples": [
+     "28325.38489774505",
+     "99445.0657350542",
+     "39656.60044413089",
+     "25525.423408792947",
+     "22445.808572413058",
+     "95494.21405245928"
+    ]
+   },
+   {
+    "column": "psu",
+    "type": "Int64",
+    "distinct": 3,
+    "rows": 52678,
+    "empty_share": 0.0,
+    "examples": [
+     "3",
+     "2",
+     "1"
+    ]
+   },
+   {
+    "column": "strata",
+    "type": "Int64",
+    "distinct": 148,
+    "rows": 52678,
+    "empty_share": 0.0,
+    "examples": [
+     "1",
+     "8",
+     "2",
+     "4",
+     "7",
+     "6"
+    ]
+   }
+  ]
+ },
+ {
+  "table": "shelters",
+  "rows": 51,
+  "columns": [
+   {
+    "column": "rank",
+    "type": "Int64",
+    "distinct": 51,
+    "rows": 51,
+    "empty_share": 0.0,
+    "examples": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6"
+    ]
+   },
+   {
+    "column": "state",
+    "type": "String",
+    "distinct": 51,
+    "rows": 51,
+    "empty_share": 0.0,
+    "examples": [
+     "Delaware",
+     "New Hampshire",
+     "Rhode Island",
+     "Vermont",
+     "Idaho",
+     "Montana"
+    ]
+   },
+   {
+    "column": "gap",
+    "type": "Int64",
+    "distinct": 38,
+    "rows": 51,
+    "empty_share": 0.0,
+    "examples": [
+     "0",
+     "50",
+     "100",
+     "200",
+     "400",
+     "600"
+    ]
+   },
+   {
+    "column": "gap_is_upper_bound",
+    "type": "String",
+    "distinct": 2,
+    "rows": 51,
+    "empty_share": 0.0,
+    "examples": [
+     "False",
+     "True"
+    ]
+   },
+   {
+    "column": "share_of_us_gap_pct",
+    "type": "Float64",
+    "distinct": 27,
+    "rows": 51,
+    "empty_share": 0.098,
+    "examples": [
+     "0",
+     "<0.1",
+     "0.1",
+     "0.2",
+     "0.3",
+     "0.4"
+    ]
+   },
+   {
+    "column": "no_kill_statewide",
+    "type": "String",
+    "distinct": 2,
+    "rows": 51,
+    "empty_share": 0.0,
+    "examples": [
+     "True",
+     "False"
+    ]
+   },
+   {
+    "column": "save_rate",
+    "type": "String",
+    "distinct": 6,
+    "rows": 51,
+    "empty_share": 0.902,
+    "examples": [
+     "89%",
+     "79.8%",
+     "85%",
+     "Just over 80%",
+     "77%"
+    ]
+   },
+   {
+    "column": "save_rate_source",
+    "type": "String",
+    "distinct": 6,
+    "rows": 51,
+    "empty_share": 0.902,
+    "examples": [
+     "Best Friends 2025 New York dataset (dogs 88%, cats 90%)",
+     "Best Friends 2025 Georgia data release, 2026",
+     "Best Friends 2025 Florida dataset, via Florida Companion Ani",
+     "Best Friends California release, Nov 2026 ('saved just over ",
+     "Best Friends 2025 Texas data release, Apr 15, 2026"
+    ]
+   }
+  ]
+ },
+ {
+  "table": "cappuccino",
+  "rows": 87,
+  "columns": [
+   {
+    "column": "country",
+    "type": "String",
+    "distinct": 87,
+    "rows": 87,
+    "empty_share": 0.0,
+    "examples": [
+     "Australia",
+     "Italy",
+     "New\u00a0Zealand",
+     "Switzerland",
+     "Netherlands",
+     "Puerto Rico"
+    ]
+   },
+   {
+    "column": "index",
+    "type": "Float64",
+    "distinct": 87,
+    "rows": 87,
+    "empty_share": 0.0,
+    "examples": [
+     "10.075824344431634",
+     "11.866254474454932",
+     "12.748509668976883",
+     "14.400591643042029",
+     "14.864245992803408",
+     "14.884318766066837"
+    ]
+   },
+   {
+    "column": "n",
+    "type": "Int64",
+    "distinct": 34,
+    "rows": 87,
+    "empty_share": 0.0,
+    "examples": [
+     "171",
+     "15",
+     "35",
+     "18",
+     "73",
+     "1"
+    ]
+   },
+   {
+    "column": "minutes",
+    "type": "Int64",
+    "distinct": 58,
+    "rows": 87,
+    "empty_share": 0.0,
+    "examples": [
+     "10",
+     "11",
+     "12",
+     "14",
+     "15",
+     "16"
+    ]
+   },
+   {
+    "column": "seconds",
+    "type": "Int64",
+    "distinct": 43,
+    "rows": 87,
+    "empty_share": 0.0,
+    "examples": [
+     "4",
+     "51",
+     "44",
+     "24",
+     "53",
+     "56"
+    ]
+   },
+   {
+    "column": "index_as_time",
+    "type": "String",
+    "distinct": 87,
+    "rows": 87,
+    "empty_share": 0.0,
+    "examples": [
+     "10:04",
+     "11:51",
+     "12:44",
+     "14:24",
+     "14:51",
+     "14:53"
+    ]
+   }
+  ]
+ },
+ {
+  "table": "wrecks",
+  "rows": 17981,
+  "columns": [
+   {
+    "column": "date",
+    "type": "Date",
+    "distinct": 9744,
+    "rows": 17981,
+    "empty_share": 0.184,
+    "examples": [
+     "1894-12-28",
+     "1862-01-22",
+     "1824-02-18",
+     "1888-10-19",
+     "1838-10-23",
+     "1886-07-31"
+    ]
+   },
+   {
+    "column": "year",
+    "type": "Int64",
+    "distinct": 309,
+    "rows": 17981,
+    "empty_share": 0.184,
+    "examples": [
+     "1894",
+     "1862",
+     "1824",
+     "1888",
+     "1838",
+     "1886"
+    ]
+   },
+   {
+    "column": "wreck_name",
+    "type": "String",
+    "distinct": 7812,
+    "rows": 17981,
+    "empty_share": 0.283,
+    "examples": [
+     "Actur",
+     "Anne McLeod",
+     "Barbara & Jannette",
+     "Bee (SS)",
+     "Bloom",
+     "Breadalbane"
+    ]
+   },
+   {
+    "column": "wreck_no",
+    "type": "String",
+    "distinct": 17981,
+    "rows": 17981,
+    "empty_share": 0.0,
+    "examples": [
+     "W00001",
+     "W00007",
+     "W00008",
+     "W00009",
+     "W00010",
+     "W00011"
+    ]
+   },
+   {
+    "column": "classification",
+    "type": "String",
+    "distinct": 138,
+    "rows": 17981,
+    "empty_share": 0.442,
+    "examples": [
+     "Schooner",
+     "Sloop",
+     "Iron Steamship",
+     "Brig",
+     "Unknown",
+     "Lugger"
+    ]
+   },
+   {
+    "column": "description",
+    "type": "String",
+    "distinct": 3417,
+    "rows": 17981,
+    "empty_share": 0.0,
+    "examples": [
+     "Schooner of Dublin, stranded en route to Cunningham\u00e2\u0080\u0099s of M",
+     "71-ton, 6-year-old schooner. Captain was Darby.En route from",
+     "Sloop en route from Irvine to Dundalk, struck a rock, sank. ",
+     "88-ton, 18-year-old iron steamship. Owned by \u00e2\u0080\u0098Bee\u00e2\u0080\u0099 SS. C",
+     "Schooner valued at \u00c2\u00a3600, became a total wreck, crew saved.",
+     "115-ton, 23-year-old wooden brig of Irvine. Owned by A. Gold"
+    ]
+   },
+   {
+    "column": "descriptive_date",
+    "type": "Date",
+    "distinct": 9727,
+    "rows": 17981,
+    "empty_share": 0.185,
+    "examples": [
+     "28/12/1894",
+     "22/01/1862",
+     "18/02/1824",
+     "19/10/1888",
+     "23/10/1838",
+     "31/07/1886"
+    ]
+   },
+   {
+    "column": "place_of_loss",
+    "type": "String",
+    "distinct": 9995,
+    "rows": 17981,
+    "empty_share": 0.08,
+    "examples": [
+     "Carlingford Bar to Greencastle pier, Carlingford Lough",
+     "Carlingford, near, Carlingford Lough",
+     "Carlingford Bar, outside, on a rock, Carlingford Lough",
+     "Carlingford Lough entrance/ Helly Hunter Rock",
+     "Carlingford Bar, Carlingford Lough",
+     "Carlingford Lough, entrance"
+    ]
+   },
+   {
+    "column": "latitude",
+    "type": "Float64",
+    "distinct": 2304,
+    "rows": 17981,
+    "empty_share": 0.802,
+    "examples": [
+     "NA",
+     "54.01683",
+     "54.05056",
+     "54.04722",
+     "54.01717",
+     "54.02222"
+    ]
+   },
+   {
+    "column": "longitude",
+    "type": "Float64",
+    "distinct": 2413,
+    "rows": 17981,
+    "empty_share": 0.802,
+    "examples": [
+     "NA",
+     "-6.06167",
+     "-6.15278",
+     "-6.15333",
+     "-6.05767",
+     "-6.08667"
+    ]
+   },
+   {
+    "column": "source_of_co_ordinate",
+    "type": "String",
+    "distinct": 340,
+    "rows": 17981,
+    "empty_share": 0.811,
+    "examples": [
+     "NA",
+     "UKHO;INIS HYDRO",
+     "UKHO",
+     "UKHO; INIS HYDRO",
+     "National Monuments Service",
+     "GSI"
+    ]
+   }
+  ]
+ }
+]

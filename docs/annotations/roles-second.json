@@ -1,0 +1,13 @@
+{
+"repairs":{"repair_id":"id","repair_date":"time","repair_cafe_number":"drop","repair_cafe_name":"entity","country":"group","kind_of_product":"entity","category":"group","brand":"entity","estimated_year_of_production":"drop","repaired":"group","repairability":"measure_level"},
+"ikea":{"country":"group","language":"group","category":"group","product_name":"entity","name":"drop","product_type":"entity","item_no":"entity","price":"drop","price_usd":"measure_level","currency":"drop","variants":"measure_level","url":"id"},
+"majors":{"cip4":"id","field_of_study":"entity","broad_field":"group","broad_field_short":"drop","median_starting_salary":"measure_level","median_salary_4yr":"measure_level","ai_exposure":"measure_level","ai_exposure_percentile":"measure_level","ai_exposure_language":"measure_level","ai_exposure_image":"measure_level","n_occupations":"measure_level","n_institutions":"measure_level","n_graduates":"measure_sum"},
+"treasure":{"Area":"entity","Country":"group","Year":"time","n":"measure_sum"},
+"istat_food":{"Year":"time","Sugar":"measure_sum","Glucose":"measure_sum","Coffee_substitute":"measure_sum","Seed_oil":"measure_sum","Ethyl_alcohol_1":"measure_sum","Ethyl_alcohol_2":"measure_sum","Beer":"measure_sum"},
+"sfi_grants":{"start_date":"time","end_date":"drop","proposal_id":"id","programme_name":"group","sub_programme":"drop","supplement":"drop","research_body":"entity","research_body_ror_id":"drop","funder_name":"drop","crossref_funder_registry_id":"drop","proposal_title":"text","current_total_commitment":"measure_sum"},
+"ocean_temp":{"date":"time","sensor_depth_at_low_tide_m":"group","mean_temperature_degree_c":"measure_level","sd_temperature_degree_c":"measure_level","n_obs":"measure_sum"},
+"cholesterol":{"seqn":"id","cycle":"time","age":"measure_level","sex":"group","race":"group","total_chol":"measure_level","hdl":"measure_level","ldl":"measure_level","triglycerides":"measure_level","non_hdl":"measure_level","tc_hdl_ratio":"measure_level","ldl_hdl_ratio":"measure_level","died":"measure_level","followup_months":"measure_level","cause_of_death":"group","survey_weight":"drop","psu":"drop","strata":"drop"},
+"shelters":{"rank":"id","state":"entity","gap":"measure_sum","gap_is_upper_bound":"group","share_of_us_gap_pct":"drop","no_kill_statewide":"group","save_rate":"drop","save_rate_source":"drop"},
+"cappuccino":{"country":"entity","index":"measure_level","n":"measure_sum","minutes":"drop","seconds":"drop","index_as_time":"drop"},
+"wrecks":{"date":"time","year":"drop","wreck_name":"entity","wreck_no":"id","classification":"group","description":"text","descriptive_date":"drop","place_of_loss":"entity","latitude":"drop","longitude":"drop","source_of_co_ordinate":"drop"}
+}
