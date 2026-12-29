@@ -238,3 +238,42 @@ def test_split_dates_reads_numeric_months_and_year_month_pairs():
     )
     got = _split_dates(sp, raw).to_list()
     assert got == [date(2024, 3, 1), date(2024, 12, 1), None]
+
+
+def test_split_dates_reads_us_style_dates_for_the_judges_table():
+    from savant.realbench import Source, Spec, _split_dates
+
+    raw = pl.DataFrame({"d": ["03/23/2012", "01/14/1880", None]})
+    sp = Spec(
+        "x", "events", Source("r", "s", "p", ""), "", {}, forecast={"split": ("d", "%m/%d/%Y")}
+    )
+    assert _split_dates(sp, raw).to_list() == [date(2012, 3, 23), date(1880, 1, 14), None]
+
+
+def test_part_four_holds_fourteen_tables_with_the_hashed_split():
+    from savant.realbench import split_for
+
+    part4 = [
+        "sydney_beaches",
+        "netflix_movies",
+        "billboard",
+        "fide",
+        "penguins",
+        "palmtrees",
+        "monsters",
+        "bl_funding",
+        "roundabouts",
+        "nsf_terminations",
+        "munros",
+        "judges",
+        "allrecipes",
+        "agencies",
+    ]
+    got = {s.id: s for s in SPECS if s.id in part4}
+    assert len(got) == 14 and len(SPECS) >= 49
+    assert {i for i, s in got.items() if s.split == "test"} == {
+        "sydney_beaches",
+        "fide",
+        "monsters",
+    }
+    assert all(s.split == split_for(s.group) for s in got.values())
