@@ -277,3 +277,32 @@ def test_part_four_holds_fourteen_tables_with_the_hashed_split():
         "monsters",
     }
     assert all(s.split == split_for(s.group) for s in got.values())
+
+
+def test_part_five_reaches_sixty_tables_from_three_more_collections():
+    from savant.realbench import split_for
+
+    part5 = [
+        "seattle_weather",
+        "taxis",
+        "diamonds",
+        "titanic",
+        "air_passengers",
+        "births",
+        "bechdel",
+        "marvel",
+        "congress",
+        "daily_show",
+        "us_employment",
+        "mpg",
+    ]
+    got = {s.id: s for s in SPECS if s.id in part5}
+    assert len(got) == 12 and len(SPECS) >= 60
+    assert {i for i, s in got.items() if s.split == "test"} == {"marvel", "daily_show"}
+    assert all(s.split == split_for(s.group) for s in got.values())
+    # The NOAA weather joins the global temperature table's group, so both stay in dev.
+    assert got["seattle_weather"].group == next(x.group for x in SPECS if x.id == "global_temp")
+    # Alive repeats survived as yes or no, so the titanic key requires dropping it.
+    titanic = got["titanic"]
+    assert any(d["column"] == ["alive"] and not d.get("optional") for d in titanic.damage)
+    assert titanic.roles["alive"] == "drop"

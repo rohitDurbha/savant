@@ -1,0 +1,3233 @@
+{
+ "split": "dev",
+ "burn": null,
+ "tables": [
+  "real-superstore",
+  "real-superstore-r",
+  "real-hotels",
+  "real-hotels-r",
+  "real-telco",
+  "real-telco-r",
+  "real-hr_attrition",
+  "real-hr_attrition-r",
+  "real-netflix",
+  "real-netflix-r",
+  "real-spotify",
+  "real-spotify-r",
+  "real-chocolate",
+  "real-chocolate-r",
+  "real-fremont",
+  "real-fremont-r",
+  "real-bikeshare",
+  "real-bikeshare-r",
+  "real-walmart",
+  "real-walmart-r",
+  "real-global_temp",
+  "real-global_temp-r",
+  "real-sp500",
+  "real-sp500-r",
+  "real-owid_co2",
+  "real-owid_co2-r",
+  "real-treasure",
+  "real-treasure-r",
+  "real-istat_food",
+  "real-istat_food-r",
+  "real-ocean_temp",
+  "real-ocean_temp-r",
+  "real-shelters",
+  "real-shelters-r",
+  "real-wrecks",
+  "real-wrecks-r",
+  "real-longbeach",
+  "real-longbeach-r",
+  "real-vesuvius",
+  "real-vesuvius-r",
+  "real-cranes",
+  "real-cranes-r",
+  "real-who_tb",
+  "real-who_tb-r",
+  "real-measles",
+  "real-measles-r",
+  "real-qatarcars",
+  "real-qatarcars-r",
+  "real-himalaya",
+  "real-himalaya-r",
+  "real-netflix_movies",
+  "real-netflix_movies-r",
+  "real-billboard",
+  "real-billboard-r",
+  "real-penguins",
+  "real-penguins-r",
+  "real-palmtrees",
+  "real-palmtrees-r",
+  "real-bl_funding",
+  "real-bl_funding-r",
+  "real-roundabouts",
+  "real-roundabouts-r",
+  "real-nsf_terminations",
+  "real-nsf_terminations-r",
+  "real-munros",
+  "real-munros-r",
+  "real-judges",
+  "real-judges-r",
+  "real-allrecipes",
+  "real-allrecipes-r",
+  "real-agencies",
+  "real-agencies-r",
+  "real-seattle_weather",
+  "real-seattle_weather-r",
+  "real-taxis",
+  "real-taxis-r",
+  "real-diamonds",
+  "real-diamonds-r",
+  "real-titanic",
+  "real-titanic-r",
+  "real-air_passengers",
+  "real-air_passengers-r",
+  "real-births",
+  "real-births-r",
+  "real-bechdel",
+  "real-bechdel-r",
+  "real-congress",
+  "real-congress-r",
+  "real-us_employment",
+  "real-us_employment-r",
+  "real-mpg",
+  "real-mpg-r"
+ ],
+ "gold": {
+  "summary": {
+   "tasks": 92,
+   "ci": {
+    "named": {
+     "clean": {
+      "mean": 1.0,
+      "n": 46,
+      "clusters": 46,
+      "se": 0.0,
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "ci_boot": [
+       1.0,
+       1.0
+      ]
+     },
+     "roles": {
+      "mean": 1.0,
+      "n": 46,
+      "clusters": 46,
+      "se": 0.0,
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "ci_boot": [
+       1.0,
+       1.0
+      ]
+     },
+     "dashboard": {
+      "mean": 1.0,
+      "n": 46,
+      "clusters": 46,
+      "se": 0.0,
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "ci_boot": [
+       1.0,
+       1.0
+      ]
+     },
+     "forecast": {
+      "mean": 0.8327,
+      "n": 46,
+      "clusters": 46,
+      "se": 0.031,
+      "ci": [
+       0.7702,
+       0.8951
+      ],
+      "ci_boot": [
+       0.775,
+       0.891
+      ]
+     },
+     "predict": {
+      "mean": 1.0,
+      "n": 46,
+      "clusters": 46,
+      "se": 0.0,
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "ci_boot": [
+       1.0,
+       1.0
+      ]
+     },
+     "overall": {
+      "mean": 0.9665,
+      "n": 46,
+      "clusters": 46,
+      "se": 0.0062,
+      "ci": [
+       0.954,
+       0.979
+      ],
+      "ci_boot": [
+       0.955,
+       0.9782
+      ]
+     }
+    },
+    "renamed": {
+     "clean": {
+      "mean": 1.0,
+      "n": 46,
+      "clusters": 46,
+      "se": 0.0,
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "ci_boot": [
+       1.0,
+       1.0
+      ]
+     },
+     "roles": {
+      "mean": 1.0,
+      "n": 46,
+      "clusters": 46,
+      "se": 0.0,
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "ci_boot": [
+       1.0,
+       1.0
+      ]
+     },
+     "dashboard": {
+      "mean": 1.0,
+      "n": 46,
+      "clusters": 46,
+      "se": 0.0,
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "ci_boot": [
+       1.0,
+       1.0
+      ]
+     },
+     "forecast": {
+      "mean": 0.8327,
+      "n": 46,
+      "clusters": 46,
+      "se": 0.031,
+      "ci": [
+       0.7702,
+       0.8951
+      ],
+      "ci_boot": [
+       0.775,
+       0.891
+      ]
+     },
+     "predict": {
+      "mean": 1.0,
+      "n": 46,
+      "clusters": 46,
+      "se": 0.0,
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "ci_boot": [
+       1.0,
+       1.0
+      ]
+     },
+     "overall": {
+      "mean": 0.9665,
+      "n": 46,
+      "clusters": 46,
+      "se": 0.0062,
+      "ci": [
+       0.954,
+       0.979
+      ],
+      "ci_boot": [
+       0.955,
+       0.9782
+      ]
+     }
+    },
+    "all": {
+     "clean": {
+      "mean": 1.0,
+      "n": 92,
+      "clusters": 46,
+      "se": 0.0,
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "ci_boot": [
+       1.0,
+       1.0
+      ]
+     },
+     "roles": {
+      "mean": 1.0,
+      "n": 92,
+      "clusters": 46,
+      "se": 0.0,
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "ci_boot": [
+       1.0,
+       1.0
+      ]
+     },
+     "dashboard": {
+      "mean": 1.0,
+      "n": 92,
+      "clusters": 46,
+      "se": 0.0,
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "ci_boot": [
+       1.0,
+       1.0
+      ]
+     },
+     "forecast": {
+      "mean": 0.8327,
+      "n": 92,
+      "clusters": 46,
+      "se": 0.031,
+      "ci": [
+       0.7702,
+       0.8951
+      ],
+      "ci_boot": [
+       0.775,
+       0.891
+      ]
+     },
+     "predict": {
+      "mean": 1.0,
+      "n": 92,
+      "clusters": 46,
+      "se": 0.0,
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "ci_boot": [
+       1.0,
+       1.0
+      ]
+     },
+     "overall": {
+      "mean": 0.9665,
+      "n": 92,
+      "clusters": 46,
+      "se": 0.0062,
+      "ci": [
+       0.954,
+       0.979
+      ],
+      "ci_boot": [
+       0.955,
+       0.9782
+      ]
+     }
+    }
+   },
+   "named": {
+    "clean": 1.0,
+    "roles": 1.0,
+    "dashboard": 1.0,
+    "forecast": 0.8327,
+    "predict": 1.0,
+    "overall": 0.9665,
+    "tasks": 46
+   },
+   "renamed": {
+    "clean": 1.0,
+    "roles": 1.0,
+    "dashboard": 1.0,
+    "forecast": 0.8327,
+    "predict": 1.0,
+    "overall": 0.9665,
+    "tasks": 46
+   },
+   "all": {
+    "clean": 1.0,
+    "roles": 1.0,
+    "dashboard": 1.0,
+    "forecast": 0.8327,
+    "predict": 1.0,
+    "overall": 0.9665,
+    "tasks": 92
+   },
+   "rename_gap": {
+    "paired": true,
+    "gap": 0.0,
+    "ci": [
+     0.0,
+     0.0
+    ],
+    "p_sign_flip": 1.0,
+    "tables": 46
+   },
+   "by_shape": {
+    "real:counts": 1.0,
+    "real:daily": 0.9773,
+    "real:events": 0.9303,
+    "real:hourly": 0.9349,
+    "real:measurements": 0.9487,
+    "real:monthly": 0.9373,
+    "real:orders": 0.9298,
+    "real:panel": 0.954,
+    "real:records": 1.0,
+    "real:yearly": 0.9
+   }
+  },
+  "per_table": {
+   "real-superstore": {
+    "clean": 1.0,
+    "roles": 1.0,
+    "dashboard": 1.0,
+    "forecast": 0.5,
+    "predict": 1.0,
+    "overall": 0.9,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 11.3
+   },
+   "real-superstore-r": {
+    "clean": 1.0,
+    "roles": 1.0,
+    "dashboard": 1.0,
+    "forecast": 0.5,
+    "predict": 1.0,
+    "overall": 0.9,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 5.4
+   },
+   "real-hotels": {
+    "clean": 1.0,
+    "roles": 1.0,
+    "dashboard": 1.0,
+    "forecast": 0.798,
+    "predict": 1.0,
+    "overall": 0.9596,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 213.2
+   },
+   "real-hotels-r": {
+    "clean": 1.0,
+    "roles": 1.0,
+    "dashboard": 1.0,
+    "forecast": 0.798,
+    "predict": 1.0,
+    "overall": 0.9596,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 252.9
+   },
+   "real-telco": {
+    "clean": 1.0,
+    "roles": 1.0,
+    "dashboard": 1.0,
+    "forecast": 1.0,
+    "predict": 1.0,
+    "overall": 1.0,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 11.3
+   },
+   "real-telco-r": {
+    "clean": 1.0,
+    "roles": 1.0,
+    "dashboard": 1.0,
+    "forecast": 1.0,
+    "predict": 1.0,
+    "overall": 1.0,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 11.0
+   },
+   "real-hr_attrition": {
+    "clean": 1.0,
+    "roles": 1.0,
+    "dashboard": 1.0,
+    "forecast": 1.0,
+    "predict": 1.0,
+    "overall": 1.0,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 6.8
+   },
+   "real-hr_attrition-r": {
+    "clean": 1.0,
+    "roles": 1.0,
+    "dashboard": 1.0,
+    "forecast": 1.0,
+    "predict": 1.0,
+    "overall": 1.0,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 6.6
+   },
+   "real-netflix": {
+    "clean": 1.0,
+    "roles": 1.0,
+    "dashboard": 1.0,
+    "forecast": 0.5,
+    "predict": 1.0,
+    "overall": 0.9,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 22.9
+   },
+   "real-netflix-r": {
+    "clean": 1.0,
+    "roles": 1.0,
+    "dashboard": 1.0,
+    "forecast": 0.5,
+    "predict": 1.0,
+    "overall": 0.9,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 20.6
+   },
+   "real-spotify": {
+    "clean": 1.0,
+    "roles": 1.0,
+    "dashboard": 1.0,
+    "forecast": 1.0,
+    "predict": 1.0,
+    "overall": 1.0,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 36.2
+   },
+   "real-spotify-r": {
+    "clean": 1.0,
+    "roles": 1.0,
+    "dashboard": 1.0,
+    "forecast": 1.0,
+    "predict": 1.0,
+    "overall": 1.0,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 34.2
+   },
+   "real-chocolate": {
+    "clean": 1.0,
+    "roles": 1.0,
+    "dashboard": 1.0,
+    "forecast": 1.0,
+    "predict": 1.0,
+    "overall": 1.0,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 1.1
+   },
+   "real-chocolate-r": {
+    "clean": 1.0,
+    "roles": 1.0,
+    "dashboard": 1.0,
+    "forecast": 1.0,
+    "predict": 1.0,
+    "overall": 1.0,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 0.9
+   },
+   "real-fremont": {
+    "clean": 1.0,
+    "roles": 1.0,
+    "dashboard": 1.0,
+    "forecast": 0.6745,
+    "predict": 1.0,
+    "overall": 0.9349,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 0.3
+   },
+   "real-fremont-r": {
+    "clean": 1.0,
+    "roles": 1.0,
+    "dashboard": 1.0,
+    "forecast": 0.6745,
+    "predict": 1.0,
+    "overall": 0.9349,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 0.2
+   },
+   "real-bikeshare": {
+    "clean": 1.0,
+    "roles": 1.0,
+    "dashboard": 1.0,
+    "forecast": 0.8335,
+    "predict": 1.0,
+    "overall": 0.9667,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 2.6
+   },
+   "real-bikeshare-r": {
+    "clean": 1.0,
+    "roles": 1.0,
+    "dashboard": 1.0,
+    "forecast": 0.8335,
+    "predict": 1.0,
+    "overall": 0.9667,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 3.0
+   },
+   "real-walmart": {
+    "clean": 1.0,
+    "roles": 1.0,
+    "dashboard": 1.0,
+    "forecast": 0.8625,
+    "predict": 1.0,
+    "overall": 0.9725,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 3.6
+   },
+   "real-walmart-r": {
+    "clean": 1.0,
+    "roles": 1.0,
+    "dashboard": 1.0,
+    "forecast": 0.8625,
+    "predict": 1.0,
+    "overall": 0.9725,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 3.8
+   },
+   "real-global_temp": {
+    "clean": 1.0,
+    "roles": 1.0,
+    "dashboard": 1.0,
+    "forecast": 0.5,
+    "predict": 1.0,
+    "overall": 0.9,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 0.5
+   },
+   "real-global_temp-r": {
+    "clean": 1.0,
+    "roles": 1.0,
+    "dashboard": 1.0,
+    "forecast": 0.5,
+    "predict": 1.0,
+    "overall": 0.9,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 0.5
+   },
+   "real-sp500": {
+    "clean": 1.0,
+    "roles": 1.0,
+    "dashboard": 1.0,
+    "forecast": 0.5,
+    "predict": 1.0,
+    "overall": 0.9,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 0.6
+   },
+   "real-sp500-r": {
+    "clean": 1.0,
+    "roles": 1.0,
+    "dashboard": 1.0,
+    "forecast": 0.5,
+    "predict": 1.0,
+    "overall": 0.9,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 0.5
+   },
+   "real-owid_co2": {
+    "clean": 1.0,
+    "roles": 1.0,
+    "dashboard": 1.0,
+    "forecast": 0.887,
+    "predict": 1.0,
+    "overall": 0.9774,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 15.4
+   },
+   "real-owid_co2-r": {
+    "clean": 1.0,
+    "roles": 1.0,
+    "dashboard": 1.0,
+    "forecast": 0.887,
+    "predict": 1.0,
+    "overall": 0.9774,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 14.3
+   },
+   "real-treasure": {
+    "clean": 1.0,
+    "roles": 1.0,
+    "dashboard": 1.0,
+    "forecast": 0.5,
+    "predict": 1.0,
+    "overall": 0.9,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 0.0
+   },
+   "real-treasure-r": {
+    "clean": 1.0,
+    "roles": 1.0,
+    "dashboard": 1.0,
+    "forecast": 0.5,
+    "predict": 1.0,
+    "overall": 0.9,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 0.0
+   },
+   "real-istat_food": {
+    "clean": 1.0,
+    "roles": 1.0,
+    "dashboard": 1.0,
+    "forecast": 0.5,
+    "predict": 1.0,
+    "overall": 0.9,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 0.1
+   },
+   "real-istat_food-r": {
+    "clean": 1.0,
+    "roles": 1.0,
+    "dashboard": 1.0,
+    "forecast": 0.5,
+    "predict": 1.0,
+    "overall": 0.9,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 0.1
+   },
+   "real-ocean_temp": {
+    "clean": 1.0,
+    "roles": 1.0,
+    "dashboard": 1.0,
+    "forecast": 0.7435,
+    "predict": 1.0,
+    "overall": 0.9487,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 0.4
+   },
+   "real-ocean_temp-r": {
+    "clean": 1.0,
+    "roles": 1.0,
+    "dashboard": 1.0,
+    "forecast": 0.7435,
+    "predict": 1.0,
+    "overall": 0.9487,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 0.3
+   },
+   "real-shelters": {
+    "clean": 1.0,
+    "roles": 1.0,
+    "dashboard": 1.0,
+    "forecast": 1.0,
+    "predict": 1.0,
+    "overall": 1.0,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 0.0
+   },
+   "real-shelters-r": {
+    "clean": 1.0,
+    "roles": 1.0,
+    "dashboard": 1.0,
+    "forecast": 1.0,
+    "predict": 1.0,
+    "overall": 1.0,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 0.0
+   },
+   "real-wrecks": {
+    "clean": 1.0,
+    "roles": 1.0,
+    "dashboard": 1.0,
+    "forecast": 1.0,
+    "predict": 1.0,
+    "overall": 1.0,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 68.4
+   },
+   "real-wrecks-r": {
+    "clean": 1.0,
+    "roles": 1.0,
+    "dashboard": 1.0,
+    "forecast": 1.0,
+    "predict": 1.0,
+    "overall": 1.0,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 63.8
+   },
+   "real-longbeach": {
+    "clean": 1.0,
+    "roles": 1.0,
+    "dashboard": 1.0,
+    "forecast": 0.561,
+    "predict": 1.0,
+    "overall": 0.9122,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 38.8
+   },
+   "real-longbeach-r": {
+    "clean": 1.0,
+    "roles": 1.0,
+    "dashboard": 1.0,
+    "forecast": 0.561,
+    "predict": 1.0,
+    "overall": 0.9122,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 38.6
+   },
+   "real-vesuvius": {
+    "clean": 1.0,
+    "roles": 1.0,
+    "dashboard": 1.0,
+    "forecast": 0.5,
+    "predict": 1.0,
+    "overall": 0.9,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 0.4
+   },
+   "real-vesuvius-r": {
+    "clean": 1.0,
+    "roles": 1.0,
+    "dashboard": 1.0,
+    "forecast": 0.5,
+    "predict": 1.0,
+    "overall": 0.9,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 0.3
+   },
+   "real-cranes": {
+    "clean": 1.0,
+    "roles": 1.0,
+    "dashboard": 1.0,
+    "forecast": 1.0,
+    "predict": 1.0,
+    "overall": 1.0,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 0.0
+   },
+   "real-cranes-r": {
+    "clean": 1.0,
+    "roles": 1.0,
+    "dashboard": 1.0,
+    "forecast": 1.0,
+    "predict": 1.0,
+    "overall": 1.0,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 0.0
+   },
+   "real-who_tb": {
+    "clean": 1.0,
+    "roles": 1.0,
+    "dashboard": 1.0,
+    "forecast": 0.5,
+    "predict": 1.0,
+    "overall": 0.9,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 0.2
+   },
+   "real-who_tb-r": {
+    "clean": 1.0,
+    "roles": 1.0,
+    "dashboard": 1.0,
+    "forecast": 0.5,
+    "predict": 1.0,
+    "overall": 0.9,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 0.2
+   },
+   "real-measles": {
+    "clean": 1.0,
+    "roles": 1.0,
+    "dashboard": 1.0,
+    "forecast": 0.8715,
+    "predict": 1.0,
+    "overall": 0.9743,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 0.6
+   },
+   "real-measles-r": {
+    "clean": 1.0,
+    "roles": 1.0,
+    "dashboard": 1.0,
+    "forecast": 0.8715,
+    "predict": 1.0,
+    "overall": 0.9743,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 0.5
+   },
+   "real-qatarcars": {
+    "clean": 1.0,
+    "roles": 1.0,
+    "dashboard": 1.0,
+    "forecast": 1.0,
+    "predict": 1.0,
+    "overall": 1.0,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 0.0
+   },
+   "real-qatarcars-r": {
+    "clean": 1.0,
+    "roles": 1.0,
+    "dashboard": 1.0,
+    "forecast": 1.0,
+    "predict": 1.0,
+    "overall": 1.0,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 0.0
+   },
+   "real-himalaya": {
+    "clean": 1.0,
+    "roles": 1.0,
+    "dashboard": 1.0,
+    "forecast": 1.0,
+    "predict": 1.0,
+    "overall": 1.0,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 2.3
+   },
+   "real-himalaya-r": {
+    "clean": 1.0,
+    "roles": 1.0,
+    "dashboard": 1.0,
+    "forecast": 1.0,
+    "predict": 1.0,
+    "overall": 1.0,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 3.6
+   },
+   "real-netflix_movies": {
+    "clean": 1.0,
+    "roles": 1.0,
+    "dashboard": 1.0,
+    "forecast": 1.0,
+    "predict": 1.0,
+    "overall": 1.0,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 1.8
+   },
+   "real-netflix_movies-r": {
+    "clean": 1.0,
+    "roles": 1.0,
+    "dashboard": 1.0,
+    "forecast": 1.0,
+    "predict": 1.0,
+    "overall": 1.0,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 0.6
+   },
+   "real-billboard": {
+    "clean": 1.0,
+    "roles": 1.0,
+    "dashboard": 1.0,
+    "forecast": 0.5,
+    "predict": 1.0,
+    "overall": 0.9,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 1.6
+   },
+   "real-billboard-r": {
+    "clean": 1.0,
+    "roles": 1.0,
+    "dashboard": 1.0,
+    "forecast": 0.5,
+    "predict": 1.0,
+    "overall": 0.9,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 1.5
+   },
+   "real-penguins": {
+    "clean": 1.0,
+    "roles": 1.0,
+    "dashboard": 1.0,
+    "forecast": 1.0,
+    "predict": 1.0,
+    "overall": 1.0,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 0.0
+   },
+   "real-penguins-r": {
+    "clean": 1.0,
+    "roles": 1.0,
+    "dashboard": 1.0,
+    "forecast": 1.0,
+    "predict": 1.0,
+    "overall": 1.0,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 0.0
+   },
+   "real-palmtrees": {
+    "clean": 1.0,
+    "roles": 1.0,
+    "dashboard": 1.0,
+    "forecast": 1.0,
+    "predict": 1.0,
+    "overall": 1.0,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 5.7
+   },
+   "real-palmtrees-r": {
+    "clean": 1.0,
+    "roles": 1.0,
+    "dashboard": 1.0,
+    "forecast": 1.0,
+    "predict": 1.0,
+    "overall": 1.0,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 4.9
+   },
+   "real-bl_funding": {
+    "clean": 1.0,
+    "roles": 1.0,
+    "dashboard": 1.0,
+    "forecast": 0.5,
+    "predict": 1.0,
+    "overall": 0.9,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 0.0
+   },
+   "real-bl_funding-r": {
+    "clean": 1.0,
+    "roles": 1.0,
+    "dashboard": 1.0,
+    "forecast": 0.5,
+    "predict": 1.0,
+    "overall": 0.9,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 0.0
+   },
+   "real-roundabouts": {
+    "clean": 1.0,
+    "roles": 1.0,
+    "dashboard": 1.0,
+    "forecast": 1.0,
+    "predict": 1.0,
+    "overall": 1.0,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 54.2
+   },
+   "real-roundabouts-r": {
+    "clean": 1.0,
+    "roles": 1.0,
+    "dashboard": 1.0,
+    "forecast": 1.0,
+    "predict": 1.0,
+    "overall": 1.0,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 56.1
+   },
+   "real-nsf_terminations": {
+    "clean": 1.0,
+    "roles": 1.0,
+    "dashboard": 1.0,
+    "forecast": 1.0,
+    "predict": 1.0,
+    "overall": 1.0,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 3.4
+   },
+   "real-nsf_terminations-r": {
+    "clean": 1.0,
+    "roles": 1.0,
+    "dashboard": 1.0,
+    "forecast": 1.0,
+    "predict": 1.0,
+    "overall": 1.0,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 3.0
+   },
+   "real-munros": {
+    "clean": 1.0,
+    "roles": 1.0,
+    "dashboard": 1.0,
+    "forecast": 1.0,
+    "predict": 1.0,
+    "overall": 1.0,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 0.1
+   },
+   "real-munros-r": {
+    "clean": 1.0,
+    "roles": 1.0,
+    "dashboard": 1.0,
+    "forecast": 1.0,
+    "predict": 1.0,
+    "overall": 1.0,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 0.0
+   },
+   "real-judges": {
+    "clean": 1.0,
+    "roles": 1.0,
+    "dashboard": 1.0,
+    "forecast": 0.5,
+    "predict": 1.0,
+    "overall": 0.9,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 2.8
+   },
+   "real-judges-r": {
+    "clean": 1.0,
+    "roles": 1.0,
+    "dashboard": 1.0,
+    "forecast": 0.5,
+    "predict": 1.0,
+    "overall": 0.9,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 2.8
+   },
+   "real-allrecipes": {
+    "clean": 1.0,
+    "roles": 1.0,
+    "dashboard": 1.0,
+    "forecast": 1.0,
+    "predict": 1.0,
+    "overall": 1.0,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 12.0
+   },
+   "real-allrecipes-r": {
+    "clean": 1.0,
+    "roles": 1.0,
+    "dashboard": 1.0,
+    "forecast": 1.0,
+    "predict": 1.0,
+    "overall": 1.0,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 7.3
+   },
+   "real-agencies": {
+    "clean": 1.0,
+    "roles": 1.0,
+    "dashboard": 1.0,
+    "forecast": 1.0,
+    "predict": 1.0,
+    "overall": 1.0,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 25.7
+   },
+   "real-agencies-r": {
+    "clean": 1.0,
+    "roles": 1.0,
+    "dashboard": 1.0,
+    "forecast": 1.0,
+    "predict": 1.0,
+    "overall": 1.0,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 24.8
+   },
+   "real-seattle_weather": {
+    "clean": 1.0,
+    "roles": 1.0,
+    "dashboard": 1.0,
+    "forecast": 0.93,
+    "predict": 1.0,
+    "overall": 0.986,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 1.0
+   },
+   "real-seattle_weather-r": {
+    "clean": 1.0,
+    "roles": 1.0,
+    "dashboard": 1.0,
+    "forecast": 0.93,
+    "predict": 1.0,
+    "overall": 0.986,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 0.9
+   },
+   "real-taxis": {
+    "clean": 1.0,
+    "roles": 1.0,
+    "dashboard": 1.0,
+    "forecast": 1.0,
+    "predict": 1.0,
+    "overall": 1.0,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 5.4
+   },
+   "real-taxis-r": {
+    "clean": 1.0,
+    "roles": 1.0,
+    "dashboard": 1.0,
+    "forecast": 1.0,
+    "predict": 1.0,
+    "overall": 1.0,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 4.8
+   },
+   "real-diamonds": {
+    "clean": 1.0,
+    "roles": 1.0,
+    "dashboard": 1.0,
+    "forecast": 1.0,
+    "predict": 1.0,
+    "overall": 1.0,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 20.4
+   },
+   "real-diamonds-r": {
+    "clean": 1.0,
+    "roles": 1.0,
+    "dashboard": 1.0,
+    "forecast": 1.0,
+    "predict": 1.0,
+    "overall": 1.0,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 21.1
+   },
+   "real-titanic": {
+    "clean": 1.0,
+    "roles": 1.0,
+    "dashboard": 1.0,
+    "forecast": 1.0,
+    "predict": 1.0,
+    "overall": 1.0,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 1.2
+   },
+   "real-titanic-r": {
+    "clean": 1.0,
+    "roles": 1.0,
+    "dashboard": 1.0,
+    "forecast": 1.0,
+    "predict": 1.0,
+    "overall": 1.0,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 1.2
+   },
+   "real-air_passengers": {
+    "clean": 1.0,
+    "roles": 1.0,
+    "dashboard": 1.0,
+    "forecast": 0.8925,
+    "predict": 1.0,
+    "overall": 0.9785,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 0.0
+   },
+   "real-air_passengers-r": {
+    "clean": 1.0,
+    "roles": 1.0,
+    "dashboard": 1.0,
+    "forecast": 0.8925,
+    "predict": 1.0,
+    "overall": 0.9785,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 0.0
+   },
+   "real-births": {
+    "clean": 1.0,
+    "roles": 1.0,
+    "dashboard": 1.0,
+    "forecast": 0.8955,
+    "predict": 1.0,
+    "overall": 0.9791,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 1.8
+   },
+   "real-births-r": {
+    "clean": 1.0,
+    "roles": 1.0,
+    "dashboard": 1.0,
+    "forecast": 0.8955,
+    "predict": 1.0,
+    "overall": 0.9791,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 1.6
+   },
+   "real-bechdel": {
+    "clean": 1.0,
+    "roles": 1.0,
+    "dashboard": 1.0,
+    "forecast": 1.0,
+    "predict": 1.0,
+    "overall": 1.0,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 1.4
+   },
+   "real-bechdel-r": {
+    "clean": 1.0,
+    "roles": 1.0,
+    "dashboard": 1.0,
+    "forecast": 1.0,
+    "predict": 1.0,
+    "overall": 1.0,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 1.3
+   },
+   "real-congress": {
+    "clean": 1.0,
+    "roles": 1.0,
+    "dashboard": 1.0,
+    "forecast": 1.0,
+    "predict": 1.0,
+    "overall": 1.0,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 12.9
+   },
+   "real-congress-r": {
+    "clean": 1.0,
+    "roles": 1.0,
+    "dashboard": 1.0,
+    "forecast": 1.0,
+    "predict": 1.0,
+    "overall": 1.0,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 12.3
+   },
+   "real-us_employment": {
+    "clean": 1.0,
+    "roles": 1.0,
+    "dashboard": 1.0,
+    "forecast": 0.853,
+    "predict": 1.0,
+    "overall": 0.9706,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 0.0
+   },
+   "real-us_employment-r": {
+    "clean": 1.0,
+    "roles": 1.0,
+    "dashboard": 1.0,
+    "forecast": 0.853,
+    "predict": 1.0,
+    "overall": 0.9706,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 0.0
+   },
+   "real-mpg": {
+    "clean": 1.0,
+    "roles": 1.0,
+    "dashboard": 1.0,
+    "forecast": 1.0,
+    "predict": 1.0,
+    "overall": 1.0,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 0.0
+   },
+   "real-mpg-r": {
+    "clean": 1.0,
+    "roles": 1.0,
+    "dashboard": 1.0,
+    "forecast": 1.0,
+    "predict": 1.0,
+    "overall": 1.0,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 0.0
+   }
+  }
+ },
+ "rules": {
+  "summary": {
+   "tasks": 92,
+   "ci": {
+    "named": {
+     "clean": {
+      "mean": 0.587,
+      "n": 46,
+      "clusters": 46,
+      "se": 0.0734,
+      "ci": [
+       0.4391,
+       0.7348
+      ],
+      "ci_boot": [
+       0.4348,
+       0.7174
+      ]
+     },
+     "roles": {
+      "mean": 0.8091,
+      "n": 46,
+      "clusters": 46,
+      "se": 0.0231,
+      "ci": [
+       0.7626,
+       0.8556
+      ],
+      "ci_boot": [
+       0.7642,
+       0.8532
+      ]
+     },
+     "dashboard": {
+      "mean": 0.5796,
+      "n": 46,
+      "clusters": 46,
+      "se": 0.0418,
+      "ci": [
+       0.4954,
+       0.6639
+      ],
+      "ci_boot": [
+       0.4983,
+       0.6583
+      ]
+     },
+     "forecast": {
+      "mean": 0.4293,
+      "n": 46,
+      "clusters": 46,
+      "se": 0.0615,
+      "ci": [
+       0.3055,
+       0.5532
+      ],
+      "ci_boot": [
+       0.3152,
+       0.5543
+      ]
+     },
+     "predict": {
+      "mean": 0.4457,
+      "n": 46,
+      "clusters": 46,
+      "se": 0.0543,
+      "ci": [
+       0.3362,
+       0.5551
+      ],
+      "ci_boot": [
+       0.3478,
+       0.5435
+      ]
+     },
+     "overall": {
+      "mean": 0.5701,
+      "n": 46,
+      "clusters": 46,
+      "se": 0.0287,
+      "ci": [
+       0.5122,
+       0.628
+      ],
+      "ci_boot": [
+       0.5157,
+       0.624
+      ]
+     }
+    },
+    "renamed": {
+     "clean": {
+      "mean": 0.587,
+      "n": 46,
+      "clusters": 46,
+      "se": 0.0734,
+      "ci": [
+       0.4391,
+       0.7348
+      ],
+      "ci_boot": [
+       0.4348,
+       0.7174
+      ]
+     },
+     "roles": {
+      "mean": 0.7684,
+      "n": 46,
+      "clusters": 46,
+      "se": 0.0286,
+      "ci": [
+       0.7109,
+       0.826
+      ],
+      "ci_boot": [
+       0.7116,
+       0.8225
+      ]
+     },
+     "dashboard": {
+      "mean": 0.4235,
+      "n": 46,
+      "clusters": 46,
+      "se": 0.0425,
+      "ci": [
+       0.3379,
+       0.5091
+      ],
+      "ci_boot": [
+       0.3445,
+       0.5067
+      ]
+     },
+     "forecast": {
+      "mean": 0.4114,
+      "n": 46,
+      "clusters": 46,
+      "se": 0.0627,
+      "ci": [
+       0.2851,
+       0.5377
+      ],
+      "ci_boot": [
+       0.2935,
+       0.5418
+      ]
+     },
+     "predict": {
+      "mean": 0.4348,
+      "n": 46,
+      "clusters": 46,
+      "se": 0.0506,
+      "ci": [
+       0.3328,
+       0.5367
+      ],
+      "ci_boot": [
+       0.337,
+       0.5326
+      ]
+     },
+     "overall": {
+      "mean": 0.525,
+      "n": 46,
+      "clusters": 46,
+      "se": 0.0271,
+      "ci": [
+       0.4705,
+       0.5796
+      ],
+      "ci_boot": [
+       0.4734,
+       0.5768
+      ]
+     }
+    },
+    "all": {
+     "clean": {
+      "mean": 0.587,
+      "n": 92,
+      "clusters": 46,
+      "se": 0.0734,
+      "ci": [
+       0.4391,
+       0.7348
+      ],
+      "ci_boot": [
+       0.4348,
+       0.7174
+      ]
+     },
+     "roles": {
+      "mean": 0.7887,
+      "n": 92,
+      "clusters": 46,
+      "se": 0.0252,
+      "ci": [
+       0.738,
+       0.8395
+      ],
+      "ci_boot": [
+       0.739,
+       0.8373
+      ]
+     },
+     "dashboard": {
+      "mean": 0.5016,
+      "n": 92,
+      "clusters": 46,
+      "se": 0.0353,
+      "ci": [
+       0.4305,
+       0.5726
+      ],
+      "ci_boot": [
+       0.4333,
+       0.5685
+      ]
+     },
+     "forecast": {
+      "mean": 0.4204,
+      "n": 92,
+      "clusters": 46,
+      "se": 0.0604,
+      "ci": [
+       0.2987,
+       0.5421
+      ],
+      "ci_boot": [
+       0.3098,
+       0.5435
+      ]
+     },
+     "predict": {
+      "mean": 0.4402,
+      "n": 92,
+      "clusters": 46,
+      "se": 0.0398,
+      "ci": [
+       0.3601,
+       0.5203
+      ],
+      "ci_boot": [
+       0.3641,
+       0.5163
+      ]
+     },
+     "overall": {
+      "mean": 0.5476,
+      "n": 92,
+      "clusters": 46,
+      "se": 0.0261,
+      "ci": [
+       0.495,
+       0.6002
+      ],
+      "ci_boot": [
+       0.4973,
+       0.5967
+      ]
+     }
+    }
+   },
+   "named": {
+    "clean": 0.587,
+    "roles": 0.8091,
+    "dashboard": 0.5796,
+    "forecast": 0.4293,
+    "predict": 0.4457,
+    "overall": 0.5701,
+    "tasks": 46
+   },
+   "renamed": {
+    "clean": 0.587,
+    "roles": 0.7684,
+    "dashboard": 0.4235,
+    "forecast": 0.4114,
+    "predict": 0.4348,
+    "overall": 0.525,
+    "tasks": 46
+   },
+   "all": {
+    "clean": 0.587,
+    "roles": 0.7887,
+    "dashboard": 0.5016,
+    "forecast": 0.4204,
+    "predict": 0.4402,
+    "overall": 0.5476,
+    "tasks": 92
+   },
+   "rename_gap": {
+    "paired": true,
+    "gap": 0.0451,
+    "ci": [
+     0.0053,
+     0.0849
+    ],
+    "p_sign_flip": 0.0281,
+    "tables": 46
+   },
+   "by_shape": {
+    "real:counts": 0.535,
+    "real:daily": 0.4676,
+    "real:events": 0.5969,
+    "real:hourly": 0.5084,
+    "real:measurements": 0.525,
+    "real:monthly": 0.5824,
+    "real:orders": 0.3876,
+    "real:panel": 0.4562,
+    "real:records": 0.5894,
+    "real:yearly": 0.499
+   }
+  },
+  "per_table": {
+   "real-superstore": {
+    "clean": 0.0,
+    "roles": 0.9048,
+    "dashboard": 0.8,
+    "forecast": 0.5,
+    "predict": 1.0,
+    "overall": 0.641,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 8.9
+   },
+   "real-superstore-r": {
+    "clean": 0.0,
+    "roles": 0.6429,
+    "dashboard": 0.72,
+    "forecast": 0.0,
+    "predict": 1.0,
+    "overall": 0.4726,
+    "valid": true,
+    "errors": [],
+    "failed": [
+     "top had too little data to draw"
+    ],
+    "seconds": 7.6
+   },
+   "real-hotels": {
+    "clean": 0.0,
+    "roles": 0.8438,
+    "dashboard": 0.16,
+    "forecast": 0.0,
+    "predict": 0.0,
+    "overall": 0.2008,
+    "valid": true,
+    "errors": [],
+    "failed": [
+     "trend had too little data to draw",
+     "trend had too little data to draw"
+    ],
+    "seconds": 104.6
+   },
+   "real-hotels-r": {
+    "clean": 0.0,
+    "roles": 0.8594,
+    "dashboard": 0.32,
+    "forecast": 0.0,
+    "predict": 0.0,
+    "overall": 0.2359,
+    "valid": true,
+    "errors": [],
+    "failed": [
+     "trend had too little data to draw",
+     "trend had too little data to draw"
+    ],
+    "seconds": 123.3
+   },
+   "real-telco": {
+    "clean": 0.0,
+    "roles": 1.0,
+    "dashboard": 0.2778,
+    "forecast": 1.0,
+    "predict": 0.0,
+    "overall": 0.4556,
+    "valid": true,
+    "errors": [],
+    "failed": [
+     "top had too little data to draw"
+    ],
+    "seconds": 12.9
+   },
+   "real-telco-r": {
+    "clean": 0.0,
+    "roles": 1.0,
+    "dashboard": 0.2778,
+    "forecast": 1.0,
+    "predict": 0.0,
+    "overall": 0.4556,
+    "valid": true,
+    "errors": [],
+    "failed": [
+     "top had too little data to draw"
+    ],
+    "seconds": 12.9
+   },
+   "real-hr_attrition": {
+    "clean": 0.0,
+    "roles": 0.8714,
+    "dashboard": 0.3571,
+    "forecast": 1.0,
+    "predict": 0.0,
+    "overall": 0.4457,
+    "valid": true,
+    "errors": [],
+    "failed": [
+     "top had too little data to draw",
+     "top had too little data to draw"
+    ],
+    "seconds": 6.1
+   },
+   "real-hr_attrition-r": {
+    "clean": 0.0,
+    "roles": 0.8857,
+    "dashboard": 0.5,
+    "forecast": 1.0,
+    "predict": 0.0,
+    "overall": 0.4771,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 1.9
+   },
+   "real-netflix": {
+    "clean": 1.0,
+    "roles": 0.875,
+    "dashboard": 0.5,
+    "forecast": 0.0,
+    "predict": 1.0,
+    "overall": 0.675,
+    "valid": true,
+    "errors": [],
+    "failed": [
+     "top had too little data to draw"
+    ],
+    "seconds": 43.5
+   },
+   "real-netflix-r": {
+    "clean": 1.0,
+    "roles": 0.875,
+    "dashboard": 0.6,
+    "forecast": 0.0,
+    "predict": 0.5,
+    "overall": 0.595,
+    "valid": true,
+    "errors": [],
+    "failed": [
+     "top had too little data to draw"
+    ],
+    "seconds": 38.4
+   },
+   "real-spotify": {
+    "clean": 1.0,
+    "roles": 0.8261,
+    "dashboard": 0.9,
+    "forecast": 0.5,
+    "predict": 0.0,
+    "overall": 0.6452,
+    "valid": true,
+    "errors": [],
+    "failed": [
+     "top had too little data to draw"
+    ],
+    "seconds": 38.3
+   },
+   "real-spotify-r": {
+    "clean": 1.0,
+    "roles": 0.7391,
+    "dashboard": 0.9,
+    "forecast": 0.5,
+    "predict": 1.0,
+    "overall": 0.8278,
+    "valid": true,
+    "errors": [],
+    "failed": [
+     "top had too little data to draw"
+    ],
+    "seconds": 38.4
+   },
+   "real-chocolate": {
+    "clean": 1.0,
+    "roles": 0.7,
+    "dashboard": 0.6667,
+    "forecast": 1.0,
+    "predict": 1.0,
+    "overall": 0.8733,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 1.2
+   },
+   "real-chocolate-r": {
+    "clean": 1.0,
+    "roles": 0.7,
+    "dashboard": 0.3333,
+    "forecast": 1.0,
+    "predict": 0.0,
+    "overall": 0.6067,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 0.9
+   },
+   "real-fremont": {
+    "clean": 1.0,
+    "roles": 0.625,
+    "dashboard": 0.625,
+    "forecast": 0.0,
+    "predict": 0.5,
+    "overall": 0.55,
+    "valid": true,
+    "errors": [],
+    "failed": [
+     "trend had too little data to draw",
+     "trend had too little data to draw",
+     "forecast had too little data to draw"
+    ],
+    "seconds": 1.4
+   },
+   "real-fremont-r": {
+    "clean": 1.0,
+    "roles": 0.625,
+    "dashboard": 0.2083,
+    "forecast": 0.0,
+    "predict": 0.5,
+    "overall": 0.4667,
+    "valid": true,
+    "errors": [],
+    "failed": [
+     "trend had too little data to draw",
+     "trend had too little data to draw",
+     "forecast had too little data to draw"
+    ],
+    "seconds": 2.2
+   },
+   "real-bikeshare": {
+    "clean": 1.0,
+    "roles": 0.5938,
+    "dashboard": 0.0,
+    "forecast": 0.0,
+    "predict": 0.0,
+    "overall": 0.3188,
+    "valid": true,
+    "errors": [],
+    "failed": [
+     "trend had too little data to draw",
+     "top had too little data to draw",
+     "top had too little data to draw"
+    ],
+    "seconds": 2.3
+   },
+   "real-bikeshare-r": {
+    "clean": 1.0,
+    "roles": 0.5938,
+    "dashboard": 0.35,
+    "forecast": 0.4247,
+    "predict": 1.0,
+    "overall": 0.6737,
+    "valid": true,
+    "errors": [],
+    "failed": [
+     "trend had too little data to draw",
+     "top had too little data to draw",
+     "top had too little data to draw"
+    ],
+    "seconds": 2.4
+   },
+   "real-walmart": {
+    "clean": 1.0,
+    "roles": 0.875,
+    "dashboard": 0.35,
+    "forecast": 0.0,
+    "predict": 0.0,
+    "overall": 0.445,
+    "valid": true,
+    "errors": [],
+    "failed": [
+     "trend had too little data to draw",
+     "trend had too little data to draw",
+     "top had too little data to draw"
+    ],
+    "seconds": 3.8
+   },
+   "real-walmart-r": {
+    "clean": 1.0,
+    "roles": 0.8125,
+    "dashboard": 0.175,
+    "forecast": 0.0,
+    "predict": 0.0,
+    "overall": 0.3975,
+    "valid": true,
+    "errors": [],
+    "failed": [
+     "trend had too little data to draw",
+     "trend had too little data to draw",
+     "top had too little data to draw"
+    ],
+    "seconds": 3.3
+   },
+   "real-global_temp": {
+    "clean": 1.0,
+    "roles": 1.0,
+    "dashboard": 0.8333,
+    "forecast": 0.5,
+    "predict": 0.5,
+    "overall": 0.7667,
+    "valid": true,
+    "errors": [],
+    "failed": [
+     "top had too little data to draw"
+    ],
+    "seconds": 1.7
+   },
+   "real-global_temp-r": {
+    "clean": 1.0,
+    "roles": 1.0,
+    "dashboard": 0.8333,
+    "forecast": 0.5,
+    "predict": 0.5,
+    "overall": 0.7667,
+    "valid": true,
+    "errors": [],
+    "failed": [
+     "top had too little data to draw"
+    ],
+    "seconds": 1.7
+   },
+   "real-sp500": {
+    "clean": 1.0,
+    "roles": 0.9,
+    "dashboard": 1.0,
+    "forecast": 0.5,
+    "predict": 0.5,
+    "overall": 0.78,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 2.9
+   },
+   "real-sp500-r": {
+    "clean": 1.0,
+    "roles": 1.0,
+    "dashboard": 0.0,
+    "forecast": 0.0,
+    "predict": 0.5,
+    "overall": 0.5,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 2.4
+   },
+   "real-owid_co2": {
+    "clean": 0.0,
+    "roles": 0.7143,
+    "dashboard": 0.5,
+    "forecast": 0.0,
+    "predict": 0.0,
+    "overall": 0.2429,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 28.4
+   },
+   "real-owid_co2-r": {
+    "clean": 0.0,
+    "roles": 0.7143,
+    "dashboard": 0.25,
+    "forecast": 0.0,
+    "predict": 0.0,
+    "overall": 0.1929,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 28.7
+   },
+   "real-treasure": {
+    "clean": 1.0,
+    "roles": 0.875,
+    "dashboard": 0.75,
+    "forecast": 0.25,
+    "predict": 0.5,
+    "overall": 0.675,
+    "valid": true,
+    "errors": [],
+    "failed": [
+     "season had too little data to draw",
+     "top had too little data to draw"
+    ],
+    "seconds": 0.5
+   },
+   "real-treasure-r": {
+    "clean": 1.0,
+    "roles": 0.625,
+    "dashboard": 0.5333,
+    "forecast": 0.0,
+    "predict": 0.5,
+    "overall": 0.5317,
+    "valid": true,
+    "errors": [],
+    "failed": [
+     "top had too little data to draw"
+    ],
+    "seconds": 0.5
+   },
+   "real-istat_food": {
+    "clean": 1.0,
+    "roles": 0.5625,
+    "dashboard": 0.8,
+    "forecast": 0.0,
+    "predict": 0.5,
+    "overall": 0.5725,
+    "valid": true,
+    "errors": [],
+    "failed": [
+     "season had too little data to draw"
+    ],
+    "seconds": 0.1
+   },
+   "real-istat_food-r": {
+    "clean": 1.0,
+    "roles": 0.4375,
+    "dashboard": 0.5,
+    "forecast": 0.0,
+    "predict": 0.5,
+    "overall": 0.4875,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 0.0
+   },
+   "real-ocean_temp": {
+    "clean": 1.0,
+    "roles": 1.0,
+    "dashboard": 0.25,
+    "forecast": 0.0,
+    "predict": 0.5,
+    "overall": 0.55,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 3.7
+   },
+   "real-ocean_temp-r": {
+    "clean": 1.0,
+    "roles": 1.0,
+    "dashboard": 0.0,
+    "forecast": 0.0,
+    "predict": 0.5,
+    "overall": 0.5,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 1.7
+   },
+   "real-shelters": {
+    "clean": 1.0,
+    "roles": 0.625,
+    "dashboard": 0.3333,
+    "forecast": 1.0,
+    "predict": 0.5,
+    "overall": 0.6917,
+    "valid": true,
+    "errors": [],
+    "failed": [
+     "top had too little data to draw",
+     "compare had too little data to draw",
+     "top had too little data to draw",
+     "compare had too little data to draw"
+    ],
+    "seconds": 0.0
+   },
+   "real-shelters-r": {
+    "clean": 1.0,
+    "roles": 0.625,
+    "dashboard": 0.3333,
+    "forecast": 1.0,
+    "predict": 0.5,
+    "overall": 0.6917,
+    "valid": true,
+    "errors": [],
+    "failed": [
+     "top had too little data to draw",
+     "compare had too little data to draw",
+     "top had too little data to draw",
+     "compare had too little data to draw"
+    ],
+    "seconds": 0.0
+   },
+   "real-wrecks": {
+    "clean": 1.0,
+    "roles": 0.9545,
+    "dashboard": 0.5,
+    "forecast": 1.0,
+    "predict": 1.0,
+    "overall": 0.8909,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 109.7
+   },
+   "real-wrecks-r": {
+    "clean": 1.0,
+    "roles": 0.9545,
+    "dashboard": 1.0,
+    "forecast": 0.5,
+    "predict": 0.5,
+    "overall": 0.7909,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 102.9
+   },
+   "real-longbeach": {
+    "clean": 0.0,
+    "roles": 0.8636,
+    "dashboard": 0.5,
+    "forecast": 0.0,
+    "predict": 0.0,
+    "overall": 0.2727,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 6.3
+   },
+   "real-longbeach-r": {
+    "clean": 0.0,
+    "roles": 0.8636,
+    "dashboard": 0.5,
+    "forecast": 0.0,
+    "predict": 0.0,
+    "overall": 0.2727,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 5.4
+   },
+   "real-vesuvius": {
+    "clean": 0.0,
+    "roles": 0.8182,
+    "dashboard": 0.7,
+    "forecast": 0.0,
+    "predict": 0.5,
+    "overall": 0.4036,
+    "valid": true,
+    "errors": [],
+    "failed": [
+     "top had too little data to draw",
+     "compare had too little data to draw",
+     "top had too little data to draw"
+    ],
+    "seconds": 4.1
+   },
+   "real-vesuvius-r": {
+    "clean": 0.0,
+    "roles": 0.7273,
+    "dashboard": 0.7,
+    "forecast": 0.0,
+    "predict": 0.5,
+    "overall": 0.3855,
+    "valid": true,
+    "errors": [],
+    "failed": [
+     "top had too little data to draw",
+     "compare had too little data to draw",
+     "top had too little data to draw"
+    ],
+    "seconds": 6.0
+   },
+   "real-cranes": {
+    "clean": 0.0,
+    "roles": 0.875,
+    "dashboard": 0.8,
+    "forecast": 0.5,
+    "predict": 0.5,
+    "overall": 0.535,
+    "valid": true,
+    "errors": [],
+    "failed": [
+     "top had too little data to draw",
+     "compare had too little data to draw"
+    ],
+    "seconds": 0.5
+   },
+   "real-cranes-r": {
+    "clean": 0.0,
+    "roles": 0.875,
+    "dashboard": 0.8,
+    "forecast": 0.5,
+    "predict": 0.5,
+    "overall": 0.535,
+    "valid": true,
+    "errors": [],
+    "failed": [
+     "top had too little data to draw",
+     "compare had too little data to draw"
+    ],
+    "seconds": 0.5
+   },
+   "real-who_tb": {
+    "clean": 1.0,
+    "roles": 0.7222,
+    "dashboard": 0.2188,
+    "forecast": 0.0,
+    "predict": 0.5,
+    "overall": 0.4882,
+    "valid": true,
+    "errors": [],
+    "failed": [
+     "season had too little data to draw"
+    ],
+    "seconds": 6.9
+   },
+   "real-who_tb-r": {
+    "clean": 1.0,
+    "roles": 0.6389,
+    "dashboard": 0.25,
+    "forecast": 0.0,
+    "predict": 0.5,
+    "overall": 0.4778,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 6.1
+   },
+   "real-measles": {
+    "clean": 0.0,
+    "roles": 0.5333,
+    "dashboard": 0.7778,
+    "forecast": 0.0,
+    "predict": 0.5,
+    "overall": 0.3622,
+    "valid": true,
+    "errors": [],
+    "failed": [
+     "season had too little data to draw",
+     "forecast had too little data to draw"
+    ],
+    "seconds": 6.9
+   },
+   "real-measles-r": {
+    "clean": 0.0,
+    "roles": 0.4667,
+    "dashboard": 0.25,
+    "forecast": 0.0,
+    "predict": 0.5,
+    "overall": 0.2433,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 10.7
+   },
+   "real-qatarcars": {
+    "clean": 1.0,
+    "roles": 0.9,
+    "dashboard": 1.0,
+    "forecast": 1.0,
+    "predict": 0.5,
+    "overall": 0.88,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 0.1
+   },
+   "real-qatarcars-r": {
+    "clean": 1.0,
+    "roles": 1.0,
+    "dashboard": 0.5,
+    "forecast": 1.0,
+    "predict": 0.5,
+    "overall": 0.8,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 0.1
+   },
+   "real-himalaya": {
+    "clean": 0.0,
+    "roles": 0.8,
+    "dashboard": 0.3333,
+    "forecast": 0.5,
+    "predict": 0.0,
+    "overall": 0.3267,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 2.4
+   },
+   "real-himalaya-r": {
+    "clean": 0.0,
+    "roles": 0.8,
+    "dashboard": 0.6667,
+    "forecast": 0.5,
+    "predict": 0.0,
+    "overall": 0.3933,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 2.4
+   },
+   "real-netflix_movies": {
+    "clean": 0.0,
+    "roles": 0.625,
+    "dashboard": 0.9,
+    "forecast": 0.5,
+    "predict": 0.5,
+    "overall": 0.505,
+    "valid": true,
+    "errors": [],
+    "failed": [
+     "top had too little data to draw"
+    ],
+    "seconds": 5.1
+   },
+   "real-netflix_movies-r": {
+    "clean": 0.0,
+    "roles": 0.625,
+    "dashboard": 0.9,
+    "forecast": 0.5,
+    "predict": 0.5,
+    "overall": 0.505,
+    "valid": true,
+    "errors": [],
+    "failed": [
+     "top had too little data to draw"
+    ],
+    "seconds": 3.5
+   },
+   "real-billboard": {
+    "clean": 1.0,
+    "roles": 0.825,
+    "dashboard": 0.9,
+    "forecast": 0.0,
+    "predict": 1.0,
+    "overall": 0.745,
+    "valid": true,
+    "errors": [],
+    "failed": [
+     "top had too little data to draw"
+    ],
+    "seconds": 1.5
+   },
+   "real-billboard-r": {
+    "clean": 1.0,
+    "roles": 0.825,
+    "dashboard": 0.5333,
+    "forecast": 0.0,
+    "predict": 0.0,
+    "overall": 0.4717,
+    "valid": true,
+    "errors": [],
+    "failed": [
+     "top had too little data to draw",
+     "top had too little data to draw"
+    ],
+    "seconds": 1.8
+   },
+   "real-penguins": {
+    "clean": 1.0,
+    "roles": 1.0,
+    "dashboard": 0.6,
+    "forecast": 0.5,
+    "predict": 0.5,
+    "overall": 0.72,
+    "valid": true,
+    "errors": [],
+    "failed": [
+     "season had too little data to draw",
+     "top had too little data to draw",
+     "top had too little data to draw",
+     "forecast had too little data to draw"
+    ],
+    "seconds": 0.0
+   },
+   "real-penguins-r": {
+    "clean": 1.0,
+    "roles": 0.875,
+    "dashboard": 0.6667,
+    "forecast": 1.0,
+    "predict": 0.5,
+    "overall": 0.8083,
+    "valid": true,
+    "errors": [],
+    "failed": [
+     "top had too little data to draw",
+     "top had too little data to draw"
+    ],
+    "seconds": 0.0
+   },
+   "real-palmtrees": {
+    "clean": 1.0,
+    "roles": 0.9828,
+    "dashboard": 0.7143,
+    "forecast": 1.0,
+    "predict": 0.0,
+    "overall": 0.7394,
+    "valid": true,
+    "errors": [],
+    "failed": [
+     "top had too little data to draw",
+     "top had too little data to draw"
+    ],
+    "seconds": 6.2
+   },
+   "real-palmtrees-r": {
+    "clean": 1.0,
+    "roles": 1.0,
+    "dashboard": 0.7143,
+    "forecast": 1.0,
+    "predict": 1.0,
+    "overall": 0.9429,
+    "valid": true,
+    "errors": [],
+    "failed": [
+     "top had too little data to draw",
+     "top had too little data to draw"
+    ],
+    "seconds": 5.1
+   },
+   "real-bl_funding": {
+    "clean": 1.0,
+    "roles": 0.5882,
+    "dashboard": 0.5333,
+    "forecast": 0.0,
+    "predict": 0.5,
+    "overall": 0.5243,
+    "valid": true,
+    "errors": [],
+    "failed": [
+     "season had too little data to draw"
+    ],
+    "seconds": 0.1
+   },
+   "real-bl_funding-r": {
+    "clean": 1.0,
+    "roles": 0.5588,
+    "dashboard": 0.0,
+    "forecast": 0.0,
+    "predict": 0.5,
+    "overall": 0.4118,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 0.1
+   },
+   "real-roundabouts": {
+    "clean": 0.0,
+    "roles": 0.8056,
+    "dashboard": 0.3333,
+    "forecast": 1.0,
+    "predict": 0.5,
+    "overall": 0.5278,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 120.2
+   },
+   "real-roundabouts-r": {
+    "clean": 0.0,
+    "roles": 0.8056,
+    "dashboard": 0.3333,
+    "forecast": 1.0,
+    "predict": 0.5,
+    "overall": 0.5278,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 106.0
+   },
+   "real-nsf_terminations": {
+    "clean": 0.0,
+    "roles": 0.7857,
+    "dashboard": 0.4,
+    "forecast": 0.5,
+    "predict": 1.0,
+    "overall": 0.5371,
+    "valid": true,
+    "errors": [],
+    "failed": [
+     "trend had too little data to draw",
+     "trend had too little data to draw",
+     "trend had too little data to draw",
+     "trend had too little data to draw",
+     "season had too little data to draw",
+     "forecast had too little data to draw"
+    ],
+    "seconds": 3.4
+   },
+   "real-nsf_terminations-r": {
+    "clean": 0.0,
+    "roles": 0.6905,
+    "dashboard": 0.0,
+    "forecast": 0.5,
+    "predict": 0.0,
+    "overall": 0.2381,
+    "valid": true,
+    "errors": [],
+    "failed": [
+     "trend had too little data to draw",
+     "trend had too little data to draw",
+     "trend had too little data to draw",
+     "trend had too little data to draw",
+     "season had too little data to draw",
+     "top had too little data to draw",
+     "forecast had too little data to draw"
+    ],
+    "seconds": 3.1
+   },
+   "real-munros": {
+    "clean": 1.0,
+    "roles": 0.9722,
+    "dashboard": 0.0,
+    "forecast": 1.0,
+    "predict": 0.5,
+    "overall": 0.6944,
+    "valid": true,
+    "errors": [],
+    "failed": [
+     "top had too little data to draw",
+     "top had too little data to draw"
+    ],
+    "seconds": 1.4
+   },
+   "real-munros-r": {
+    "clean": 1.0,
+    "roles": 0.9167,
+    "dashboard": 0.0,
+    "forecast": 1.0,
+    "predict": 0.5,
+    "overall": 0.6833,
+    "valid": true,
+    "errors": [],
+    "failed": [
+     "top had too little data to draw",
+     "top had too little data to draw"
+    ],
+    "seconds": 1.5
+   },
+   "real-judges": {
+    "clean": 1.0,
+    "roles": 0.8,
+    "dashboard": 1.0,
+    "forecast": 0.0,
+    "predict": 1.0,
+    "overall": 0.76,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 4.9
+   },
+   "real-judges-r": {
+    "clean": 1.0,
+    "roles": 0.7333,
+    "dashboard": 1.0,
+    "forecast": 0.0,
+    "predict": 0.5,
+    "overall": 0.6467,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 7.3
+   },
+   "real-allrecipes": {
+    "clean": 1.0,
+    "roles": 0.8438,
+    "dashboard": 0.5,
+    "forecast": 0.5,
+    "predict": 0.0,
+    "overall": 0.5688,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 6.8
+   },
+   "real-allrecipes-r": {
+    "clean": 1.0,
+    "roles": 0.8438,
+    "dashboard": 0.0,
+    "forecast": 0.5,
+    "predict": 0.0,
+    "overall": 0.4688,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 4.5
+   },
+   "real-agencies": {
+    "clean": 0.0,
+    "roles": 0.75,
+    "dashboard": 0.375,
+    "forecast": 1.0,
+    "predict": 0.0,
+    "overall": 0.425,
+    "valid": true,
+    "errors": [],
+    "failed": [
+     "top had too little data to draw"
+    ],
+    "seconds": 40.4
+   },
+   "real-agencies-r": {
+    "clean": 0.0,
+    "roles": 0.75,
+    "dashboard": 0.45,
+    "forecast": 0.5,
+    "predict": 0.0,
+    "overall": 0.34,
+    "valid": true,
+    "errors": [],
+    "failed": [
+     "top had too little data to draw"
+    ],
+    "seconds": 41.8
+   },
+   "real-seattle_weather": {
+    "clean": 1.0,
+    "roles": 1.0,
+    "dashboard": 1.0,
+    "forecast": 0.0,
+    "predict": 1.0,
+    "overall": 0.8,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 1.1
+   },
+   "real-seattle_weather-r": {
+    "clean": 1.0,
+    "roles": 1.0,
+    "dashboard": 0.25,
+    "forecast": 0.0,
+    "predict": 1.0,
+    "overall": 0.65,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 0.7
+   },
+   "real-taxis": {
+    "clean": 1.0,
+    "roles": 0.7857,
+    "dashboard": 0.3333,
+    "forecast": 0.5,
+    "predict": 1.0,
+    "overall": 0.7238,
+    "valid": true,
+    "errors": [],
+    "failed": [
+     "trend had too little data to draw",
+     "trend had too little data to draw",
+     "trend had too little data to draw",
+     "trend had too little data to draw",
+     "forecast had too little data to draw"
+    ],
+    "seconds": 5.2
+   },
+   "real-taxis-r": {
+    "clean": 1.0,
+    "roles": 0.7857,
+    "dashboard": 0.3333,
+    "forecast": 0.5,
+    "predict": 1.0,
+    "overall": 0.7238,
+    "valid": true,
+    "errors": [],
+    "failed": [
+     "trend had too little data to draw",
+     "trend had too little data to draw",
+     "trend had too little data to draw",
+     "trend had too little data to draw",
+     "forecast had too little data to draw"
+    ],
+    "seconds": 5.2
+   },
+   "real-diamonds": {
+    "clean": 0.0,
+    "roles": 1.0,
+    "dashboard": 0.6667,
+    "forecast": 1.0,
+    "predict": 1.0,
+    "overall": 0.7333,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 20.9
+   },
+   "real-diamonds-r": {
+    "clean": 0.0,
+    "roles": 1.0,
+    "dashboard": 0.3333,
+    "forecast": 1.0,
+    "predict": 0.0,
+    "overall": 0.4667,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 13.4
+   },
+   "real-titanic": {
+    "clean": 0.0,
+    "roles": 0.7667,
+    "dashboard": 0.3571,
+    "forecast": 1.0,
+    "predict": 0.0,
+    "overall": 0.4248,
+    "valid": true,
+    "errors": [],
+    "failed": [
+     "top had too little data to draw",
+     "top had too little data to draw"
+    ],
+    "seconds": 1.6
+   },
+   "real-titanic-r": {
+    "clean": 0.0,
+    "roles": 0.7667,
+    "dashboard": 0.3571,
+    "forecast": 1.0,
+    "predict": 1.0,
+    "overall": 0.6248,
+    "valid": true,
+    "errors": [],
+    "failed": [
+     "top had too little data to draw",
+     "top had too little data to draw"
+    ],
+    "seconds": 2.1
+   },
+   "real-air_passengers": {
+    "clean": 0.0,
+    "roles": 0.6667,
+    "dashboard": 0.75,
+    "forecast": 0.0,
+    "predict": 0.5,
+    "overall": 0.3833,
+    "valid": true,
+    "errors": [],
+    "failed": [
+     "season had too little data to draw",
+     "forecast had too little data to draw"
+    ],
+    "seconds": 0.0
+   },
+   "real-air_passengers-r": {
+    "clean": 0.0,
+    "roles": 0.5,
+    "dashboard": 0.3333,
+    "forecast": 0.0,
+    "predict": 0.5,
+    "overall": 0.2667,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 0.0
+   },
+   "real-births": {
+    "clean": 0.0,
+    "roles": 0.3,
+    "dashboard": 0.1667,
+    "forecast": 0.0,
+    "predict": 0.0,
+    "overall": 0.0933,
+    "valid": true,
+    "errors": [],
+    "failed": [
+     "season had too little data to draw",
+     "forecast had too little data to draw"
+    ],
+    "seconds": 0.2
+   },
+   "real-births-r": {
+    "clean": 0.0,
+    "roles": 0.1,
+    "dashboard": 0.25,
+    "forecast": 0.0,
+    "predict": 1.0,
+    "overall": 0.27,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 1.4
+   },
+   "real-bechdel": {
+    "clean": 0.0,
+    "roles": 0.8667,
+    "dashboard": 0.45,
+    "forecast": 0.5,
+    "predict": 0.0,
+    "overall": 0.3633,
+    "valid": true,
+    "errors": [],
+    "failed": [
+     "season had too little data to draw"
+    ],
+    "seconds": 1.7
+   },
+   "real-bechdel-r": {
+    "clean": 0.0,
+    "roles": 0.5333,
+    "dashboard": 0.25,
+    "forecast": 1.0,
+    "predict": 0.0,
+    "overall": 0.3567,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 2.0
+   },
+   "real-congress": {
+    "clean": 1.0,
+    "roles": 0.6154,
+    "dashboard": 1.0,
+    "forecast": 0.5,
+    "predict": 0.5,
+    "overall": 0.7231,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 31.6
+   },
+   "real-congress-r": {
+    "clean": 1.0,
+    "roles": 0.5769,
+    "dashboard": 0.9,
+    "forecast": 0.5,
+    "predict": 0.5,
+    "overall": 0.6954,
+    "valid": true,
+    "errors": [],
+    "failed": [
+     "top had too little data to draw"
+    ],
+    "seconds": 31.0
+   },
+   "real-us_employment": {
+    "clean": 1.0,
+    "roles": 0.9792,
+    "dashboard": 1.0,
+    "forecast": 0.0,
+    "predict": 0.5,
+    "overall": 0.6958,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 0.1
+   },
+   "real-us_employment-r": {
+    "clean": 1.0,
+    "roles": 1.0,
+    "dashboard": 0.0,
+    "forecast": 0.0,
+    "predict": 0.5,
+    "overall": 0.5,
+    "valid": true,
+    "errors": [],
+    "failed": [],
+    "seconds": 0.1
+   },
+   "real-mpg": {
+    "clean": 1.0,
+    "roles": 1.0,
+    "dashboard": 0.75,
+    "forecast": 1.0,
+    "predict": 0.5,
+    "overall": 0.85,
+    "valid": true,
+    "errors": [],
+    "failed": [
+     "top had too little data to draw"
+    ],
+    "seconds": 0.0
+   },
+   "real-mpg-r": {
+    "clean": 1.0,
+    "roles": 1.0,
+    "dashboard": 0.375,
+    "forecast": 1.0,
+    "predict": 0.5,
+    "overall": 0.775,
+    "valid": true,
+    "errors": [],
+    "failed": [
+     "top had too little data to draw"
+    ],
+    "seconds": 0.0
+   }
+  }
+ },
+ "compare": {
+  "gold_minus_rules": {
+   "tasks": 92,
+   "tables": 46,
+   "clean": {
+    "mean": 0.413,
+    "n": 92,
+    "clusters": 46,
+    "se": 0.0734,
+    "ci": [
+     0.2652,
+     0.5609
+    ],
+    "ci_boot": [
+     0.2826,
+     0.5652
+    ],
+    "p_sign_flip": 0.0001,
+    "tables_better": 19,
+    "tables_worse": 0,
+    "tables_tied": 27
+   },
+   "roles": {
+    "mean": 0.2113,
+    "n": 92,
+    "clusters": 46,
+    "se": 0.0252,
+    "ci": [
+     0.1605,
+     0.262
+    ],
+    "ci_boot": [
+     0.1627,
+     0.261
+    ],
+    "p_sign_flip": 5e-05,
+    "tables_better": 40,
+    "tables_worse": 0,
+    "tables_tied": 6
+   },
+   "dashboard": {
+    "mean": 0.4984,
+    "n": 92,
+    "clusters": 46,
+    "se": 0.0353,
+    "ci": [
+     0.4274,
+     0.5695
+    ],
+    "ci_boot": [
+     0.4315,
+     0.5667
+    ],
+    "p_sign_flip": 5e-05,
+    "tables_better": 45,
+    "tables_worse": 0,
+    "tables_tied": 1
+   },
+   "forecast": {
+    "mean": 0.4123,
+    "n": 92,
+    "clusters": 46,
+    "se": 0.0454,
+    "ci": [
+     0.3208,
+     0.5038
+    ],
+    "ci_boot": [
+     0.3241,
+     0.4987
+    ],
+    "p_sign_flip": 5e-05,
+    "tables_better": 34,
+    "tables_worse": 0,
+    "tables_tied": 12
+   },
+   "predict": {
+    "mean": 0.5598,
+    "n": 92,
+    "clusters": 46,
+    "se": 0.0398,
+    "ci": [
+     0.4797,
+     0.6399
+    ],
+    "ci_boot": [
+     0.4837,
+     0.6359
+    ],
+    "p_sign_flip": 5e-05,
+    "tables_better": 43,
+    "tables_worse": 0,
+    "tables_tied": 3
+   },
+   "overall": {
+    "mean": 0.419,
+    "n": 92,
+    "clusters": 46,
+    "se": 0.0263,
+    "ci": [
+     0.3661,
+     0.4718
+    ],
+    "ci_boot": [
+     0.3695,
+     0.4695
+    ],
+    "p_sign_flip": 5e-05,
+    "tables_better": 46,
+    "tables_worse": 0,
+    "tables_tied": 0
+   },
+   "valid": {
+    "a_only": 0,
+    "b_only": 0,
+    "both": 92,
+    "p_mid": 1.0
+   },
+   "pass_0_75": {
+    "a_only": 77,
+    "b_only": 0,
+    "both": 15,
+    "p_mid": 6.62e-24
+   }
+  }
+ }
+}

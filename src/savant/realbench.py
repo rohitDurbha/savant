@@ -3234,6 +3234,704 @@ SPECS += [
 ]
 
 
+# Part 5 of R2 draws on three other pinned GitHub collections, because TidyTuesday 2025 is
+# nearly used up and most 2026 weeks are text, tiny lists or mixed-level tables. Each date
+# below is the day the file was first committed to that collection, which is when this exact
+# table first appeared in public.
+VEGA, VEGA_SHA = "vega/vega-datasets", "a735a05fc80c88d30a3deed8496cd4e18025103c"
+SEABORN, SEABORN_SHA = "mwaskom/seaborn-data", "71e2436a092d714350de0fc409ca8a8714e7e78f"
+FTE, FTE_SHA = "fivethirtyeight/data", "4c1ff5e3aef1816ae04af63218015066e186c147"
+
+SPECS += [
+    Spec(
+        "seattle_weather",
+        "daily",
+        Source(
+            VEGA,
+            VEGA_SHA,
+            "data/seattle-weather.csv",
+            "0845078a290b48e3149ab8639966824110a251db4e06fc144c06ebb534af23be",
+        ),
+        "Vega and Altair Seattle weather gallery charts (daily highs and lows by month, the "
+        "yearly cycle of rain, and the mix of sun, rain, fog, drizzle and snow days)",
+        roles={
+            "date": "time",
+            "precipitation": "measure_sum|measure_level",
+            "temp_max": "measure_level",
+            "temp_min": "measure_level",
+            "wind": "measure_level",
+            "weather": "group",
+        },
+        story={
+            "key_measure": ["temp_max", "precipitation"],
+            "season": ["temp_max", "temp_min", "precipitation"],
+            "trend": ["temp_max", "temp_min", "precipitation"],
+            "top_group": ["weather"],
+        },
+        forecast={
+            "measures": ["temp_max"],
+            "agg": "mean",
+            "grains": ["month"],
+            "split": ("date", "%Y-%m-%d"),
+            "cutoff": date(2015, 10, 1),
+        },
+        predict=["precipitation", "temp_max", "temp_min", "wind"],
+        gold={
+            "clean": [],
+            "headline": ["temp_max", "precipitation"],
+            "panels": [
+                {"type": "trend", "measure": "temp_max", "grain": "month"},
+                {"type": "season", "measure": "temp_max"},
+                {"type": "season", "measure": "precipitation"},
+                {"type": "trend", "measure": "precipitation", "grain": "month"},
+                {"type": "top", "group": "weather", "measure": None},
+                {"type": "compare", "group": "weather", "measure": "temp_max"},
+                {"type": "distribution", "measure": "wind"},
+            ],
+            "forecast": [{"measure": "temp_max", "agg": "mean", "grain": "month", "horizon": 3}],
+            "predict": [{"target": "temp_max"}],
+        },
+        # The weather comes from NOAA's daily station records, the same agency family as the
+        # global temperature table, so it joins that group.
+        group="nasa-noaa",
+        published=date(2016, 1, 31),
+        split=split_for("nasa-noaa"),
+    ),
+    Spec(
+        "taxis",
+        "events",
+        Source(
+            SEABORN,
+            SEABORN_SHA,
+            "taxis.csv",
+            "08d6d71784dbaa2651fee37fc03389754194c05d72d2d19cbc2c799dea6ac09d",
+        ),
+        "NYC Taxi and Limousine Commission trip dashboards (fares and tips, the tip share by "
+        "payment type, boroughs and the busiest pickup zones)",
+        roles={
+            "pickup": "time",
+            "dropoff": "text|time|drop",
+            "passengers": "measure_sum|measure_level",
+            "distance": "measure_sum|measure_level",
+            "fare": "measure_sum",
+            "tip": "measure_sum",
+            "tolls": "measure_sum",
+            "total": "measure_sum",
+            "color": "group",
+            "payment": "group",
+            "pickup_zone": "entity|group",
+            "dropoff_zone": "entity|group|drop",
+            "pickup_borough": "group",
+            "dropoff_borough": "group|drop",
+        },
+        damage=[{"kind": "drop_column", "column": ["dropoff"], "optional": True}],
+        story={
+            "key_measure": ["total", "fare", "rows"],
+            "top_group": ["pickup_borough", "pickup_zone", "payment", "color"],
+            # The tip share, which is near zero for cash because cash tips are not recorded.
+            "derived": [_m("ratio", "tip", "fare"), _m("ratio", "tip", "total")],
+        },
+        # The file holds one month of trips, which is too short for the engine to draw a trend
+        # or forecast, so the key asks for neither.
+        predict=["tip", "total", "fare"],
+        gold={
+            "clean": [{"fix": "drop_column", "column": "dropoff"}],
+            "derive": [{"name": "tip_share", "op": "ratio", "columns": ["tip", "fare"]}],
+            "headline": ["total", "tip_share"],
+            "panels": [
+                {"type": "compare", "group": "pickup_borough", "measure": "total"},
+                {"type": "top", "group": "pickup_zone", "measure": None},
+                {"type": "compare", "group": "payment", "measure": "tip_share"},
+                {"type": "compare", "group": "color", "measure": "fare"},
+                {"type": "distribution", "measure": "distance"},
+                {"type": "distribution", "measure": "tip"},
+            ],
+            "predict": [{"target": "tip"}],
+        },
+        group="nyc-tlc",
+        published=date(2021, 10, 9),
+        split=split_for("nyc-tlc"),
+    ),
+    Spec(
+        "diamonds",
+        "records",
+        Source(
+            SEABORN,
+            SEABORN_SHA,
+            "diamonds.csv",
+            "9574730b03aba241d899c4a97511c5061b19358fab89510774fb6c24168345c4",
+        ),
+        "Diamond price dashboards built on the ggplot2 diamonds data (price by cut, colour and "
+        "clarity, price per carat, and the spread of carat and price)",
+        roles={
+            "carat": "measure_level",
+            "cut": "group",
+            "color": "group",
+            "clarity": "group",
+            "depth": "measure_level",
+            "table": "measure_level",
+            "price": "measure_sum|measure_level",
+            "x": "measure_level|drop",
+            "y": "measure_level|drop",
+            "z": "measure_level|drop",
+        },
+        damage=[
+            # A stone cannot measure 0 mm, and 20 rows have z = 0 (8 also have x = 0).
+            {"kind": "zero_is_missing", "column": ["z", "x", "y"]},
+            {"kind": "drop_column", "column": ["x", "y", "z"], "optional": True},
+        ],
+        story={
+            "key_measure": ["price", "carat"],
+            "top_group": ["cut", "color", "clarity"],
+            "derived": [_m("ratio", "price", "carat")],
+        },
+        predict=["price", "carat"],
+        gold={
+            "clean": [{"fix": "zero_is_missing", "column": "z"}],
+            "derive": [{"name": "price_per_carat", "op": "ratio", "columns": ["price", "carat"]}],
+            "headline": ["price", "carat"],
+            "panels": [
+                {"type": "compare", "group": "cut", "measure": "price"},
+                {"type": "compare", "group": "color", "measure": "price"},
+                {"type": "compare", "group": "clarity", "measure": "price_per_carat"},
+                {"type": "top", "group": "cut", "measure": None},
+                {"type": "distribution", "measure": "price"},
+                {"type": "distribution", "measure": "carat"},
+            ],
+            "predict": [{"target": "price"}],
+        },
+        group="ggplot2",
+        published=date(2018, 6, 30),
+        split=split_for("ggplot2"),
+    ),
+    Spec(
+        "titanic",
+        "records",
+        Source(
+            SEABORN,
+            SEABORN_SHA,
+            "titanic.csv",
+            "81787d320d7f7b03df935e91de8bd19e11d45c5bbcab86ef4d4a76dc91b7d4f2",
+        ),
+        "Titanic survival dashboards (the survival rate by sex, class, age group and port, "
+        "fares by class, and the spread of passenger ages)",
+        roles={
+            "survived": "measure_level",
+            "pclass": "group|drop",
+            "sex": "group",
+            "age": "measure_level",
+            "sibsp": "measure_level|measure_sum",
+            "parch": "measure_level|measure_sum",
+            "fare": "measure_level|measure_sum",
+            "embarked": "group|drop",
+            # The same class again as words.
+            "class": "group|drop",
+            "who": "group|drop",
+            "adult_male": "group|measure_level|drop",
+            "deck": "group|drop",
+            # The same port again as a town name.
+            "embark_town": "group|drop",
+            "alive": "drop",
+            "alone": "group|measure_level",
+        },
+        damage=[
+            # Alive is survived written as yes or no, so it leaks the answer to any model of
+            # survival and has to go.
+            {"kind": "drop_column", "column": ["alive"]},
+            {
+                "kind": "drop_column",
+                "column": ["pclass", "class", "embarked", "embark_town", "deck", "adult_male"],
+                "optional": True,
+            },
+        ],
+        story={
+            "key_measure": ["survived"],
+            "top_group": ["sex", "class", "pclass", "who", "embark_town", "embarked"],
+        },
+        predict=["survived", "fare"],
+        gold={
+            "clean": [
+                {"fix": "drop_column", "column": "alive"},
+                {"fix": "drop_column", "column": "pclass"},
+                {"fix": "drop_column", "column": "embarked"},
+                {"fix": "drop_column", "column": "deck"},
+            ],
+            "headline": ["survived", "fare"],
+            "panels": [
+                {"type": "compare", "group": "sex", "measure": "survived"},
+                {"type": "compare", "group": "class", "measure": "survived"},
+                {"type": "compare", "group": "who", "measure": "survived"},
+                {"type": "compare", "group": "embark_town", "measure": "survived"},
+                {"type": "compare", "group": "class", "measure": "fare"},
+                {"type": "distribution", "measure": "age"},
+            ],
+            "predict": [{"target": "survived"}],
+        },
+        group="kaggle-titanic",
+        published=date(2014, 2, 23),
+        split=split_for("kaggle-titanic"),
+    ),
+    Spec(
+        "air_passengers",
+        "monthly",
+        Source(
+            SEABORN,
+            SEABORN_SHA,
+            "flights.csv",
+            "237d834127d9c6355630d8f443a7a2377b5925923010009b59809ba0b67f4fac",
+        ),
+        "Box and Jenkins airline passenger charts (monthly passengers from 1949 to 1960, the "
+        "growing summer peak and the classic seasonal forecast)",
+        roles={
+            "year": "time|group",
+            "month": "group|time",
+            "passengers": "measure_sum",
+        },
+        damage=[{"kind": "make_date", "column": "year"}],
+        story={
+            "key_measure": ["passengers"],
+            "season": ["passengers"],
+            "trend": ["passengers"],
+        },
+        forecast={
+            "measures": ["passengers"],
+            "agg": "sum",
+            "grains": ["month"],
+            "split": ("parts", ["year", "month"]),
+            "cutoff": date(1960, 10, 1),
+        },
+        predict=[],
+        gold={
+            "clean": [{"fix": "make_date", "columns": ["year", "month"], "name": "date"}],
+            "headline": ["passengers"],
+            "panels": [
+                {"type": "trend", "measure": "passengers", "grain": "month"},
+                {"type": "season", "measure": "passengers"},
+                {"type": "trend", "measure": "passengers", "grain": "year"},
+                {"type": "distribution", "measure": "passengers"},
+            ],
+            "forecast": [{"measure": "passengers", "agg": "sum", "grain": "month", "horizon": 3}],
+        },
+        group="box-jenkins",
+        published=date(2014, 10, 9),
+        split=split_for("box-jenkins"),
+    ),
+    Spec(
+        "births",
+        "daily",
+        Source(
+            FTE,
+            FTE_SHA,
+            "births/US_births_2000-2014_SSA.csv",
+            "67ed396cecc999664a737ee75f287cf3472e24c3257fcca795b672579f0ed910",
+        ),
+        "FiveThirtyEight and Social Security charts of US births per day (births per month, the "
+        "late summer peak, fewer births at weekends and on holidays)",
+        roles={
+            "year": "time|group",
+            "month": "group|time",
+            "date_of_month": "group|drop",
+            # Coded 1 for Monday through 7 for Sunday.
+            "day_of_week": "group",
+            "births": "measure_sum",
+        },
+        damage=[{"kind": "make_date", "column": "year"}],
+        story={
+            "key_measure": ["births"],
+            "season": ["births"],
+            "trend": ["births"],
+            "top_group": ["day_of_week", "month", "date_of_month"],
+        },
+        forecast={
+            "measures": ["births"],
+            "agg": "sum",
+            "grains": ["month"],
+            "split": ("parts", ["year", "month", "date_of_month"]),
+            "cutoff": date(2014, 10, 1),
+        },
+        predict=["births"],
+        gold={
+            "clean": [
+                {
+                    "fix": "make_date",
+                    "columns": ["year", "month", "date_of_month"],
+                    "name": "date",
+                }
+            ],
+            "headline": ["births"],
+            "panels": [
+                {"type": "trend", "measure": "births", "grain": "month"},
+                {"type": "season", "measure": "births"},
+                {"type": "compare", "group": "day_of_week", "measure": "births"},
+                {"type": "compare", "group": "date_of_month", "measure": "births"},
+                {"type": "distribution", "measure": "births"},
+            ],
+            "forecast": [{"measure": "births", "agg": "sum", "grain": "month", "horizon": 3}],
+            "predict": [{"target": "births"}],
+        },
+        group="ssa",
+        published=date(2016, 5, 31),
+        split=split_for("ssa"),
+    ),
+    Spec(
+        "bechdel",
+        "records",
+        Source(
+            FTE,
+            FTE_SHA,
+            "bechdel/movies.csv",
+            "69310a39f8b318450d48cd08a7060de37a5185ca1870ce4194418e2092d392c4",
+        ),
+        "FiveThirtyEight Bechdel test charts (the share of films that pass by year, budgets and "
+        "box office in 2013 dollars, and return on budget for films that pass or fail)",
+        roles={
+            "year": "time",
+            "imdb": "id|entity|drop",
+            "title": "entity|text",
+            "test": "group|drop",
+            "clean_test": "group",
+            # PASS or FAIL, and the pass rate needs it as a flag.
+            "binary": "measure_level|group",
+            "budget": "measure_sum|drop",
+            "domgross": "measure_sum|drop",
+            "intgross": "measure_sum|drop",
+            # The year and the result glued together.
+            "code": "drop|group",
+            "budget_2013$": "measure_sum|drop",
+            "domgross_2013$": "measure_sum|drop",
+            "intgross_2013$": "measure_sum|drop",
+            "period code": "drop|group",
+            "decade code": "drop|group",
+        },
+        damage=[
+            {"kind": "flag", "column": "binary"},
+            {
+                "kind": "drop_column",
+                "column": ["code", "period code", "decade code", "test", "imdb"],
+                "optional": True,
+            },
+        ],
+        story={
+            "key_measure": ["binary"],
+            "trend": ["binary", "rows"],
+            "top_group": ["clean_test"],
+            "derived": [
+                _m("ratio", "intgross_2013$", "budget_2013$"),
+                _m("ratio", "intgross", "budget"),
+                _m("ratio", "domgross_2013$", "budget_2013$"),
+                _m("ratio", "domgross", "budget"),
+            ],
+        },
+        predict=["intgross_2013$", "domgross_2013$", "intgross", "domgross", "binary"],
+        gold={
+            "clean": [
+                {"fix": "flag", "column": "binary", "value": "PASS"},
+                {"fix": "drop_column", "column": "code"},
+                {"fix": "drop_column", "column": "period code"},
+                {"fix": "drop_column", "column": "decade code"},
+            ],
+            "derive": [
+                {"name": "roi", "op": "ratio", "columns": ["intgross_2013$", "budget_2013$"]}
+            ],
+            "headline": ["binary", "budget_2013$"],
+            "panels": [
+                {"type": "trend", "measure": "binary", "grain": "year"},
+                {"type": "trend", "measure": None, "grain": "year"},
+                {"type": "top", "group": "clean_test", "measure": None},
+                {"type": "compare", "group": "clean_test", "measure": "roi"},
+                {"type": "distribution", "measure": "budget_2013$"},
+            ],
+            "predict": [{"target": "intgross_2013$"}],
+        },
+        group="bechdeltest",
+        published=date(2014, 4, 8),
+        split=split_for("bechdeltest"),
+    ),
+    Spec(
+        "marvel",
+        "records",
+        Source(
+            FTE,
+            FTE_SHA,
+            "comic-characters/marvel-wikia-data.csv",
+            "f30f02ab3575aa145fe32dc0709b7931d72a664de0557150abc43a25113f8277",
+        ),
+        "FiveThirtyEight charts of Marvel characters (new characters per year, the share of "
+        "women, good and bad characters, and the most frequent characters)",
+        roles={
+            "page_id": "id|drop",
+            "name": "entity|text",
+            "urlslug": "text|id|drop",
+            "ID": "group",
+            "ALIGN": "group",
+            "EYE": "group|drop",
+            "HAIR": "group|drop",
+            "SEX": "group",
+            "GSM": "group|drop",
+            "ALIVE": "group|measure_level",
+            "APPEARANCES": "measure_sum|measure_level",
+            # Month and two digit year, which the engine cannot read as a date.
+            "FIRST APPEARANCE": "text|drop",
+            "Year": "time",
+        },
+        damage=[
+            {
+                "kind": "drop_column",
+                "column": ["urlslug", "page_id", "GSM", "FIRST APPEARANCE", "EYE", "HAIR"],
+                "optional": True,
+            },
+        ],
+        story={
+            "key_measure": ["rows", "APPEARANCES"],
+            "trend": ["rows"],
+            "top_group": ["SEX", "ALIGN", "ALIVE", "ID", "name"],
+        },
+        forecast={
+            "measures": ["rows"],
+            "agg": "count",
+            "grains": ["year"],
+            "split": ("Year", "year"),
+            "cutoff": date(2011, 1, 1),
+        },
+        predict=["APPEARANCES"],
+        gold={
+            "clean": [
+                {"fix": "drop_column", "column": "urlslug"},
+                {"fix": "drop_column", "column": "FIRST APPEARANCE"},
+            ],
+            "headline": ["APPEARANCES"],
+            "panels": [
+                {"type": "trend", "measure": None, "grain": "year"},
+                {"type": "top", "group": "name", "measure": "APPEARANCES"},
+                {"type": "compare", "group": "SEX", "measure": "APPEARANCES"},
+                {"type": "compare", "group": "ALIGN", "measure": "APPEARANCES"},
+                {"type": "compare", "group": "ALIVE", "measure": "APPEARANCES"},
+                {"type": "top", "group": "HAIR", "measure": None},
+                {"type": "distribution", "measure": "APPEARANCES"},
+            ],
+            "forecast": [{"measure": None, "agg": "count", "grain": "year", "horizon": 3}],
+            "predict": [{"target": "APPEARANCES"}],
+        },
+        group="marvel-wikia",
+        published=date(2014, 10, 13),
+        split=split_for("marvel-wikia"),
+    ),
+    Spec(
+        "congress",
+        "panel",
+        Source(
+            FTE,
+            FTE_SHA,
+            "congress-age/congress-terms.csv",
+            "d038522110dbf1b3011bb70bf0405ef8cdb48d534ec5626c66ebfbe46fc873a1",
+        ),
+        "FiveThirtyEight charts of the age of Congress (mean age at the start of each term by "
+        "chamber and party since 1947, and members by state)",
+        roles={
+            "congress": "group|drop",
+            "chamber": "group",
+            "bioguide": "entity|id",
+            "firstname": "text|drop",
+            "middlename": "text|drop",
+            "lastname": "text|entity|drop",
+            "suffix": "text|drop",
+            "birthday": "text|drop",
+            "state": "group",
+            "party": "group",
+            # Yes or No.
+            "incumbent": "group|measure_level",
+            "termstart": "time",
+            "age": "measure_level",
+        },
+        damage=[
+            {"kind": "flag", "column": "incumbent", "optional": True},
+            {
+                "kind": "drop_column",
+                "column": ["firstname", "middlename", "lastname", "suffix", "birthday"],
+                "optional": True,
+            },
+        ],
+        story={
+            "key_measure": ["age"],
+            "trend": ["age"],
+            "top_group": ["chamber", "party", "state"],
+        },
+        # The engine finds no held-out driver of age among the kept columns, so the key asks
+        # for no prediction.
+        predict=[],
+        gold={
+            "clean": [
+                {"fix": "drop_column", "column": "middlename"},
+                {"fix": "drop_column", "column": "suffix"},
+                {"fix": "drop_column", "column": "birthday"},
+            ],
+            "headline": ["age"],
+            "panels": [
+                {"type": "trend", "measure": "age", "grain": "year"},
+                {"type": "series", "group": "chamber", "measure": "age"},
+                {"type": "compare", "group": "party", "measure": "age"},
+                {"type": "top", "group": "state", "measure": None},
+                {"type": "distribution", "measure": "age"},
+            ],
+        },
+        group="congress-bioguide",
+        published=date(2014, 4, 28),
+        split=split_for("congress-bioguide"),
+    ),
+    Spec(
+        "daily_show",
+        "events",
+        Source(
+            FTE,
+            FTE_SHA,
+            "daily-show-guests/daily_show_guests.csv",
+            "bceb80e7ff3facc9a551287865809d377978d59da8f7aa61218d6101490852f9",
+        ),
+        "FiveThirtyEight charts of Daily Show guests under Jon Stewart (guests by occupation "
+        "group each year, the shift from actors to politicians and the most frequent guests)",
+        roles={
+            "YEAR": "time",
+            "GoogleKnowlege_Occupation": "group|entity|text",
+            # The show date as month, day and two digit year.
+            "Show": "text|drop",
+            "Group": "group",
+            "Raw_Guest_List": "entity|text",
+        },
+        story={
+            "trend": ["rows"],
+            "top_group": ["Group", "GoogleKnowlege_Occupation", "Raw_Guest_List"],
+        },
+        predict=[],
+        gold={
+            "clean": [],
+            "headline": [],
+            "panels": [
+                {"type": "trend", "measure": None, "grain": "year"},
+                {"type": "top", "group": "Group", "measure": None},
+                {"type": "top", "group": "GoogleKnowlege_Occupation", "measure": None},
+                {"type": "top", "group": "Raw_Guest_List", "measure": None},
+            ],
+        },
+        group="the-daily-show",
+        published=date(2015, 8, 6),
+        split=split_for("the-daily-show"),
+    ),
+    Spec(
+        "us_employment",
+        "monthly",
+        Source(
+            VEGA,
+            VEGA_SHA,
+            "data/us-employment.csv",
+            "0fa5366929bf738ac420509b84ed120155f740b0fa9c265ca309dad4057d1b1b",
+        ),
+        "Bureau of Labor Statistics employment charts (nonfarm jobs by month through the 2008 "
+        "recession, the monthly change, and jobs by industry)",
+        roles={
+            "month": "time",
+            # Every count is the number employed that month, in thousands, so a year is an
+            # average of its months and never a sum.
+            "nonfarm": "measure_level",
+            "private": "measure_level|drop",
+            "goods_producing": "measure_level|drop",
+            "service_providing": "measure_level|drop",
+            "private_service_providing": "measure_level|drop",
+            "mining_and_logging": "measure_level",
+            "construction": "measure_level",
+            "manufacturing": "measure_level",
+            "durable_goods": "measure_level|drop",
+            "nondurable_goods": "measure_level|drop",
+            "trade_transportation_utilties": "measure_level",
+            "wholesale_trade": "measure_level|drop",
+            "retail_trade": "measure_level|drop",
+            "transportation_and_warehousing": "measure_level|drop",
+            "utilities": "measure_level|drop",
+            "information": "measure_level",
+            "financial_activities": "measure_level",
+            "professional_and_business_services": "measure_level",
+            "education_and_health_services": "measure_level",
+            "leisure_and_hospitality": "measure_level",
+            "other_services": "measure_level",
+            "government": "measure_level",
+            "nonfarm_change": "measure_sum|measure_level",
+        },
+        story={
+            "key_measure": ["nonfarm", "nonfarm_change"],
+            "trend": ["nonfarm", "nonfarm_change"],
+        },
+        forecast={
+            "measures": ["nonfarm"],
+            "agg": "mean",
+            "grains": ["month"],
+            "split": ("month", "%Y-%m-%d"),
+            "cutoff": date(2015, 10, 1),
+        },
+        predict=[],
+        gold={
+            "clean": [],
+            "headline": ["nonfarm", "nonfarm_change"],
+            "panels": [
+                {"type": "trend", "measure": "nonfarm", "grain": "month"},
+                {"type": "trend", "measure": "nonfarm_change", "grain": "month"},
+                {"type": "trend", "measure": "manufacturing", "grain": "month"},
+                {"type": "trend", "measure": "construction", "grain": "month"},
+                {"type": "trend", "measure": "government", "grain": "month"},
+                {"type": "trend", "measure": "leisure_and_hospitality", "grain": "month"},
+                {"type": "distribution", "measure": "nonfarm_change"},
+            ],
+            "forecast": [{"measure": "nonfarm", "agg": "mean", "grain": "month", "horizon": 3}],
+        },
+        group="bls",
+        published=date(2018, 11, 12),
+        split=split_for("bls"),
+    ),
+    Spec(
+        "mpg",
+        "records",
+        Source(
+            SEABORN,
+            SEABORN_SHA,
+            "mpg.csv",
+            "c14b8b855ea7ee86cb9736bf8caaf281c4685ca08826f3eb2acaccaaf40f0d5a",
+        ),
+        "UCI Auto MPG explorations (fuel economy by origin, cylinders and model year, and "
+        "weight and horsepower against miles per gallon)",
+        roles={
+            "mpg": "measure_level",
+            "cylinders": "group|measure_level",
+            "displacement": "measure_level",
+            "horsepower": "measure_level",
+            "weight": "measure_level",
+            "acceleration": "measure_level",
+            # Two digit model years from 70 to 82, which are not dates the engine can place.
+            "model_year": "group|measure_level",
+            "origin": "group",
+            "name": "entity|text",
+        },
+        story={
+            "key_measure": ["mpg"],
+            "top_group": ["origin", "cylinders", "model_year"],
+        },
+        # 398 rows is under the engine's floor for held-out drivers, as with penguins.
+        predict=[],
+        gold={
+            "clean": [],
+            "headline": ["mpg", "horsepower"],
+            "panels": [
+                {"type": "compare", "group": "origin", "measure": "mpg"},
+                {"type": "compare", "group": "cylinders", "measure": "mpg"},
+                {"type": "compare", "group": "model_year", "measure": "mpg"},
+                {"type": "distribution", "measure": "mpg"},
+                {"type": "distribution", "measure": "weight"},
+            ],
+        },
+        group="uci-auto-mpg",
+        published=date(2018, 6, 30),
+        split=split_for("uci-auto-mpg"),
+    ),
+]
+
+
 # ---------------------------------------------------------------- loading
 
 

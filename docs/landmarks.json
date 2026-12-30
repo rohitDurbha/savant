@@ -115,5 +115,14 @@
   "result": "The rules score 0.53 [0.42, 0.64] on real tables. The untrained model trails them by 0.28 [0.07, 0.48], and it scores 0.18 [0.02, 0.34] higher when column names are real than when they are renamed.",
   "outcome": "fixed",
   "verdict": "Measurement made honest"
+ },
+ {
+  "date": "2026-12-30",
+  "title": "A real bench of 61 tables with a frozen test split",
+  "issue": "Thirteen real tables gave paired intervals about 0.12 wide on each side, and every one of them had already been read while the engine was built.",
+  "change": "The bench grew to 61 public tables from TidyTuesday, FiveThirtyEight, seaborn and Vega, split by publisher into 46 dev and 15 frozen test tables, with keys and gold plans written by hand.",
+  "result": "On the 46 dev tables the gold plans score 0.97 [0.95, 0.98] and the rules 0.55 [0.50, 0.60]. The paired interval between them is now about 0.05 wide on each side.",
+  "outcome": "fixed",
+  "verdict": "Bench large enough to compare"
  }
 ]
