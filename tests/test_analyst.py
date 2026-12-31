@@ -294,3 +294,92 @@ def test_validate_error_message_lists_valid_roles():
     role_err = [e for e in errs if "banana" in e]
     assert role_err, "expected an error about the invented role"
     assert "valid roles are" in role_err[0]
+
+
+def _schema_ok(plan, schema):
+    import jsonschema
+
+    return not list(jsonschema.Draft202012Validator(schema).iter_errors(plan))
+
+
+def test_plan_schema_admits_the_rule_plan_and_refuses_invented_columns():
+    from savant.clean import clean
+    from savant.plan import plan_schema
+
+    for shape in ("orders", "panel"):
+        t = make_analyst_task("s", 21, shape=shape, rename=True)
+        df, _ = clean(t.table, drop_duplicates=False)
+        schema = plan_schema(df)
+        plan = rule_plan(t.table)
+        plan.setdefault("derive", [])
+        assert _schema_ok(plan, schema)
+        assert set(schema["properties"]["roles"]["required"]) == set(df.columns)
+        bad = json.loads(json.dumps(plan))
+        bad["headline"] = ["revenue_total"]
+        assert not _schema_ok(bad, schema)
+        bad = json.loads(json.dumps(plan))
+        bad["roles"].pop(df.columns[0])
+        assert not _schema_ok(bad, schema)
+        bad = json.loads(json.dumps(plan))
+        bad["roles"][df.columns[0]] = "measure"
+        assert not _schema_ok(bad, schema)
+
+
+def test_plan_schema_admits_new_columns_only_with_the_prefix():
+    from savant.clean import clean
+    from savant.plan import plan_schema
+
+    t = make_analyst_task("s", 22, shape="orders")
+    df, _ = clean(t.table, drop_duplicates=False)
+    schema = plan_schema(df)
+    num = [c for c in df.columns if df[c].dtype.is_numeric()][:2]
+    plan = rule_plan(t.table)
+    plan["derive"] = [{"name": "new_ratio", "op": "ratio", "columns": num}]
+    plan["roles"]["new_ratio"] = "measure_level"
+    plan["headline"] = ["new_ratio"]
+    assert _schema_ok(plan, schema)
+    plan["derive"][0]["name"] = "ratio"
+    assert not _schema_ok(plan, schema)
+
+
+class _JsonOnly:
+    """A client that answers with bare JSON and records whether a schema was sent."""
+
+    def __init__(self, raw):
+        self.raw, self.schemas = raw, []
+
+    def complete(self, messages, schema=None):
+        self.schemas.append(schema)
+        return json.dumps(rule_plan(self.raw))
+
+
+def test_json_and_schema_modes_plan_in_one_reply():
+    t = make_analyst_task("j", 5, shape="orders")
+    for mode in ("json", "schema"):
+        c = _JsonOnly(t.table)
+        run = plan_run(t.table, c, mode=mode)
+        assert run.plan is not None and not run.errors and run.rounds == 1
+        assert (c.schemas[0] is not None) == (mode == "schema")
+        assert "<Plan>" not in run.transcript[0]["content"]
+        assert "new_" in run.transcript[0]["content"]
+
+
+def test_schema_request_body_uses_response_format(monkeypatch):
+    import io
+
+    from savant import llm
+
+    sent = {}
+
+    def fake(req, timeout):
+        sent.update(json.loads(req.data))
+        return io.BytesIO(json.dumps({"choices": [{"message": {"content": "{}"}}]}).encode())
+
+    monkeypatch.setattr(llm.urllib.request, "urlopen", fake)
+    c = llm.OpenAICompatible("http://x/v1", "m")
+    assert c.complete([], schema={"type": "object"}) == "{}"
+    assert sent["response_format"]["json_schema"]["schema"] == {"type": "object"}
+    assert "stop" not in sent
+    sent.clear()
+    c.complete([])
+    assert "response_format" not in sent and sent["stop"]

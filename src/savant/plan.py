@@ -253,6 +253,150 @@ def validate(plan: dict, df: pl.DataFrame) -> list[str]:
     return errs
 
 
+NEW_PREFIX = "new_"  # columns a plan creates, so a grammar can tell them from table columns
+NEW_NAME = {"type": "string", "pattern": f"^{NEW_PREFIX}[a-z0-9_]{{1,30}}$"}
+
+
+def _could_be_measure(s: pl.Series) -> bool:
+    """Numeric already, or a yes or no column that a flag step can turn into 1 and 0."""
+    if s.dtype.is_numeric():
+        return True
+    return s.dtype in (pl.String, pl.Boolean) and 1 <= s.drop_nulls().n_unique() <= 3
+
+
+def plan_schema(df: pl.DataFrame) -> dict:
+    """A JSON Schema that only admits plans naming this table's real columns.
+
+    df is the table after the engine's automatic cleaning, the same table validate reads.
+    Every column reference is an enum of real column names, and roles must give a role to
+    every column. Columns a plan creates (derived measures and built dates) must start with
+    new_, so references can admit them without admitting invented table columns. The schema
+    keeps to keywords that grammar backends enforce (enum, const, anyOf, required, pattern,
+    item counts), and the validator still runs afterwards, because numeric checks such as
+    whether a measure is numeric after cleaning cannot be written as a grammar.
+    """
+    cols = list(df.columns)
+    measures = [c for c in cols if _could_be_measure(df[c])]
+    numeric = [c for c in cols if df[c].dtype.is_numeric()]
+
+    def ref(names: list[str], new: bool = False, null: bool = False) -> dict:
+        opts: list[dict] = [{"enum": names}] if names else []
+        if new:
+            opts.append(NEW_NAME)
+        if null:
+            opts.append({"type": "null"})
+        return opts[0] if len(opts) == 1 else {"anyOf": opts}
+
+    any_col = {"enum": cols}
+    measure = ref(measures, new=True)
+
+    def obj(props: dict, required: list[str]) -> dict:
+        return {
+            "type": "object",
+            "properties": props,
+            "required": required,
+            "additionalProperties": False,
+        }
+
+    def fix(name: str, props: dict | None = None, required: tuple = ()) -> dict:
+        return obj({"fix": {"const": name}, **(props or {})}, ["fix", *required])
+
+    num_col = {"enum": numeric} if numeric else any_col
+    cleans = [
+        fix("missing_code", {"column": num_col, "value": {"type": "number"}}, ("column", "value")),
+        fix("zero_is_missing", {"column": num_col}, ("column",)),
+        fix(
+            "dedupe",
+            {"key": {"type": "array", "items": any_col, "minItems": 1, "maxItems": 4}},
+        ),
+        fix("drop_missing", {"column": any_col}, ("column",)),
+        fix("drop_column", {"column": any_col}, ("column",)),
+        fix(
+            "range",
+            {"column": num_col, "min": {"type": "number"}, "max": {"type": "number"}},
+            ("column",),
+        ),
+        fix(
+            "flag",
+            {"column": any_col, "value": {"type": ["string", "number", "boolean"]}},
+            ("column", "value"),
+        ),
+        fix(
+            "make_date",
+            {
+                "columns": {"type": "array", "items": any_col, "minItems": 2, "maxItems": 3},
+                "name": NEW_NAME,
+            },
+            ("columns", "name"),
+        ),
+    ]
+    derive = obj(
+        {
+            "name": NEW_NAME,
+            "op": {"enum": list(OPS)},
+            "columns": {
+                "type": "array",
+                "items": ref(measures, new=True),
+                "minItems": 2,
+                "maxItems": 2,
+            },
+        },
+        ["name", "op", "columns"],
+    )
+    role = {"enum": list(ROLES)}
+    roles = {
+        "type": "object",
+        "properties": {c: role for c in cols},
+        "required": cols,
+        # Derived measures and built dates need a role too, under their new_ names.
+        "additionalProperties": role,
+    }
+    group = any_col
+
+    def panel(kind: str, props: dict, required: list[str]) -> dict:
+        return obj({"type": {"const": kind}, **props}, ["type", *required])
+
+    count_or_measure = ref(measures, new=True, null=True)
+    panels = [
+        panel(
+            "trend",
+            {"measure": count_or_measure, "grain": {"enum": ["year", "month"]}},
+            ["measure", "grain"],
+        ),
+        panel("season", {"measure": count_or_measure}, ["measure"]),
+        panel("top", {"group": group, "measure": count_or_measure}, ["group", "measure"]),
+        panel("compare", {"group": group, "measure": measure}, ["group", "measure"]),
+        panel("series", {"group": group, "measure": measure}, ["group", "measure"]),
+        panel("distribution", {"measure": measure}, ["measure"]),
+    ]
+    forecast = obj(
+        {
+            "measure": count_or_measure,
+            "agg": {"enum": ["sum", "mean", "count"]},
+            "grain": {"enum": list(GRAINS)},
+            "horizon": {"enum": list(range(1, 13))},
+        },
+        ["measure", "agg", "grain", "horizon"],
+    )
+    predict = obj({"target": ref(cols, new=True)}, ["target"])
+
+    def arr(item: dict, most: int, least: int = 0) -> dict:
+        return {"type": "array", "items": item, "minItems": least, "maxItems": most}
+
+    return obj(
+        {
+            "clean": arr({"anyOf": cleans}, 12),
+            "derive": arr(derive, 4),
+            "roles": roles,
+            "headline": arr(measure, 3),
+            "panels": arr({"anyOf": panels}, MAX_PANELS, 1),
+            "forecast": arr(forecast, 2),
+            "predict": arr(predict, 1),
+        },
+        ["clean", "derive", "roles", "headline", "panels", "forecast", "predict"],
+    )
+
+
 def parse(text: str) -> tuple[dict | None, str]:
     """The plan inside a reply, tolerant of code fences and text around it."""
     t = text.strip()

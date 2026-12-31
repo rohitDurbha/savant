@@ -29,7 +29,18 @@ from .agrade import grade
 from .atasks import ROLES, AnalystTask, make_analyst_task
 from .clean import clean
 from .llm import Client
-from .plan import FIXES, MONTH_NAMES, OPS, PANELS, execute, parse, rule_plan, validate
+from .plan import (
+    FIXES,
+    MONTH_NAMES,
+    NEW_PREFIX,
+    OPS,
+    PANELS,
+    execute,
+    parse,
+    plan_schema,
+    rule_plan,
+    validate,
+)
 from .profile import build_card
 from .selfplay import learnable
 
@@ -107,6 +118,32 @@ The parts of a plan.
 Column names may be meaningless, such as col_3, so judge each column by its values."""
 
 
+_LOOP_PART = SYSTEM[
+    SYSTEM.index("The table is already loaded") : SYSTEM.index("The parts of a plan.")
+]
+# The same instructions for a single JSON reply, used with and without a grammar so the two
+# differ only in the grammar. There is no code step, because a schema-constrained reply can
+# hold nothing but the plan, and every column a plan creates starts with new_.
+SYSTEM_JSON = (
+    SYSTEM.replace(
+        _LOOP_PART,
+        "Reply with the plan as one JSON object and nothing else, no tags and no code. Here is a "
+        "complete plan for a small sales table with the columns sale_id, sold_on, shop, customer, "
+        f"units, price and amount.\n{json.dumps(EXAMPLE)}\n\n",
+    )
+    .replace(
+        "Give each derived column a role too.",
+        f"Give each derived column a role too. The name of every new column, here and in "
+        f"make_date, starts with {NEW_PREFIX}, such as {NEW_PREFIX}margin.",
+    )
+    .replace(
+        "you can see in the raw value checks or your own code",
+        "you can see in the raw value checks",
+    )
+)
+MODES = ("loop", "json", "schema")
+
+
 @dataclass
 class AnalystRun:
     plan: dict | None = None
@@ -175,14 +212,15 @@ def facts(raw: pl.DataFrame) -> str:
     return "\n".join(lines) or "nothing unusual in the raw values"
 
 
-def opening(raw: pl.DataFrame) -> list[dict[str, str]]:
+def opening(raw: pl.DataFrame, mode: str = "loop") -> list[dict[str, str]]:
     df, _ = clean(raw, drop_duplicates=False)
     card = build_card(df)
     user = (
         f"Data card\n{card.to_text()}\n\nRaw value checks\n{facts(raw)}\n\nWrite "
         "the plan for this table."
     )
-    return [{"role": "system", "content": SYSTEM}, {"role": "user", "content": user}]
+    system = SYSTEM if mode == "loop" else SYSTEM_JSON
+    return [{"role": "system", "content": system}, {"role": "user", "content": user}]
 
 
 def plan_run(
@@ -192,24 +230,39 @@ def plan_run(
     keep_messages: int = 6,
     step_timeout: int = 30,
     fixes_allowed: int = 2,
+    mode: str = "loop",
 ) -> AnalystRun:
+    """One plan for a raw table.
+
+    mode loop lets the model run code before it replies with a tagged plan. Modes json and
+    schema ask for the plan alone as one JSON object, and schema also constrains decoding to
+    plan_schema of the table, so every reply parses and names only real columns.
+    """
+    if mode not in MODES:
+        raise ValueError(f"mode must be one of {', '.join(MODES)}, not {mode}")
     run = AnalystRun()
-    messages = opening(raw)
+    messages = opening(raw, mode)
     df, _ = clean(raw, drop_duplicates=False)
+    schema = plan_schema(df) if mode == "schema" else None
     corrections = 0
     with tempfile.TemporaryDirectory(prefix="savant-analyst-") as tmp:
         data_path = Path(tmp) / "data.parquet"
         df.write_parquet(data_path)
         for round_no in range(1, max_rounds + 1):
             run.rounds = round_no
-            if round_no == max_rounds:
+            if round_no == max_rounds and mode == "loop":
                 messages.append(
                     {"role": "user", "content": "This is the last step. Reply with <Plan>."}
                 )
-            reply = client.complete(window(messages, keep_messages))
+            if schema is None:
+                reply = client.complete(window(messages, keep_messages))
+            else:
+                reply = client.complete(window(messages, keep_messages), schema=schema)
             messages.append({"role": "assistant", "content": reply})
             actions = [(m.group(1), m.group(2).strip()) for m in ACTION.finditer(reply)]
             code = next((v for k, v in reversed(actions) if k == "Code"), None)
+            if mode != "loop":
+                code = None
             has_plan = "<Plan>" in reply or ("{" in reply and code is None)
             if code is not None and not has_plan:
                 code = tidy_code(code)
@@ -228,10 +281,11 @@ def plan_run(
             if errs and corrections < fixes_allowed and round_no < max_rounds:
                 corrections += 1
                 listed = "\n".join(f"- {e}" for e in errs[:8])
+                again = "<Plan>" if mode == "loop" else "plan as one JSON object"
                 messages.append(
                     {
                         "role": "user",
-                        "content": f"The plan has problems.\n{listed}\nSend the corrected <Plan>.",
+                        "content": f"The plan has problems.\n{listed}\nSend the corrected {again}.",
                     }
                 )
                 continue
@@ -273,6 +327,7 @@ def collect(
     workers: int = 16,
     keep_at: float = 0.75,
     on_record: Callable[[dict], None] | None = None,
+    mode: str = "loop",
 ) -> list[dict]:
     """Every table samples times, each run graded and marked for keeping."""
 
@@ -281,7 +336,7 @@ def collect(
         task = tasks[i]
         t0 = time.time()
         try:
-            run, error = plan_run(task.table, client_factory()), ""
+            run, error = plan_run(task.table, client_factory(), mode=mode), ""
         except Exception as e:  # a server timeout loses one sample, never the batch
             run, error = AnalystRun(), repr(e)[:300]
         record = {
@@ -289,6 +344,7 @@ def collect(
             "shape": task.shape,
             "renamed": task.id.endswith("-r"),
             "sample": s,
+            "mode": mode,
             "rounds": run.rounds,
             "steps": len(run.steps),
             "failed": sum(not st.ok for st in run.steps),

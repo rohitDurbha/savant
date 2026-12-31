@@ -14,6 +14,15 @@ class Client(Protocol):
     def complete(self, messages: list[dict[str, str]]) -> str: ...
 
 
+def json_schema_format(schema: dict) -> dict:
+    """The OpenAI response_format that asks a server to decode only text matching schema.
+
+    vLLM serves this through its structured output backends (xgrammar by default), and the
+    older guided_json field was removed from vLLM in version 0.12.
+    """
+    return {"type": "json_schema", "json_schema": {"name": "plan", "schema": schema}}
+
+
 def cut_at_stop(text: str) -> str:
     """Keep text up to and including the first closing action tag."""
     ends = [text.find(s) + len(s) for s in STOPS if s in text]
@@ -28,14 +37,19 @@ class OpenAICompatible:
         self.max_tokens = max_tokens
         self.key = os.environ.get("SAVANT_API_KEY", "none")
 
-    def complete(self, messages: list[dict[str, str]]) -> str:
+    def complete(self, messages: list[dict[str, str]], schema: dict | None = None) -> str:
         body = {
             "model": self.model,
             "messages": messages,
             "temperature": self.temperature,
             "max_tokens": self.max_tokens,
-            "stop": list(STOPS),
         }
+        if schema is None:
+            body["stop"] = list(STOPS)
+        else:
+            # A schema reply is pure JSON, so the action tags never appear and a stop string
+            # could only cut a column name that happens to contain one.
+            body["response_format"] = json_schema_format(schema)
         req = urllib.request.Request(
             self.url,
             data=json.dumps(body).encode(),
@@ -43,6 +57,8 @@ class OpenAICompatible:
         )
         with urllib.request.urlopen(req, timeout=300) as resp:
             text = json.load(resp)["choices"][0]["message"]["content"] or ""
+        if schema is not None:
+            return text
         # Servers drop the stop string itself, so close the tag again when it was cut.
         for tag in ("Code", "Answer"):
             if f"<{tag}>" in text and f"</{tag}>" not in text:
