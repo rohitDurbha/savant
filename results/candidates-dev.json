@@ -1,0 +1,3302 @@
+{
+ "real_dev": {
+  "summary": {
+   "tasks": 92,
+   "needed": 40,
+   "covered": 38,
+   "coverage": 0.95,
+   "mean_candidates": 1.96,
+   "wrong_candidates": 110,
+   "accept_all": {
+    "mean": 0.5236,
+    "n": 92,
+    "clusters": 46,
+    "se": 0.0678,
+    "ci": [
+     0.3869,
+     0.6602
+    ],
+    "ci_boot": [
+     0.3895,
+     0.6504
+    ]
+   },
+   "oracle": {
+    "mean": 0.9783,
+    "n": 92,
+    "clusters": 46,
+    "se": 0.0217,
+    "ci": [
+     0.9345,
+     1.022
+    ],
+    "ci_boot": [
+     0.9348,
+     1.0
+    ]
+   },
+   "rules": {
+    "mean": 0.587,
+    "n": 92,
+    "clusters": 46,
+    "se": 0.0734,
+    "ci": [
+     0.4391,
+     0.7348
+    ],
+    "ci_boot": [
+     0.4348,
+     0.7174
+    ]
+   },
+   "oracle_minus_rules": {
+    "mean": 0.3913,
+    "n": 92,
+    "clusters": 46,
+    "se": 0.0728,
+    "ci": [
+     0.2448,
+     0.5378
+    ],
+    "ci_boot": [
+     0.2609,
+     0.5435
+    ],
+    "p_sign_flip": 0.0001,
+    "tables_better": 18,
+    "tables_worse": 0,
+    "tables_tied": 28
+   },
+   "accept_all_minus_rules": {
+    "mean": -0.0634,
+    "n": 92,
+    "clusters": 46,
+    "se": 0.1053,
+    "ci": [
+     -0.2755,
+     0.1487
+    ],
+    "ci_boot": [
+     -0.2699,
+     0.1377
+    ],
+    "p_sign_flip": 0.56,
+    "tables_better": 17,
+    "tables_worse": 14,
+    "tables_tied": 15
+   }
+  },
+  "per_task": {
+   "real-superstore": {
+    "candidates": 5,
+    "needed": 1,
+    "covered": 1,
+    "wrong": 2,
+    "accept_all": 0.3333333333333333,
+    "oracle": 1.0,
+    "rules": 0.0,
+    "steps": [
+     {
+      "fix": "dedupe",
+      "reason": "504 rows repeat another row exactly"
+     },
+     {
+      "fix": "drop_column",
+      "column": "Country",
+      "reason": "Country holds one value on every row"
+     },
+     {
+      "fix": "drop_missing",
+      "column": "Row ID",
+      "reason": "Row ID is empty on 8.4% of rows, mostly empty rows"
+     },
+     {
+      "fix": "drop_missing",
+      "column": "Order Date",
+      "reason": "Order Date is empty on 8.4% of rows, mostly empty rows"
+     },
+     {
+      "fix": "drop_missing",
+      "column": "Ship Date",
+      "reason": "Ship Date is empty on 8.4% of rows, mostly empty rows"
+     }
+    ],
+    "seconds": 7.37
+   },
+   "real-superstore-r": {
+    "candidates": 5,
+    "needed": 1,
+    "covered": 1,
+    "wrong": 2,
+    "accept_all": 0.3333333333333333,
+    "oracle": 1.0,
+    "rules": 0.0,
+    "steps": [
+     {
+      "fix": "dedupe",
+      "reason": "504 rows repeat another row exactly"
+     },
+     {
+      "fix": "drop_column",
+      "column": "col_9",
+      "reason": "col_9 holds one value on every row"
+     },
+     {
+      "fix": "drop_missing",
+      "column": "col_1",
+      "reason": "col_1 is empty on 8.4% of rows, mostly empty rows"
+     },
+     {
+      "fix": "drop_missing",
+      "column": "col_3",
+      "reason": "col_3 is empty on 8.4% of rows, mostly empty rows"
+     },
+     {
+      "fix": "drop_missing",
+      "column": "col_4",
+      "reason": "col_4 is empty on 8.4% of rows, mostly empty rows"
+     }
+    ],
+    "seconds": 7.75
+   },
+   "real-hotels": {
+    "candidates": 4,
+    "needed": 1,
+    "covered": 1,
+    "wrong": 2,
+    "accept_all": 0.3333333333333333,
+    "oracle": 1.0,
+    "rules": 0.0,
+    "steps": [
+     {
+      "fix": "dedupe",
+      "reason": "29270 rows repeat another row exactly"
+     },
+     {
+      "fix": "zero_is_missing",
+      "column": "is_canceled",
+      "reason": "is_canceled is zero on 63.3% of rows, far below all its other values"
+     },
+     {
+      "fix": "make_date",
+      "columns": [
+       "arrival_date_year",
+       "arrival_date_month",
+       "arrival_date_day_of_month"
+      ],
+      "name": "new_date",
+      "reason": "arrival_date_year, arrival_date_month, arrival_date_day_of_month read as year, month and day"
+     },
+     {
+      "fix": "drop_missing",
+      "column": "country",
+      "reason": "country is empty on 0.5% of rows, rows without this key"
+     }
+    ],
+    "seconds": 10.1
+   },
+   "real-hotels-r": {
+    "candidates": 4,
+    "needed": 1,
+    "covered": 1,
+    "wrong": 2,
+    "accept_all": 0.3333333333333333,
+    "oracle": 1.0,
+    "rules": 0.0,
+    "steps": [
+     {
+      "fix": "dedupe",
+      "reason": "29270 rows repeat another row exactly"
+     },
+     {
+      "fix": "zero_is_missing",
+      "column": "col_2",
+      "reason": "col_2 is zero on 63.3% of rows, far below all its other values"
+     },
+     {
+      "fix": "make_date",
+      "columns": [
+       "col_4",
+       "col_5",
+       "col_7"
+      ],
+      "name": "new_date",
+      "reason": "col_4, col_5, col_7 read as year, month and day"
+     },
+     {
+      "fix": "drop_missing",
+      "column": "col_14",
+      "reason": "col_14 is empty on 0.5% of rows, rows without this key"
+     }
+    ],
+    "seconds": 11.45
+   },
+   "real-telco": {
+    "candidates": 5,
+    "needed": 1,
+    "covered": 1,
+    "wrong": 0,
+    "accept_all": 1.0,
+    "oracle": 1.0,
+    "rules": 0.0,
+    "steps": [
+     {
+      "fix": "flag",
+      "column": "Partner",
+      "value": "Yes",
+      "reason": "Partner only holds yes and no answers"
+     },
+     {
+      "fix": "flag",
+      "column": "Dependents",
+      "value": "Yes",
+      "reason": "Dependents only holds yes and no answers"
+     },
+     {
+      "fix": "flag",
+      "column": "PhoneService",
+      "value": "Yes",
+      "reason": "PhoneService only holds yes and no answers"
+     },
+     {
+      "fix": "flag",
+      "column": "PaperlessBilling",
+      "value": "Yes",
+      "reason": "PaperlessBilling only holds yes and no answers"
+     },
+     {
+      "fix": "flag",
+      "column": "Churn",
+      "value": "Yes",
+      "reason": "Churn only holds yes and no answers"
+     }
+    ],
+    "seconds": 1.09
+   },
+   "real-telco-r": {
+    "candidates": 5,
+    "needed": 1,
+    "covered": 1,
+    "wrong": 0,
+    "accept_all": 1.0,
+    "oracle": 1.0,
+    "rules": 0.0,
+    "steps": [
+     {
+      "fix": "flag",
+      "column": "col_4",
+      "value": "Yes",
+      "reason": "col_4 only holds yes and no answers"
+     },
+     {
+      "fix": "flag",
+      "column": "col_5",
+      "value": "Yes",
+      "reason": "col_5 only holds yes and no answers"
+     },
+     {
+      "fix": "flag",
+      "column": "col_7",
+      "value": "Yes",
+      "reason": "col_7 only holds yes and no answers"
+     },
+     {
+      "fix": "flag",
+      "column": "col_17",
+      "value": "Yes",
+      "reason": "col_17 only holds yes and no answers"
+     },
+     {
+      "fix": "flag",
+      "column": "col_21",
+      "value": "Yes",
+      "reason": "col_21 only holds yes and no answers"
+     }
+    ],
+    "seconds": 0.84
+   },
+   "real-hr_attrition": {
+    "candidates": 5,
+    "needed": 4,
+    "covered": 4,
+    "wrong": 0,
+    "accept_all": 1.0,
+    "oracle": 1.0,
+    "rules": 0.0,
+    "steps": [
+     {
+      "fix": "flag",
+      "column": "Attrition",
+      "value": "Yes",
+      "reason": "Attrition only holds yes and no answers"
+     },
+     {
+      "fix": "drop_column",
+      "column": "EmployeeCount",
+      "reason": "EmployeeCount holds one value on every row"
+     },
+     {
+      "fix": "drop_column",
+      "column": "Over18",
+      "reason": "Over18 holds one value on every row"
+     },
+     {
+      "fix": "flag",
+      "column": "OverTime",
+      "value": "Yes",
+      "reason": "OverTime only holds yes and no answers"
+     },
+     {
+      "fix": "drop_column",
+      "column": "StandardHours",
+      "reason": "StandardHours holds one value on every row"
+     }
+    ],
+    "seconds": 0.36
+   },
+   "real-hr_attrition-r": {
+    "candidates": 5,
+    "needed": 4,
+    "covered": 4,
+    "wrong": 0,
+    "accept_all": 1.0,
+    "oracle": 1.0,
+    "rules": 0.0,
+    "steps": [
+     {
+      "fix": "flag",
+      "column": "col_2",
+      "value": "Yes",
+      "reason": "col_2 only holds yes and no answers"
+     },
+     {
+      "fix": "drop_column",
+      "column": "col_9",
+      "reason": "col_9 holds one value on every row"
+     },
+     {
+      "fix": "drop_column",
+      "column": "col_22",
+      "reason": "col_22 holds one value on every row"
+     },
+     {
+      "fix": "flag",
+      "column": "col_23",
+      "value": "Yes",
+      "reason": "col_23 only holds yes and no answers"
+     },
+     {
+      "fix": "drop_column",
+      "column": "col_27",
+      "reason": "col_27 holds one value on every row"
+     }
+    ],
+    "seconds": 0.32
+   },
+   "real-netflix": {
+    "candidates": 2,
+    "needed": 0,
+    "covered": 0,
+    "wrong": 2,
+    "accept_all": 0.0,
+    "oracle": 1.0,
+    "rules": 1.0,
+    "steps": [
+     {
+      "fix": "drop_missing",
+      "column": "cast",
+      "reason": "cast is empty on 9.3% of rows, rows without this key"
+     },
+     {
+      "fix": "drop_missing",
+      "column": "country",
+      "reason": "country is empty on 6.5% of rows, rows without this key"
+     }
+    ],
+    "seconds": 48.98
+   },
+   "real-netflix-r": {
+    "candidates": 2,
+    "needed": 0,
+    "covered": 0,
+    "wrong": 2,
+    "accept_all": 0.0,
+    "oracle": 1.0,
+    "rules": 1.0,
+    "steps": [
+     {
+      "fix": "drop_missing",
+      "column": "col_5",
+      "reason": "col_5 is empty on 9.3% of rows, rows without this key"
+     },
+     {
+      "fix": "drop_missing",
+      "column": "col_6",
+      "reason": "col_6 is empty on 6.5% of rows, rows without this key"
+     }
+    ],
+    "seconds": 53.67
+   },
+   "real-spotify": {
+    "candidates": 4,
+    "needed": 0,
+    "covered": 0,
+    "wrong": 4,
+    "accept_all": 0.0,
+    "oracle": 1.0,
+    "rules": 1.0,
+    "steps": [
+     {
+      "fix": "zero_is_missing",
+      "column": "mode",
+      "reason": "mode is zero on 43.4% of rows, far below all its other values"
+     },
+     {
+      "fix": "drop_missing",
+      "column": "track_name",
+      "reason": "track_name is empty on 0.0% of rows, rows without this key"
+     },
+     {
+      "fix": "drop_missing",
+      "column": "track_artist",
+      "reason": "track_artist is empty on 0.0% of rows, rows without this key"
+     },
+     {
+      "fix": "drop_missing",
+      "column": "track_album_name",
+      "reason": "track_album_name is empty on 0.0% of rows, rows without this key"
+     }
+    ],
+    "seconds": 28.17
+   },
+   "real-spotify-r": {
+    "candidates": 4,
+    "needed": 0,
+    "covered": 0,
+    "wrong": 4,
+    "accept_all": 0.0,
+    "oracle": 1.0,
+    "rules": 1.0,
+    "steps": [
+     {
+      "fix": "zero_is_missing",
+      "column": "col_16",
+      "reason": "col_16 is zero on 43.4% of rows, far below all its other values"
+     },
+     {
+      "fix": "drop_missing",
+      "column": "col_2",
+      "reason": "col_2 is empty on 0.0% of rows, rows without this key"
+     },
+     {
+      "fix": "drop_missing",
+      "column": "col_3",
+      "reason": "col_3 is empty on 0.0% of rows, rows without this key"
+     },
+     {
+      "fix": "drop_missing",
+      "column": "col_6",
+      "reason": "col_6 is empty on 0.0% of rows, rows without this key"
+     }
+    ],
+    "seconds": 27.71
+   },
+   "real-chocolate": {
+    "candidates": 0,
+    "needed": 0,
+    "covered": 0,
+    "wrong": 0,
+    "accept_all": 1.0,
+    "oracle": 1.0,
+    "rules": 1.0,
+    "steps": [],
+    "seconds": 0.48
+   },
+   "real-chocolate-r": {
+    "candidates": 0,
+    "needed": 0,
+    "covered": 0,
+    "wrong": 0,
+    "accept_all": 1.0,
+    "oracle": 1.0,
+    "rules": 1.0,
+    "steps": [],
+    "seconds": 0.19
+   },
+   "real-fremont": {
+    "candidates": 0,
+    "needed": 0,
+    "covered": 0,
+    "wrong": 0,
+    "accept_all": 1.0,
+    "oracle": 1.0,
+    "rules": 1.0,
+    "steps": [],
+    "seconds": 0.34
+   },
+   "real-fremont-r": {
+    "candidates": 0,
+    "needed": 0,
+    "covered": 0,
+    "wrong": 0,
+    "accept_all": 1.0,
+    "oracle": 1.0,
+    "rules": 1.0,
+    "steps": [],
+    "seconds": 0.25
+   },
+   "real-bikeshare": {
+    "candidates": 2,
+    "needed": 0,
+    "covered": 0,
+    "wrong": 2,
+    "accept_all": 0.0,
+    "oracle": 1.0,
+    "rules": 1.0,
+    "steps": [
+     {
+      "fix": "zero_is_missing",
+      "column": "yr",
+      "reason": "yr is zero on 57.1% of rows, far below all its other values"
+     },
+     {
+      "fix": "zero_is_missing",
+      "column": "workingday",
+      "reason": "workingday is zero on 31.5% of rows, far below all its other values"
+     }
+    ],
+    "seconds": 0.12
+   },
+   "real-bikeshare-r": {
+    "candidates": 2,
+    "needed": 0,
+    "covered": 0,
+    "wrong": 2,
+    "accept_all": 0.0,
+    "oracle": 1.0,
+    "rules": 1.0,
+    "steps": [
+     {
+      "fix": "zero_is_missing",
+      "column": "col_4",
+      "reason": "col_4 is zero on 57.1% of rows, far below all its other values"
+     },
+     {
+      "fix": "zero_is_missing",
+      "column": "col_8",
+      "reason": "col_8 is zero on 31.5% of rows, far below all its other values"
+     }
+    ],
+    "seconds": 0.08
+   },
+   "real-walmart": {
+    "candidates": 0,
+    "needed": 0,
+    "covered": 0,
+    "wrong": 0,
+    "accept_all": 1.0,
+    "oracle": 1.0,
+    "rules": 1.0,
+    "steps": [],
+    "seconds": 0.25
+   },
+   "real-walmart-r": {
+    "candidates": 0,
+    "needed": 0,
+    "covered": 0,
+    "wrong": 0,
+    "accept_all": 1.0,
+    "oracle": 1.0,
+    "rules": 1.0,
+    "steps": [],
+    "seconds": 0.22
+   },
+   "real-global_temp": {
+    "candidates": 0,
+    "needed": 0,
+    "covered": 0,
+    "wrong": 0,
+    "accept_all": 1.0,
+    "oracle": 1.0,
+    "rules": 1.0,
+    "steps": [],
+    "seconds": 0.08
+   },
+   "real-global_temp-r": {
+    "candidates": 0,
+    "needed": 0,
+    "covered": 0,
+    "wrong": 0,
+    "accept_all": 1.0,
+    "oracle": 1.0,
+    "rules": 1.0,
+    "steps": [],
+    "seconds": 0.06
+   },
+   "real-sp500": {
+    "candidates": 0,
+    "needed": 0,
+    "covered": 0,
+    "wrong": 0,
+    "accept_all": 1.0,
+    "oracle": 1.0,
+    "rules": 1.0,
+    "steps": [],
+    "seconds": 0.15
+   },
+   "real-sp500-r": {
+    "candidates": 0,
+    "needed": 0,
+    "covered": 0,
+    "wrong": 0,
+    "accept_all": 1.0,
+    "oracle": 1.0,
+    "rules": 1.0,
+    "steps": [],
+    "seconds": 0.12
+   },
+   "real-owid_co2": {
+    "candidates": 4,
+    "needed": 1,
+    "covered": 1,
+    "wrong": 3,
+    "accept_all": 0.25,
+    "oracle": 1.0,
+    "rules": 0.0,
+    "steps": [
+     {
+      "fix": "zero_is_missing",
+      "column": "oil_co2",
+      "reason": "oil_co2 is zero on 14.5% of rows, far below all its other values"
+     },
+     {
+      "fix": "zero_is_missing",
+      "column": "gas_co2",
+      "reason": "gas_co2 is zero on 47.2% of rows, far below all its other values"
+     },
+     {
+      "fix": "zero_is_missing",
+      "column": "cumulative_co2",
+      "reason": "cumulative_co2 is zero on 4.1% of rows, far below all its other values"
+     },
+     {
+      "fix": "drop_missing",
+      "column": "iso_code",
+      "reason": "iso_code is empty on 14.2% of rows, mostly empty rows"
+     }
+    ],
+    "seconds": 2.59
+   },
+   "real-owid_co2-r": {
+    "candidates": 4,
+    "needed": 1,
+    "covered": 1,
+    "wrong": 3,
+    "accept_all": 0.25,
+    "oracle": 1.0,
+    "rules": 0.0,
+    "steps": [
+     {
+      "fix": "zero_is_missing",
+      "column": "col_9",
+      "reason": "col_9 is zero on 14.5% of rows, far below all its other values"
+     },
+     {
+      "fix": "zero_is_missing",
+      "column": "col_10",
+      "reason": "col_10 is zero on 47.2% of rows, far below all its other values"
+     },
+     {
+      "fix": "zero_is_missing",
+      "column": "col_13",
+      "reason": "col_13 is zero on 4.1% of rows, far below all its other values"
+     },
+     {
+      "fix": "drop_missing",
+      "column": "col_3",
+      "reason": "col_3 is empty on 14.2% of rows, mostly empty rows"
+     }
+    ],
+    "seconds": 2.81
+   },
+   "real-treasure": {
+    "candidates": 1,
+    "needed": 0,
+    "covered": 0,
+    "wrong": 1,
+    "accept_all": 0.0,
+    "oracle": 1.0,
+    "rules": 1.0,
+    "steps": [
+     {
+      "fix": "drop_missing",
+      "column": "Area",
+      "reason": "Area is empty on 2.3% of rows, rows without this key"
+     }
+    ],
+    "seconds": 0.04
+   },
+   "real-treasure-r": {
+    "candidates": 1,
+    "needed": 0,
+    "covered": 0,
+    "wrong": 1,
+    "accept_all": 0.0,
+    "oracle": 1.0,
+    "rules": 1.0,
+    "steps": [
+     {
+      "fix": "drop_missing",
+      "column": "col_1",
+      "reason": "col_1 is empty on 2.3% of rows, rows without this key"
+     }
+    ],
+    "seconds": 0.04
+   },
+   "real-istat_food": {
+    "candidates": 3,
+    "needed": 0,
+    "covered": 0,
+    "wrong": 3,
+    "accept_all": 0.0,
+    "oracle": 1.0,
+    "rules": 1.0,
+    "steps": [
+     {
+      "fix": "drop_missing",
+      "column": "Sugar",
+      "reason": "Sugar is empty on 6.3% of rows, mostly empty rows"
+     },
+     {
+      "fix": "drop_missing",
+      "column": "Glucose",
+      "reason": "Glucose is empty on 13.5% of rows, mostly empty rows"
+     },
+     {
+      "fix": "drop_missing",
+      "column": "Ethyl_alcohol_2",
+      "reason": "Ethyl_alcohol_2 is empty on 8.1% of rows, mostly empty rows"
+     }
+    ],
+    "seconds": 0.02
+   },
+   "real-istat_food-r": {
+    "candidates": 3,
+    "needed": 0,
+    "covered": 0,
+    "wrong": 3,
+    "accept_all": 0.0,
+    "oracle": 1.0,
+    "rules": 1.0,
+    "steps": [
+     {
+      "fix": "drop_missing",
+      "column": "col_2",
+      "reason": "col_2 is empty on 6.3% of rows, mostly empty rows"
+     },
+     {
+      "fix": "drop_missing",
+      "column": "col_3",
+      "reason": "col_3 is empty on 13.5% of rows, mostly empty rows"
+     },
+     {
+      "fix": "drop_missing",
+      "column": "col_7",
+      "reason": "col_7 is empty on 8.1% of rows, mostly empty rows"
+     }
+    ],
+    "seconds": 0.02
+   },
+   "real-ocean_temp": {
+    "candidates": 1,
+    "needed": 0,
+    "covered": 0,
+    "wrong": 1,
+    "accept_all": 0.0,
+    "oracle": 1.0,
+    "rules": 1.0,
+    "steps": [
+     {
+      "fix": "zero_is_missing",
+      "column": "sd_temperature_degree_c",
+      "reason": "sd_temperature_degree_c is zero on 0.5% of rows, far below all its other values"
+     }
+    ],
+    "seconds": 0.67
+   },
+   "real-ocean_temp-r": {
+    "candidates": 1,
+    "needed": 0,
+    "covered": 0,
+    "wrong": 1,
+    "accept_all": 0.0,
+    "oracle": 1.0,
+    "rules": 1.0,
+    "steps": [
+     {
+      "fix": "zero_is_missing",
+      "column": "col_4",
+      "reason": "col_4 is zero on 0.5% of rows, far below all its other values"
+     }
+    ],
+    "seconds": 0.52
+   },
+   "real-shelters": {
+    "candidates": 2,
+    "needed": 0,
+    "covered": 0,
+    "wrong": 2,
+    "accept_all": 0.0,
+    "oracle": 1.0,
+    "rules": 1.0,
+    "steps": [
+     {
+      "fix": "flag",
+      "column": "gap_is_upper_bound",
+      "value": "True",
+      "reason": "gap_is_upper_bound only holds yes and no answers"
+     },
+     {
+      "fix": "flag",
+      "column": "no_kill_statewide",
+      "value": "True",
+      "reason": "no_kill_statewide only holds yes and no answers"
+     }
+    ],
+    "seconds": 0.02
+   },
+   "real-shelters-r": {
+    "candidates": 2,
+    "needed": 0,
+    "covered": 0,
+    "wrong": 2,
+    "accept_all": 0.0,
+    "oracle": 1.0,
+    "rules": 1.0,
+    "steps": [
+     {
+      "fix": "flag",
+      "column": "col_4",
+      "value": "True",
+      "reason": "col_4 only holds yes and no answers"
+     },
+     {
+      "fix": "flag",
+      "column": "col_6",
+      "value": "True",
+      "reason": "col_6 only holds yes and no answers"
+     }
+    ],
+    "seconds": 0.01
+   },
+   "real-wrecks": {
+    "candidates": 3,
+    "needed": 0,
+    "covered": 0,
+    "wrong": 3,
+    "accept_all": 0.0,
+    "oracle": 1.0,
+    "rules": 1.0,
+    "steps": [
+     {
+      "fix": "drop_missing",
+      "column": "date",
+      "reason": "date is empty on 18.4% of rows, mostly empty rows"
+     },
+     {
+      "fix": "drop_missing",
+      "column": "year",
+      "reason": "year is empty on 18.4% of rows, mostly empty rows"
+     },
+     {
+      "fix": "drop_missing",
+      "column": "descriptive_date",
+      "reason": "descriptive_date is empty on 18.5% of rows, mostly empty rows"
+     }
+    ],
+    "seconds": 138.86
+   },
+   "real-wrecks-r": {
+    "candidates": 3,
+    "needed": 0,
+    "covered": 0,
+    "wrong": 3,
+    "accept_all": 0.0,
+    "oracle": 1.0,
+    "rules": 1.0,
+    "steps": [
+     {
+      "fix": "drop_missing",
+      "column": "col_1",
+      "reason": "col_1 is empty on 18.4% of rows, mostly empty rows"
+     },
+     {
+      "fix": "drop_missing",
+      "column": "col_2",
+      "reason": "col_2 is empty on 18.4% of rows, mostly empty rows"
+     },
+     {
+      "fix": "drop_missing",
+      "column": "col_7",
+      "reason": "col_7 is empty on 18.5% of rows, mostly empty rows"
+     }
+    ],
+    "seconds": 154.98
+   },
+   "real-longbeach": {
+    "candidates": 4,
+    "needed": 1,
+    "covered": 1,
+    "wrong": 2,
+    "accept_all": 0.3333333333333333,
+    "oracle": 1.0,
+    "rules": 0.0,
+    "steps": [
+     {
+      "fix": "flag",
+      "column": "outcome_is_dead",
+      "value": "TRUE",
+      "reason": "outcome_is_dead only holds yes and no answers"
+     },
+     {
+      "fix": "flag",
+      "column": "was_outcome_alive",
+      "value": "TRUE",
+      "reason": "was_outcome_alive only holds yes and no answers"
+     },
+     {
+      "fix": "drop_missing",
+      "column": "primary_color",
+      "reason": "primary_color is empty on 0.5% of rows, rows without this key"
+     },
+     {
+      "fix": "drop_missing",
+      "column": "outcome_subtype",
+      "reason": "outcome_subtype is empty on 11.2% of rows, rows without this key"
+     }
+    ],
+    "seconds": 9.33
+   },
+   "real-longbeach-r": {
+    "candidates": 4,
+    "needed": 1,
+    "covered": 1,
+    "wrong": 2,
+    "accept_all": 0.3333333333333333,
+    "oracle": 1.0,
+    "rules": 0.0,
+    "steps": [
+     {
+      "fix": "flag",
+      "column": "col_20",
+      "value": "TRUE",
+      "reason": "col_20 only holds yes and no answers"
+     },
+     {
+      "fix": "flag",
+      "column": "col_21",
+      "value": "TRUE",
+      "reason": "col_21 only holds yes and no answers"
+     },
+     {
+      "fix": "drop_missing",
+      "column": "col_4",
+      "reason": "col_4 is empty on 0.5% of rows, rows without this key"
+     },
+     {
+      "fix": "drop_missing",
+      "column": "col_17",
+      "reason": "col_17 is empty on 11.2% of rows, rows without this key"
+     }
+    ],
+    "seconds": 4.73
+   },
+   "real-vesuvius": {
+    "candidates": 3,
+    "needed": 0,
+    "covered": 0,
+    "wrong": 0,
+    "accept_all": 1.0,
+    "oracle": 1.0,
+    "rules": 0.0,
+    "steps": [
+     {
+      "fix": "drop_column",
+      "column": "md_error",
+      "reason": "md_error holds one value on every row"
+     },
+     {
+      "fix": "drop_column",
+      "column": "area",
+      "reason": "area holds one value on every row"
+     },
+     {
+      "fix": "drop_column",
+      "column": "type",
+      "reason": "type holds one value on every row"
+     }
+    ],
+    "seconds": 0.7
+   },
+   "real-vesuvius-r": {
+    "candidates": 3,
+    "needed": 0,
+    "covered": 0,
+    "wrong": 0,
+    "accept_all": 1.0,
+    "oracle": 1.0,
+    "rules": 0.0,
+    "steps": [
+     {
+      "fix": "drop_column",
+      "column": "col_7",
+      "reason": "col_7 holds one value on every row"
+     },
+     {
+      "fix": "drop_column",
+      "column": "col_8",
+      "reason": "col_8 holds one value on every row"
+     },
+     {
+      "fix": "drop_column",
+      "column": "col_9",
+      "reason": "col_9 holds one value on every row"
+     }
+    ],
+    "seconds": 0.59
+   },
+   "real-cranes": {
+    "candidates": 2,
+    "needed": 0,
+    "covered": 0,
+    "wrong": 2,
+    "accept_all": 0.0,
+    "oracle": 1.0,
+    "rules": 0.0,
+    "steps": [
+     {
+      "fix": "dedupe",
+      "reason": "1 rows repeat another row exactly"
+     },
+     {
+      "fix": "flag",
+      "column": "weather_disruption",
+      "value": "TRUE",
+      "reason": "weather_disruption only holds yes and no answers"
+     }
+    ],
+    "seconds": 0.07
+   },
+   "real-cranes-r": {
+    "candidates": 2,
+    "needed": 0,
+    "covered": 0,
+    "wrong": 2,
+    "accept_all": 0.0,
+    "oracle": 1.0,
+    "rules": 0.0,
+    "steps": [
+     {
+      "fix": "dedupe",
+      "reason": "1 rows repeat another row exactly"
+     },
+     {
+      "fix": "flag",
+      "column": "col_4",
+      "value": "TRUE",
+      "reason": "col_4 only holds yes and no answers"
+     }
+    ],
+    "seconds": 0.05
+   },
+   "real-who_tb": {
+    "candidates": 0,
+    "needed": 0,
+    "covered": 0,
+    "wrong": 0,
+    "accept_all": 1.0,
+    "oracle": 1.0,
+    "rules": 1.0,
+    "steps": [],
+    "seconds": 0.55
+   },
+   "real-who_tb-r": {
+    "candidates": 0,
+    "needed": 0,
+    "covered": 0,
+    "wrong": 0,
+    "accept_all": 1.0,
+    "oracle": 1.0,
+    "rules": 1.0,
+    "steps": [],
+    "seconds": 0.4
+   },
+   "real-measles": {
+    "candidates": 2,
+    "needed": 1,
+    "covered": 1,
+    "wrong": 1,
+    "accept_all": 0.5,
+    "oracle": 1.0,
+    "rules": 0.0,
+    "steps": [
+     {
+      "fix": "zero_is_missing",
+      "column": "measles_lab_confirmed",
+      "reason": "measles_lab_confirmed is zero on 46.4% of rows, far below all its other values"
+     },
+     {
+      "fix": "make_date",
+      "columns": [
+       "year",
+       "month"
+      ],
+      "name": "new_date",
+      "reason": "year, month read as year, month"
+     }
+    ],
+    "seconds": 2.3
+   },
+   "real-measles-r": {
+    "candidates": 2,
+    "needed": 1,
+    "covered": 1,
+    "wrong": 1,
+    "accept_all": 0.5,
+    "oracle": 1.0,
+    "rules": 0.0,
+    "steps": [
+     {
+      "fix": "zero_is_missing",
+      "column": "col_9",
+      "reason": "col_9 is zero on 46.4% of rows, far below all its other values"
+     },
+     {
+      "fix": "make_date",
+      "columns": [
+       "col_4",
+       "col_5"
+      ],
+      "name": "new_date",
+      "reason": "col_4, col_5 read as year, month"
+     }
+    ],
+    "seconds": 1.44
+   },
+   "real-qatarcars": {
+    "candidates": 0,
+    "needed": 0,
+    "covered": 0,
+    "wrong": 0,
+    "accept_all": 1.0,
+    "oracle": 1.0,
+    "rules": 1.0,
+    "steps": [],
+    "seconds": 0.06
+   },
+   "real-qatarcars-r": {
+    "candidates": 0,
+    "needed": 0,
+    "covered": 0,
+    "wrong": 0,
+    "accept_all": 1.0,
+    "oracle": 1.0,
+    "rules": 1.0,
+    "steps": [],
+    "seconds": 0.04
+   },
+   "real-himalaya": {
+    "candidates": 4,
+    "needed": 1,
+    "covered": 1,
+    "wrong": 2,
+    "accept_all": 0.3333333333333333,
+    "oracle": 1.0,
+    "rules": 0.0,
+    "steps": [
+     {
+      "fix": "flag",
+      "column": "SUCCESS1",
+      "value": "TRUE",
+      "reason": "SUCCESS1 only holds yes and no answers"
+     },
+     {
+      "fix": "zero_is_missing",
+      "column": "HIGHPOINT",
+      "reason": "HIGHPOINT is zero on 8.4% of rows, far below all its other values"
+     },
+     {
+      "fix": "flag",
+      "column": "O2USED",
+      "value": "TRUE",
+      "reason": "O2USED only holds yes and no answers"
+     },
+     {
+      "fix": "drop_missing",
+      "column": "AGENCY",
+      "reason": "AGENCY is empty on 2.8% of rows, rows without this key"
+     }
+    ],
+    "seconds": 0.27
+   },
+   "real-himalaya-r": {
+    "candidates": 4,
+    "needed": 1,
+    "covered": 1,
+    "wrong": 2,
+    "accept_all": 0.3333333333333333,
+    "oracle": 1.0,
+    "rules": 0.0,
+    "steps": [
+     {
+      "fix": "flag",
+      "column": "col_7",
+      "value": "TRUE",
+      "reason": "col_7 only holds yes and no answers"
+     },
+     {
+      "fix": "zero_is_missing",
+      "column": "col_11",
+      "reason": "col_11 is zero on 8.4% of rows, far below all its other values"
+     },
+     {
+      "fix": "flag",
+      "column": "col_19",
+      "value": "TRUE",
+      "reason": "col_19 only holds yes and no answers"
+     },
+     {
+      "fix": "drop_missing",
+      "column": "col_20",
+      "reason": "col_20 is empty on 2.8% of rows, rows without this key"
+     }
+    ],
+    "seconds": 0.21
+   },
+   "real-netflix_movies": {
+    "candidates": 4,
+    "needed": 1,
+    "covered": 1,
+    "wrong": 3,
+    "accept_all": 0.25,
+    "oracle": 1.0,
+    "rules": 0.0,
+    "steps": [
+     {
+      "fix": "dedupe",
+      "reason": "3 rows repeat another row exactly"
+     },
+     {
+      "fix": "drop_missing",
+      "column": "title",
+      "reason": "title is empty on 0.0% of rows, mostly empty rows"
+     },
+     {
+      "fix": "drop_missing",
+      "column": "available_globally",
+      "reason": "available_globally is empty on 0.0% of rows, mostly empty rows"
+     },
+     {
+      "fix": "drop_missing",
+      "column": "hours_viewed",
+      "reason": "hours_viewed is empty on 0.0% of rows, mostly empty rows"
+     }
+    ],
+    "seconds": 3.1
+   },
+   "real-netflix_movies-r": {
+    "candidates": 4,
+    "needed": 1,
+    "covered": 1,
+    "wrong": 3,
+    "accept_all": 0.25,
+    "oracle": 1.0,
+    "rules": 0.0,
+    "steps": [
+     {
+      "fix": "dedupe",
+      "reason": "3 rows repeat another row exactly"
+     },
+     {
+      "fix": "drop_missing",
+      "column": "col_3",
+      "reason": "col_3 is empty on 0.0% of rows, mostly empty rows"
+     },
+     {
+      "fix": "drop_missing",
+      "column": "col_4",
+      "reason": "col_4 is empty on 0.0% of rows, mostly empty rows"
+     },
+     {
+      "fix": "drop_missing",
+      "column": "col_6",
+      "reason": "col_6 is empty on 0.0% of rows, mostly empty rows"
+     }
+    ],
+    "seconds": 2.03
+   },
+   "real-billboard": {
+    "candidates": 1,
+    "needed": 0,
+    "covered": 0,
+    "wrong": 1,
+    "accept_all": 0.0,
+    "oracle": 1.0,
+    "rules": 1.0,
+    "steps": [
+     {
+      "fix": "drop_missing",
+      "column": "lyrical_topic",
+      "reason": "lyrical_topic is empty on 2.3% of rows, rows without this key"
+     }
+    ],
+    "seconds": 0.45
+   },
+   "real-billboard-r": {
+    "candidates": 1,
+    "needed": 0,
+    "covered": 0,
+    "wrong": 1,
+    "accept_all": 0.0,
+    "oracle": 1.0,
+    "rules": 1.0,
+    "steps": [
+     {
+      "fix": "drop_missing",
+      "column": "col_20",
+      "reason": "col_20 is empty on 2.3% of rows, rows without this key"
+     }
+    ],
+    "seconds": 0.29
+   },
+   "real-penguins": {
+    "candidates": 0,
+    "needed": 0,
+    "covered": 0,
+    "wrong": 0,
+    "accept_all": 1.0,
+    "oracle": 1.0,
+    "rules": 1.0,
+    "steps": [],
+    "seconds": 0.05
+   },
+   "real-penguins-r": {
+    "candidates": 0,
+    "needed": 0,
+    "covered": 0,
+    "wrong": 0,
+    "accept_all": 1.0,
+    "oracle": 1.0,
+    "rules": 1.0,
+    "steps": [],
+    "seconds": 0.04
+   },
+   "real-palmtrees": {
+    "candidates": 3,
+    "needed": 0,
+    "covered": 0,
+    "wrong": 3,
+    "accept_all": 0.0,
+    "oracle": 1.0,
+    "rules": 1.0,
+    "steps": [
+     {
+      "fix": "drop_missing",
+      "column": "stem_solitary",
+      "reason": "stem_solitary is empty on 14.7% of rows, mostly empty rows"
+     },
+     {
+      "fix": "drop_missing",
+      "column": "leaves_armed",
+      "reason": "leaves_armed is empty on 4.7% of rows, mostly empty rows"
+     },
+     {
+      "fix": "drop_missing",
+      "column": "max_stem_height_m",
+      "reason": "max_stem_height_m is empty on 17.4% of rows, mostly empty rows"
+     }
+    ],
+    "seconds": 1.7
+   },
+   "real-palmtrees-r": {
+    "candidates": 3,
+    "needed": 0,
+    "covered": 0,
+    "wrong": 3,
+    "accept_all": 0.0,
+    "oracle": 1.0,
+    "rules": 1.0,
+    "steps": [
+     {
+      "fix": "drop_missing",
+      "column": "col_9",
+      "reason": "col_9 is empty on 14.7% of rows, mostly empty rows"
+     },
+     {
+      "fix": "drop_missing",
+      "column": "col_11",
+      "reason": "col_11 is empty on 4.7% of rows, mostly empty rows"
+     },
+     {
+      "fix": "drop_missing",
+      "column": "col_12",
+      "reason": "col_12 is empty on 17.4% of rows, mostly empty rows"
+     }
+    ],
+    "seconds": 1.45
+   },
+   "real-bl_funding": {
+    "candidates": 0,
+    "needed": 0,
+    "covered": 0,
+    "wrong": 0,
+    "accept_all": 1.0,
+    "oracle": 1.0,
+    "rules": 1.0,
+    "steps": [],
+    "seconds": 0.1
+   },
+   "real-bl_funding-r": {
+    "candidates": 0,
+    "needed": 0,
+    "covered": 0,
+    "wrong": 0,
+    "accept_all": 1.0,
+    "oracle": 1.0,
+    "rules": 1.0,
+    "steps": [],
+    "seconds": 0.09
+   },
+   "real-roundabouts": {
+    "candidates": 4,
+    "needed": 1,
+    "covered": 1,
+    "wrong": 3,
+    "accept_all": 0.25,
+    "oracle": 1.0,
+    "rules": 0.0,
+    "steps": [
+     {
+      "fix": "zero_is_missing",
+      "column": "year_completed",
+      "reason": "year_completed is zero on 58.7% of rows, far below all its other values"
+     },
+     {
+      "fix": "zero_is_missing",
+      "column": "approaches",
+      "reason": "approaches is zero on 0.5% of rows, far below all its other values"
+     },
+     {
+      "fix": "drop_missing",
+      "column": "county_area",
+      "reason": "county_area is empty on 0.3% of rows, rows without this key"
+     },
+     {
+      "fix": "drop_missing",
+      "column": "state_region",
+      "reason": "state_region is empty on 5.1% of rows, rows without this key"
+     }
+    ],
+    "seconds": 149.89
+   },
+   "real-roundabouts-r": {
+    "candidates": 4,
+    "needed": 1,
+    "covered": 1,
+    "wrong": 3,
+    "accept_all": 0.25,
+    "oracle": 1.0,
+    "rules": 0.0,
+    "steps": [
+     {
+      "fix": "zero_is_missing",
+      "column": "col_11",
+      "reason": "col_11 is zero on 58.7% of rows, far below all its other values"
+     },
+     {
+      "fix": "zero_is_missing",
+      "column": "col_12",
+      "reason": "col_12 is zero on 0.5% of rows, far below all its other values"
+     },
+     {
+      "fix": "drop_missing",
+      "column": "col_4",
+      "reason": "col_4 is empty on 0.3% of rows, rows without this key"
+     },
+     {
+      "fix": "drop_missing",
+      "column": "col_5",
+      "reason": "col_5 is empty on 5.1% of rows, rows without this key"
+     }
+    ],
+    "seconds": 118.93
+   },
+   "real-nsf_terminations": {
+    "candidates": 1,
+    "needed": 1,
+    "covered": 1,
+    "wrong": 0,
+    "accept_all": 1.0,
+    "oracle": 1.0,
+    "rules": 0.0,
+    "steps": [
+     {
+      "fix": "flag",
+      "column": "in_cruz_list",
+      "value": "TRUE",
+      "reason": "in_cruz_list only holds yes and no answers"
+     }
+    ],
+    "seconds": 3.26
+   },
+   "real-nsf_terminations-r": {
+    "candidates": 1,
+    "needed": 1,
+    "covered": 1,
+    "wrong": 0,
+    "accept_all": 1.0,
+    "oracle": 1.0,
+    "rules": 0.0,
+    "steps": [
+     {
+      "fix": "flag",
+      "column": "col_21",
+      "value": "TRUE",
+      "reason": "col_21 only holds yes and no answers"
+     }
+    ],
+    "seconds": 2.84
+   },
+   "real-munros": {
+    "candidates": 0,
+    "needed": 0,
+    "covered": 0,
+    "wrong": 0,
+    "accept_all": 1.0,
+    "oracle": 1.0,
+    "rules": 1.0,
+    "steps": [],
+    "seconds": 0.19
+   },
+   "real-munros-r": {
+    "candidates": 0,
+    "needed": 0,
+    "covered": 0,
+    "wrong": 0,
+    "accept_all": 1.0,
+    "oracle": 1.0,
+    "rules": 1.0,
+    "steps": [],
+    "seconds": 0.13
+   },
+   "real-judges": {
+    "candidates": 1,
+    "needed": 0,
+    "covered": 0,
+    "wrong": 1,
+    "accept_all": 0.0,
+    "oracle": 1.0,
+    "rules": 1.0,
+    "steps": [
+     {
+      "fix": "drop_missing",
+      "column": "predecessor_last_name",
+      "reason": "predecessor_last_name is empty on 0.3% of rows, rows without this key"
+     }
+    ],
+    "seconds": 6.66
+   },
+   "real-judges-r": {
+    "candidates": 1,
+    "needed": 0,
+    "covered": 0,
+    "wrong": 1,
+    "accept_all": 0.0,
+    "oracle": 1.0,
+    "rules": 1.0,
+    "steps": [
+     {
+      "fix": "drop_missing",
+      "column": "col_7",
+      "reason": "col_7 is empty on 0.3% of rows, rows without this key"
+     }
+    ],
+    "seconds": 7.63
+   },
+   "real-allrecipes": {
+    "candidates": 2,
+    "needed": 0,
+    "covered": 0,
+    "wrong": 2,
+    "accept_all": 0.0,
+    "oracle": 1.0,
+    "rules": 1.0,
+    "steps": [
+     {
+      "fix": "drop_missing",
+      "column": "author",
+      "reason": "author is empty on 0.0% of rows, rows without this key"
+     },
+     {
+      "fix": "drop_missing",
+      "column": "ingredients",
+      "reason": "ingredients is empty on 0.1% of rows, mostly empty rows"
+     }
+    ],
+    "seconds": 7.52
+   },
+   "real-allrecipes-r": {
+    "candidates": 2,
+    "needed": 0,
+    "covered": 0,
+    "wrong": 2,
+    "accept_all": 0.0,
+    "oracle": 1.0,
+    "rules": 1.0,
+    "steps": [
+     {
+      "fix": "drop_missing",
+      "column": "col_3",
+      "reason": "col_3 is empty on 0.0% of rows, rows without this key"
+     },
+     {
+      "fix": "drop_missing",
+      "column": "col_5",
+      "reason": "col_5 is empty on 0.1% of rows, mostly empty rows"
+     }
+    ],
+    "seconds": 2.05
+   },
+   "real-agencies": {
+    "candidates": 1,
+    "needed": 1,
+    "covered": 1,
+    "wrong": 0,
+    "accept_all": 1.0,
+    "oracle": 1.0,
+    "rules": 0.0,
+    "steps": [
+     {
+      "fix": "flag",
+      "column": "is_nibrs",
+      "value": "TRUE",
+      "reason": "is_nibrs only holds yes and no answers"
+     }
+    ],
+    "seconds": 52.18
+   },
+   "real-agencies-r": {
+    "candidates": 1,
+    "needed": 1,
+    "covered": 1,
+    "wrong": 0,
+    "accept_all": 1.0,
+    "oracle": 1.0,
+    "rules": 0.0,
+    "steps": [
+     {
+      "fix": "flag",
+      "column": "col_9",
+      "value": "TRUE",
+      "reason": "col_9 only holds yes and no answers"
+     }
+    ],
+    "seconds": 61.72
+   },
+   "real-seattle_weather": {
+    "candidates": 0,
+    "needed": 0,
+    "covered": 0,
+    "wrong": 0,
+    "accept_all": 1.0,
+    "oracle": 1.0,
+    "rules": 1.0,
+    "steps": [],
+    "seconds": 0.08
+   },
+   "real-seattle_weather-r": {
+    "candidates": 0,
+    "needed": 0,
+    "covered": 0,
+    "wrong": 0,
+    "accept_all": 1.0,
+    "oracle": 1.0,
+    "rules": 1.0,
+    "steps": [],
+    "seconds": 0.06
+   },
+   "real-taxis": {
+    "candidates": 3,
+    "needed": 0,
+    "covered": 0,
+    "wrong": 3,
+    "accept_all": 0.0,
+    "oracle": 1.0,
+    "rules": 1.0,
+    "steps": [
+     {
+      "fix": "zero_is_missing",
+      "column": "tip",
+      "reason": "tip is zero on 35.9% of rows, far below all its other values"
+     },
+     {
+      "fix": "drop_missing",
+      "column": "pickup_zone",
+      "reason": "pickup_zone is empty on 0.4% of rows, rows without this key"
+     },
+     {
+      "fix": "drop_missing",
+      "column": "dropoff_zone",
+      "reason": "dropoff_zone is empty on 0.7% of rows, rows without this key"
+     }
+    ],
+    "seconds": 2.9
+   },
+   "real-taxis-r": {
+    "candidates": 3,
+    "needed": 0,
+    "covered": 0,
+    "wrong": 3,
+    "accept_all": 0.0,
+    "oracle": 1.0,
+    "rules": 1.0,
+    "steps": [
+     {
+      "fix": "zero_is_missing",
+      "column": "col_6",
+      "reason": "col_6 is zero on 35.9% of rows, far below all its other values"
+     },
+     {
+      "fix": "drop_missing",
+      "column": "col_11",
+      "reason": "col_11 is empty on 0.4% of rows, rows without this key"
+     },
+     {
+      "fix": "drop_missing",
+      "column": "col_12",
+      "reason": "col_12 is empty on 0.7% of rows, rows without this key"
+     }
+    ],
+    "seconds": 2.87
+   },
+   "real-diamonds": {
+    "candidates": 4,
+    "needed": 1,
+    "covered": 1,
+    "wrong": 1,
+    "accept_all": 0.5,
+    "oracle": 1.0,
+    "rules": 0.0,
+    "steps": [
+     {
+      "fix": "dedupe",
+      "reason": "146 rows repeat another row exactly"
+     },
+     {
+      "fix": "zero_is_missing",
+      "column": "x",
+      "reason": "x is zero on 0.0% of rows, far below all its other values"
+     },
+     {
+      "fix": "zero_is_missing",
+      "column": "y",
+      "reason": "y is zero on 0.0% of rows, far below all its other values"
+     },
+     {
+      "fix": "zero_is_missing",
+      "column": "z",
+      "reason": "z is zero on 0.0% of rows, far below all its other values"
+     }
+    ],
+    "seconds": 1.57
+   },
+   "real-diamonds-r": {
+    "candidates": 4,
+    "needed": 1,
+    "covered": 1,
+    "wrong": 1,
+    "accept_all": 0.5,
+    "oracle": 1.0,
+    "rules": 0.0,
+    "steps": [
+     {
+      "fix": "dedupe",
+      "reason": "146 rows repeat another row exactly"
+     },
+     {
+      "fix": "zero_is_missing",
+      "column": "col_8",
+      "reason": "col_8 is zero on 0.0% of rows, far below all its other values"
+     },
+     {
+      "fix": "zero_is_missing",
+      "column": "col_9",
+      "reason": "col_9 is zero on 0.0% of rows, far below all its other values"
+     },
+     {
+      "fix": "zero_is_missing",
+      "column": "col_10",
+      "reason": "col_10 is zero on 0.0% of rows, far below all its other values"
+     }
+    ],
+    "seconds": 1.56
+   },
+   "real-titanic": {
+    "candidates": 5,
+    "needed": 1,
+    "covered": 0,
+    "wrong": 5,
+    "accept_all": 0.0,
+    "oracle": 0.0,
+    "rules": 0.0,
+    "steps": [
+     {
+      "fix": "dedupe",
+      "reason": "107 rows repeat another row exactly"
+     },
+     {
+      "fix": "zero_is_missing",
+      "column": "survived",
+      "reason": "survived is zero on 61.6% of rows, far below all its other values"
+     },
+     {
+      "fix": "flag",
+      "column": "adult_male",
+      "value": "True",
+      "reason": "adult_male only holds yes and no answers"
+     },
+     {
+      "fix": "flag",
+      "column": "alive",
+      "value": "yes",
+      "reason": "alive only holds yes and no answers"
+     },
+     {
+      "fix": "flag",
+      "column": "alone",
+      "value": "True",
+      "reason": "alone only holds yes and no answers"
+     }
+    ],
+    "seconds": 0.11
+   },
+   "real-titanic-r": {
+    "candidates": 5,
+    "needed": 1,
+    "covered": 0,
+    "wrong": 5,
+    "accept_all": 0.0,
+    "oracle": 0.0,
+    "rules": 0.0,
+    "steps": [
+     {
+      "fix": "dedupe",
+      "reason": "107 rows repeat another row exactly"
+     },
+     {
+      "fix": "zero_is_missing",
+      "column": "col_1",
+      "reason": "col_1 is zero on 61.6% of rows, far below all its other values"
+     },
+     {
+      "fix": "flag",
+      "column": "col_11",
+      "value": "True",
+      "reason": "col_11 only holds yes and no answers"
+     },
+     {
+      "fix": "flag",
+      "column": "col_14",
+      "value": "yes",
+      "reason": "col_14 only holds yes and no answers"
+     },
+     {
+      "fix": "flag",
+      "column": "col_15",
+      "value": "True",
+      "reason": "col_15 only holds yes and no answers"
+     }
+    ],
+    "seconds": 0.08
+   },
+   "real-air_passengers": {
+    "candidates": 1,
+    "needed": 1,
+    "covered": 1,
+    "wrong": 0,
+    "accept_all": 1.0,
+    "oracle": 1.0,
+    "rules": 0.0,
+    "steps": [
+     {
+      "fix": "make_date",
+      "columns": [
+       "year",
+       "month"
+      ],
+      "name": "new_date",
+      "reason": "year, month read as year, month"
+     }
+    ],
+    "seconds": 0.01
+   },
+   "real-air_passengers-r": {
+    "candidates": 1,
+    "needed": 1,
+    "covered": 1,
+    "wrong": 0,
+    "accept_all": 1.0,
+    "oracle": 1.0,
+    "rules": 0.0,
+    "steps": [
+     {
+      "fix": "make_date",
+      "columns": [
+       "col_1",
+       "col_2"
+      ],
+      "name": "new_date",
+      "reason": "col_1, col_2 read as year, month"
+     }
+    ],
+    "seconds": 0.01
+   },
+   "real-births": {
+    "candidates": 1,
+    "needed": 1,
+    "covered": 1,
+    "wrong": 0,
+    "accept_all": 1.0,
+    "oracle": 1.0,
+    "rules": 0.0,
+    "steps": [
+     {
+      "fix": "make_date",
+      "columns": [
+       "year",
+       "month",
+       "date_of_month"
+      ],
+      "name": "new_date",
+      "reason": "year, month, date_of_month read as year, month and day"
+     }
+    ],
+    "seconds": 0.1
+   },
+   "real-births-r": {
+    "candidates": 1,
+    "needed": 1,
+    "covered": 1,
+    "wrong": 0,
+    "accept_all": 1.0,
+    "oracle": 1.0,
+    "rules": 0.0,
+    "steps": [
+     {
+      "fix": "make_date",
+      "columns": [
+       "col_1",
+       "col_2",
+       "col_3"
+      ],
+      "name": "new_date",
+      "reason": "col_1, col_2, col_3 read as year, month and day"
+     }
+    ],
+    "seconds": 0.09
+   },
+   "real-bechdel": {
+    "candidates": 1,
+    "needed": 1,
+    "covered": 1,
+    "wrong": 0,
+    "accept_all": 1.0,
+    "oracle": 1.0,
+    "rules": 0.0,
+    "steps": [
+     {
+      "fix": "flag",
+      "column": "binary",
+      "value": "PASS",
+      "reason": "binary only holds yes and no answers"
+     }
+    ],
+    "seconds": 0.33
+   },
+   "real-bechdel-r": {
+    "candidates": 1,
+    "needed": 1,
+    "covered": 1,
+    "wrong": 0,
+    "accept_all": 1.0,
+    "oracle": 1.0,
+    "rules": 0.0,
+    "steps": [
+     {
+      "fix": "flag",
+      "column": "col_6",
+      "value": "PASS",
+      "reason": "col_6 only holds yes and no answers"
+     }
+    ],
+    "seconds": 0.15
+   },
+   "real-congress": {
+    "candidates": 2,
+    "needed": 0,
+    "covered": 0,
+    "wrong": 1,
+    "accept_all": 0.0,
+    "oracle": 1.0,
+    "rules": 1.0,
+    "steps": [
+     {
+      "fix": "flag",
+      "column": "incumbent",
+      "value": "Yes",
+      "reason": "incumbent only holds yes and no answers"
+     },
+     {
+      "fix": "drop_missing",
+      "column": "middlename",
+      "reason": "middlename is empty on 19.0% of rows, rows without this key"
+     }
+    ],
+    "seconds": 34.19
+   },
+   "real-congress-r": {
+    "candidates": 2,
+    "needed": 0,
+    "covered": 0,
+    "wrong": 1,
+    "accept_all": 0.0,
+    "oracle": 1.0,
+    "rules": 1.0,
+    "steps": [
+     {
+      "fix": "flag",
+      "column": "col_11",
+      "value": "Yes",
+      "reason": "col_11 only holds yes and no answers"
+     },
+     {
+      "fix": "drop_missing",
+      "column": "col_5",
+      "reason": "col_5 is empty on 19.0% of rows, rows without this key"
+     }
+    ],
+    "seconds": 32.12
+   },
+   "real-us_employment": {
+    "candidates": 0,
+    "needed": 0,
+    "covered": 0,
+    "wrong": 0,
+    "accept_all": 1.0,
+    "oracle": 1.0,
+    "rules": 1.0,
+    "steps": [],
+    "seconds": 0.1
+   },
+   "real-us_employment-r": {
+    "candidates": 0,
+    "needed": 0,
+    "covered": 0,
+    "wrong": 0,
+    "accept_all": 1.0,
+    "oracle": 1.0,
+    "rules": 1.0,
+    "steps": [],
+    "seconds": 0.14
+   },
+   "real-mpg": {
+    "candidates": 0,
+    "needed": 0,
+    "covered": 0,
+    "wrong": 0,
+    "accept_all": 1.0,
+    "oracle": 1.0,
+    "rules": 1.0,
+    "steps": [],
+    "seconds": 0.07
+   },
+   "real-mpg-r": {
+    "candidates": 0,
+    "needed": 0,
+    "covered": 0,
+    "wrong": 0,
+    "accept_all": 1.0,
+    "oracle": 1.0,
+    "rules": 1.0,
+    "steps": [],
+    "seconds": 0.05
+   }
+  }
+ },
+ "generated": {
+  "summary": {
+   "tasks": 60,
+   "needed": 82,
+   "covered": 73,
+   "coverage": 0.89,
+   "mean_candidates": 1.22,
+   "wrong_candidates": 0,
+   "accept_all": {
+    "mean": 0.8667,
+    "n": 60,
+    "clusters": 60,
+    "se": 0.0426,
+    "ci": [
+     0.7814,
+     0.952
+    ],
+    "ci_boot": [
+     0.7833,
+     0.9417
+    ]
+   },
+   "oracle": {
+    "mean": 0.8667,
+    "n": 60,
+    "clusters": 60,
+    "se": 0.0426,
+    "ci": [
+     0.7814,
+     0.952
+    ],
+    "ci_boot": [
+     0.7833,
+     0.9417
+    ]
+   },
+   "rules": {
+    "mean": 0.5917,
+    "n": 60,
+    "clusters": 60,
+    "se": 0.0564,
+    "ci": [
+     0.4789,
+     0.7044
+    ],
+    "ci_boot": [
+     0.4833,
+     0.7
+    ]
+   },
+   "oracle_minus_rules": {
+    "mean": 0.275,
+    "n": 60,
+    "clusters": 60,
+    "se": 0.051,
+    "ci": [
+     0.1729,
+     0.3771
+    ],
+    "ci_boot": [
+     0.1833,
+     0.375
+    ],
+    "p_sign_flip": 5e-05,
+    "tables_better": 22,
+    "tables_worse": 0,
+    "tables_tied": 38
+   },
+   "accept_all_minus_rules": {
+    "mean": 0.275,
+    "n": 60,
+    "clusters": 60,
+    "se": 0.051,
+    "ci": [
+     0.1729,
+     0.3771
+    ],
+    "ci_boot": [
+     0.1833,
+     0.375
+    ],
+    "p_sign_flip": 5e-05,
+    "tables_better": 22,
+    "tables_worse": 0,
+    "tables_tied": 38
+   }
+  },
+  "per_task": {
+   "orders-000-r": {
+    "candidates": 1,
+    "needed": 1,
+    "covered": 1,
+    "wrong": 0,
+    "accept_all": 1.0,
+    "oracle": 1.0,
+    "rules": 1.0,
+    "steps": [
+     {
+      "fix": "dedupe",
+      "reason": "38 rows repeat another row exactly"
+     }
+    ],
+    "seconds": 0.04
+   },
+   "daily-001": {
+    "candidates": 1,
+    "needed": 1,
+    "covered": 1,
+    "wrong": 0,
+    "accept_all": 1.0,
+    "oracle": 1.0,
+    "rules": 1.0,
+    "steps": [
+     {
+      "fix": "dedupe",
+      "reason": "32 rows repeat another row exactly"
+     }
+    ],
+    "seconds": 0.02
+   },
+   "panel-002-r": {
+    "candidates": 1,
+    "needed": 1,
+    "covered": 1,
+    "wrong": 0,
+    "accept_all": 1.0,
+    "oracle": 1.0,
+    "rules": 1.0,
+    "steps": [
+     {
+      "fix": "missing_code",
+      "column": "col_4",
+      "value": -999,
+      "reason": "col_4 holds -999 on 5.5% of rows, far outside its other values"
+     }
+    ],
+    "seconds": 0.01
+   },
+   "orders-003": {
+    "candidates": 1,
+    "needed": 1,
+    "covered": 1,
+    "wrong": 0,
+    "accept_all": 1.0,
+    "oracle": 1.0,
+    "rules": 0.0,
+    "steps": [
+     {
+      "fix": "zero_is_missing",
+      "column": "discount",
+      "reason": "discount is zero on 5.3% of rows, far below all its other values"
+     }
+    ],
+    "seconds": 0.04
+   },
+   "daily-004": {
+    "candidates": 2,
+    "needed": 2,
+    "covered": 2,
+    "wrong": 0,
+    "accept_all": 1.0,
+    "oracle": 1.0,
+    "rules": 1.0,
+    "steps": [
+     {
+      "fix": "dedupe",
+      "reason": "28 rows repeat another row exactly"
+     },
+     {
+      "fix": "missing_code",
+      "column": "temperature",
+      "value": 9999,
+      "reason": "temperature holds 9999 on 4.5% of rows, far outside its other values"
+     }
+    ],
+    "seconds": 0.02
+   },
+   "panel-005": {
+    "candidates": 2,
+    "needed": 2,
+    "covered": 2,
+    "wrong": 0,
+    "accept_all": 1.0,
+    "oracle": 1.0,
+    "rules": 0.5,
+    "steps": [
+     {
+      "fix": "dedupe",
+      "reason": "8 rows repeat another row exactly"
+     },
+     {
+      "fix": "zero_is_missing",
+      "column": "sales",
+      "reason": "sales is zero on 4.2% of rows, far below all its other values"
+     }
+    ],
+    "seconds": 0.01
+   },
+   "orders-006-r": {
+    "candidates": 2,
+    "needed": 2,
+    "covered": 2,
+    "wrong": 0,
+    "accept_all": 1.0,
+    "oracle": 1.0,
+    "rules": 1.0,
+    "steps": [
+     {
+      "fix": "dedupe",
+      "reason": "36 rows repeat another row exactly"
+     },
+     {
+      "fix": "missing_code",
+      "column": "col_5",
+      "value": 9999,
+      "reason": "col_5 holds 9999 on 3.1% of rows, far outside its other values"
+     }
+    ],
+    "seconds": 0.04
+   },
+   "daily-007-r": {
+    "candidates": 2,
+    "needed": 2,
+    "covered": 2,
+    "wrong": 0,
+    "accept_all": 1.0,
+    "oracle": 1.0,
+    "rules": 0.5,
+    "steps": [
+     {
+      "fix": "dedupe",
+      "reason": "29 rows repeat another row exactly"
+     },
+     {
+      "fix": "zero_is_missing",
+      "column": "col_5",
+      "reason": "col_5 is zero on 4.2% of rows, far below all its other values"
+     }
+    ],
+    "seconds": 0.02
+   },
+   "panel-008": {
+    "candidates": 1,
+    "needed": 1,
+    "covered": 1,
+    "wrong": 0,
+    "accept_all": 1.0,
+    "oracle": 1.0,
+    "rules": 0.0,
+    "steps": [
+     {
+      "fix": "zero_is_missing",
+      "column": "sales",
+      "reason": "sales is zero on 3.0% of rows, far below all its other values"
+     }
+    ],
+    "seconds": 0.01
+   },
+   "orders-009": {
+    "candidates": 1,
+    "needed": 1,
+    "covered": 1,
+    "wrong": 0,
+    "accept_all": 1.0,
+    "oracle": 1.0,
+    "rules": 0.0,
+    "steps": [
+     {
+      "fix": "zero_is_missing",
+      "column": "revenue",
+      "reason": "revenue is zero on 7.1% of rows, far below all its other values"
+     }
+    ],
+    "seconds": 0.05
+   },
+   "daily-010": {
+    "candidates": 1,
+    "needed": 1,
+    "covered": 1,
+    "wrong": 0,
+    "accept_all": 1.0,
+    "oracle": 1.0,
+    "rules": 1.0,
+    "steps": [
+     {
+      "fix": "missing_code",
+      "column": "energy_load",
+      "value": -1,
+      "reason": "energy_load holds -1 on 6.2% of rows, far outside its other values"
+     }
+    ],
+    "seconds": 0.02
+   },
+   "panel-011-r": {
+    "candidates": 1,
+    "needed": 1,
+    "covered": 1,
+    "wrong": 0,
+    "accept_all": 1.0,
+    "oracle": 1.0,
+    "rules": 0.0,
+    "steps": [
+     {
+      "fix": "zero_is_missing",
+      "column": "col_1",
+      "reason": "col_1 is zero on 5.4% of rows, far below all its other values"
+     }
+    ],
+    "seconds": 0.02
+   },
+   "orders-012-r": {
+    "candidates": 2,
+    "needed": 2,
+    "covered": 2,
+    "wrong": 0,
+    "accept_all": 1.0,
+    "oracle": 1.0,
+    "rules": 1.0,
+    "steps": [
+     {
+      "fix": "dedupe",
+      "reason": "40 rows repeat another row exactly"
+     },
+     {
+      "fix": "missing_code",
+      "column": "col_5",
+      "value": -999,
+      "reason": "col_5 holds -999 on 3.8% of rows, far outside its other values"
+     }
+    ],
+    "seconds": 0.05
+   },
+   "daily-013-r": {
+    "candidates": 2,
+    "needed": 2,
+    "covered": 2,
+    "wrong": 0,
+    "accept_all": 1.0,
+    "oracle": 1.0,
+    "rules": 0.5,
+    "steps": [
+     {
+      "fix": "dedupe",
+      "reason": "28 rows repeat another row exactly"
+     },
+     {
+      "fix": "missing_code",
+      "column": "col_5",
+      "value": -1,
+      "reason": "col_5 holds -1 on 4.8% of rows, far outside its other values"
+     }
+    ],
+    "seconds": 0.02
+   },
+   "panel-014": {
+    "candidates": 2,
+    "needed": 2,
+    "covered": 2,
+    "wrong": 0,
+    "accept_all": 1.0,
+    "oracle": 1.0,
+    "rules": 0.5,
+    "steps": [
+     {
+      "fix": "dedupe",
+      "reason": "6 rows repeat another row exactly"
+     },
+     {
+      "fix": "zero_is_missing",
+      "column": "sales",
+      "reason": "sales is zero on 7.1% of rows, far below all its other values"
+     }
+    ],
+    "seconds": 0.02
+   },
+   "orders-015-r": {
+    "candidates": 1,
+    "needed": 1,
+    "covered": 1,
+    "wrong": 0,
+    "accept_all": 1.0,
+    "oracle": 1.0,
+    "rules": 0.0,
+    "steps": [
+     {
+      "fix": "zero_is_missing",
+      "column": "col_9",
+      "reason": "col_9 is zero on 9.0% of rows, far below all its other values"
+     }
+    ],
+    "seconds": 0.05
+   },
+   "daily-016-r": {
+    "candidates": 1,
+    "needed": 1,
+    "covered": 1,
+    "wrong": 0,
+    "accept_all": 1.0,
+    "oracle": 1.0,
+    "rules": 1.0,
+    "steps": [
+     {
+      "fix": "dedupe",
+      "reason": "32 rows repeat another row exactly"
+     }
+    ],
+    "seconds": 0.02
+   },
+   "panel-017-r": {
+    "candidates": 1,
+    "needed": 1,
+    "covered": 1,
+    "wrong": 0,
+    "accept_all": 1.0,
+    "oracle": 1.0,
+    "rules": 0.0,
+    "steps": [
+     {
+      "fix": "zero_is_missing",
+      "column": "col_2",
+      "reason": "col_2 is zero on 6.5% of rows, far below all its other values"
+     }
+    ],
+    "seconds": 0.01
+   },
+   "orders-018": {
+    "candidates": 1,
+    "needed": 1,
+    "covered": 1,
+    "wrong": 0,
+    "accept_all": 1.0,
+    "oracle": 1.0,
+    "rules": 1.0,
+    "steps": [
+     {
+      "fix": "dedupe",
+      "reason": "39 rows repeat another row exactly"
+     }
+    ],
+    "seconds": 0.04
+   },
+   "daily-019": {
+    "candidates": 2,
+    "needed": 2,
+    "covered": 2,
+    "wrong": 0,
+    "accept_all": 1.0,
+    "oracle": 1.0,
+    "rules": 0.5,
+    "steps": [
+     {
+      "fix": "dedupe",
+      "reason": "32 rows repeat another row exactly"
+     },
+     {
+      "fix": "missing_code",
+      "column": "rainfall",
+      "value": -999,
+      "reason": "rainfall holds -999 on 6.1% of rows, far outside its other values"
+     }
+    ],
+    "seconds": 0.03
+   },
+   "panel-020": {
+    "candidates": 0,
+    "needed": 1,
+    "covered": 0,
+    "wrong": 0,
+    "accept_all": 0.0,
+    "oracle": 0.0,
+    "rules": 0.0,
+    "steps": [],
+    "seconds": 0.01
+   },
+   "orders-021-r": {
+    "candidates": 1,
+    "needed": 1,
+    "covered": 1,
+    "wrong": 0,
+    "accept_all": 1.0,
+    "oracle": 1.0,
+    "rules": 0.0,
+    "steps": [
+     {
+      "fix": "zero_is_missing",
+      "column": "col_3",
+      "reason": "col_3 is zero on 7.9% of rows, far below all its other values"
+     }
+    ],
+    "seconds": 0.05
+   },
+   "daily-022": {
+    "candidates": 1,
+    "needed": 1,
+    "covered": 1,
+    "wrong": 0,
+    "accept_all": 1.0,
+    "oracle": 1.0,
+    "rules": 1.0,
+    "steps": [
+     {
+      "fix": "missing_code",
+      "column": "energy_load",
+      "value": -999,
+      "reason": "energy_load holds -999 on 3.7% of rows, far outside its other values"
+     }
+    ],
+    "seconds": 0.02
+   },
+   "panel-023-r": {
+    "candidates": 0,
+    "needed": 1,
+    "covered": 0,
+    "wrong": 0,
+    "accept_all": 0.0,
+    "oracle": 0.0,
+    "rules": 0.0,
+    "steps": [],
+    "seconds": 0.01
+   },
+   "orders-024-r": {
+    "candidates": 2,
+    "needed": 2,
+    "covered": 2,
+    "wrong": 0,
+    "accept_all": 1.0,
+    "oracle": 1.0,
+    "rules": 0.5,
+    "steps": [
+     {
+      "fix": "dedupe",
+      "reason": "43 rows repeat another row exactly"
+     },
+     {
+      "fix": "zero_is_missing",
+      "column": "col_6",
+      "reason": "col_6 is zero on 6.6% of rows, far below all its other values"
+     }
+    ],
+    "seconds": 0.06
+   },
+   "daily-025": {
+    "candidates": 2,
+    "needed": 2,
+    "covered": 2,
+    "wrong": 0,
+    "accept_all": 1.0,
+    "oracle": 1.0,
+    "rules": 0.5,
+    "steps": [
+     {
+      "fix": "dedupe",
+      "reason": "32 rows repeat another row exactly"
+     },
+     {
+      "fix": "missing_code",
+      "column": "rainfall",
+      "value": -1,
+      "reason": "rainfall holds -1 on 7.3% of rows, far outside its other values"
+     }
+    ],
+    "seconds": 0.02
+   },
+   "panel-026-r": {
+    "candidates": 1,
+    "needed": 1,
+    "covered": 1,
+    "wrong": 0,
+    "accept_all": 1.0,
+    "oracle": 1.0,
+    "rules": 0.0,
+    "steps": [
+     {
+      "fix": "zero_is_missing",
+      "column": "col_6",
+      "reason": "col_6 is zero on 8.2% of rows, far below all its other values"
+     }
+    ],
+    "seconds": 0.01
+   },
+   "orders-027-r": {
+    "candidates": 1,
+    "needed": 1,
+    "covered": 1,
+    "wrong": 0,
+    "accept_all": 1.0,
+    "oracle": 1.0,
+    "rules": 0.0,
+    "steps": [
+     {
+      "fix": "zero_is_missing",
+      "column": "col_4",
+      "reason": "col_4 is zero on 6.3% of rows, far below all its other values"
+     }
+    ],
+    "seconds": 0.05
+   },
+   "daily-028": {
+    "candidates": 0,
+    "needed": 1,
+    "covered": 0,
+    "wrong": 0,
+    "accept_all": 0.0,
+    "oracle": 0.0,
+    "rules": 0.0,
+    "steps": [],
+    "seconds": 0.02
+   },
+   "panel-029-r": {
+    "candidates": 1,
+    "needed": 1,
+    "covered": 1,
+    "wrong": 0,
+    "accept_all": 1.0,
+    "oracle": 1.0,
+    "rules": 0.0,
+    "steps": [
+     {
+      "fix": "zero_is_missing",
+      "column": "col_5",
+      "reason": "col_5 is zero on 8.0% of rows, far below all its other values"
+     }
+    ],
+    "seconds": 0.01
+   },
+   "orders-030": {
+    "candidates": 2,
+    "needed": 2,
+    "covered": 2,
+    "wrong": 0,
+    "accept_all": 1.0,
+    "oracle": 1.0,
+    "rules": 0.5,
+    "steps": [
+     {
+      "fix": "missing_code",
+      "column": "discount",
+      "value": -999,
+      "reason": "discount holds -999 on 7.9% of rows, far outside its other values"
+     },
+     {
+      "fix": "zero_is_missing",
+      "column": "revenue",
+      "reason": "revenue is zero on 2.7% of rows, far below all its other values"
+     }
+    ],
+    "seconds": 0.04
+   },
+   "daily-031": {
+    "candidates": 1,
+    "needed": 1,
+    "covered": 1,
+    "wrong": 0,
+    "accept_all": 1.0,
+    "oracle": 1.0,
+    "rules": 1.0,
+    "steps": [
+     {
+      "fix": "dedupe",
+      "reason": "32 rows repeat another row exactly"
+     }
+    ],
+    "seconds": 0.02
+   },
+   "panel-032": {
+    "candidates": 2,
+    "needed": 2,
+    "covered": 2,
+    "wrong": 0,
+    "accept_all": 1.0,
+    "oracle": 1.0,
+    "rules": 0.5,
+    "steps": [
+     {
+      "fix": "dedupe",
+      "reason": "6 rows repeat another row exactly"
+     },
+     {
+      "fix": "zero_is_missing",
+      "column": "sales",
+      "reason": "sales is zero on 3.4% of rows, far below all its other values"
+     }
+    ],
+    "seconds": 0.01
+   },
+   "orders-033-r": {
+    "candidates": 1,
+    "needed": 1,
+    "covered": 1,
+    "wrong": 0,
+    "accept_all": 1.0,
+    "oracle": 1.0,
+    "rules": 1.0,
+    "steps": [
+     {
+      "fix": "missing_code",
+      "column": "col_1",
+      "value": -999,
+      "reason": "col_1 holds -999 on 3.3% of rows, far outside its other values"
+     }
+    ],
+    "seconds": 0.05
+   },
+   "daily-034-r": {
+    "candidates": 0,
+    "needed": 1,
+    "covered": 0,
+    "wrong": 0,
+    "accept_all": 0.0,
+    "oracle": 0.0,
+    "rules": 0.0,
+    "steps": [],
+    "seconds": 0.02
+   },
+   "panel-035-r": {
+    "candidates": 1,
+    "needed": 1,
+    "covered": 1,
+    "wrong": 0,
+    "accept_all": 1.0,
+    "oracle": 1.0,
+    "rules": 1.0,
+    "steps": [
+     {
+      "fix": "missing_code",
+      "column": "col_6",
+      "value": -1,
+      "reason": "col_6 holds -1 on 2.7% of rows, far outside its other values"
+     }
+    ],
+    "seconds": 0.01
+   },
+   "orders-036-r": {
+    "candidates": 1,
+    "needed": 2,
+    "covered": 1,
+    "wrong": 0,
+    "accept_all": 0.5,
+    "oracle": 0.5,
+    "rules": 0.5,
+    "steps": [
+     {
+      "fix": "missing_code",
+      "column": "col_1",
+      "value": 9999,
+      "reason": "col_1 holds 9999 on 3.0% of rows, far outside its other values"
+     }
+    ],
+    "seconds": 0.04
+   },
+   "daily-037-r": {
+    "candidates": 2,
+    "needed": 2,
+    "covered": 2,
+    "wrong": 0,
+    "accept_all": 1.0,
+    "oracle": 1.0,
+    "rules": 0.5,
+    "steps": [
+     {
+      "fix": "missing_code",
+      "column": "col_2",
+      "value": -1,
+      "reason": "col_2 holds -1 on 4.4% of rows, far outside its other values"
+     },
+     {
+      "fix": "zero_is_missing",
+      "column": "col_5",
+      "reason": "col_5 is zero on 6.2% of rows, far below all its other values"
+     }
+    ],
+    "seconds": 0.02
+   },
+   "panel-038-r": {
+    "candidates": 2,
+    "needed": 2,
+    "covered": 2,
+    "wrong": 0,
+    "accept_all": 1.0,
+    "oracle": 1.0,
+    "rules": 0.5,
+    "steps": [
+     {
+      "fix": "dedupe",
+      "reason": "5 rows repeat another row exactly"
+     },
+     {
+      "fix": "zero_is_missing",
+      "column": "col_6",
+      "reason": "col_6 is zero on 7.2% of rows, far below all its other values"
+     }
+    ],
+    "seconds": 0.01
+   },
+   "orders-039-r": {
+    "candidates": 2,
+    "needed": 2,
+    "covered": 2,
+    "wrong": 0,
+    "accept_all": 1.0,
+    "oracle": 1.0,
+    "rules": 1.0,
+    "steps": [
+     {
+      "fix": "dedupe",
+      "reason": "35 rows repeat another row exactly"
+     },
+     {
+      "fix": "missing_code",
+      "column": "col_10",
+      "value": -999,
+      "reason": "col_10 holds -999 on 6.1% of rows, far outside its other values"
+     }
+    ],
+    "seconds": 0.04
+   },
+   "daily-040-r": {
+    "candidates": 0,
+    "needed": 1,
+    "covered": 0,
+    "wrong": 0,
+    "accept_all": 0.0,
+    "oracle": 0.0,
+    "rules": 0.0,
+    "steps": [],
+    "seconds": 0.02
+   },
+   "panel-041": {
+    "candidates": 1,
+    "needed": 1,
+    "covered": 1,
+    "wrong": 0,
+    "accept_all": 1.0,
+    "oracle": 1.0,
+    "rules": 1.0,
+    "steps": [
+     {
+      "fix": "dedupe",
+      "reason": "5 rows repeat another row exactly"
+     }
+    ],
+    "seconds": 0.01
+   },
+   "orders-042": {
+    "candidates": 1,
+    "needed": 1,
+    "covered": 1,
+    "wrong": 0,
+    "accept_all": 1.0,
+    "oracle": 1.0,
+    "rules": 1.0,
+    "steps": [
+     {
+      "fix": "dedupe",
+      "reason": "39 rows repeat another row exactly"
+     }
+    ],
+    "seconds": 0.04
+   },
+   "daily-043": {
+    "candidates": 1,
+    "needed": 1,
+    "covered": 1,
+    "wrong": 0,
+    "accept_all": 1.0,
+    "oracle": 1.0,
+    "rules": 1.0,
+    "steps": [
+     {
+      "fix": "missing_code",
+      "column": "temperature",
+      "value": -1,
+      "reason": "temperature holds -1 on 5.1% of rows, far outside its other values"
+     }
+    ],
+    "seconds": 0.02
+   },
+   "panel-044": {
+    "candidates": 2,
+    "needed": 2,
+    "covered": 2,
+    "wrong": 0,
+    "accept_all": 1.0,
+    "oracle": 1.0,
+    "rules": 1.0,
+    "steps": [
+     {
+      "fix": "dedupe",
+      "reason": "6 rows repeat another row exactly"
+     },
+     {
+      "fix": "missing_code",
+      "column": "sales",
+      "value": -1,
+      "reason": "sales holds -1 on 5.7% of rows, far outside its other values"
+     }
+    ],
+    "seconds": 0.01
+   },
+   "orders-045-r": {
+    "candidates": 1,
+    "needed": 1,
+    "covered": 1,
+    "wrong": 0,
+    "accept_all": 1.0,
+    "oracle": 1.0,
+    "rules": 0.0,
+    "steps": [
+     {
+      "fix": "zero_is_missing",
+      "column": "col_3",
+      "reason": "col_3 is zero on 6.4% of rows, far below all its other values"
+     }
+    ],
+    "seconds": 0.04
+   },
+   "daily-046": {
+    "candidates": 1,
+    "needed": 1,
+    "covered": 1,
+    "wrong": 0,
+    "accept_all": 1.0,
+    "oracle": 1.0,
+    "rules": 1.0,
+    "steps": [
+     {
+      "fix": "missing_code",
+      "column": "temperature",
+      "value": -1,
+      "reason": "temperature holds -1 on 7.2% of rows, far outside its other values"
+     }
+    ],
+    "seconds": 0.02
+   },
+   "panel-047": {
+    "candidates": 0,
+    "needed": 1,
+    "covered": 0,
+    "wrong": 0,
+    "accept_all": 0.0,
+    "oracle": 0.0,
+    "rules": 0.0,
+    "steps": [],
+    "seconds": 0.01
+   },
+   "orders-048": {
+    "candidates": 2,
+    "needed": 2,
+    "covered": 2,
+    "wrong": 0,
+    "accept_all": 1.0,
+    "oracle": 1.0,
+    "rules": 1.0,
+    "steps": [
+     {
+      "fix": "dedupe",
+      "reason": "37 rows repeat another row exactly"
+     },
+     {
+      "fix": "missing_code",
+      "column": "discount",
+      "value": -999,
+      "reason": "discount holds -999 on 4.5% of rows, far outside its other values"
+     }
+    ],
+    "seconds": 0.05
+   },
+   "daily-049": {
+    "candidates": 1,
+    "needed": 1,
+    "covered": 1,
+    "wrong": 0,
+    "accept_all": 1.0,
+    "oracle": 1.0,
+    "rules": 1.0,
+    "steps": [
+     {
+      "fix": "missing_code",
+      "column": "temperature",
+      "value": 9999,
+      "reason": "temperature holds 9999 on 3.0% of rows, far outside its other values"
+     }
+    ],
+    "seconds": 0.02
+   },
+   "panel-050": {
+    "candidates": 2,
+    "needed": 2,
+    "covered": 2,
+    "wrong": 0,
+    "accept_all": 1.0,
+    "oracle": 1.0,
+    "rules": 1.0,
+    "steps": [
+     {
+      "fix": "dedupe",
+      "reason": "6 rows repeat another row exactly"
+     },
+     {
+      "fix": "missing_code",
+      "column": "sales",
+      "value": -1,
+      "reason": "sales holds -1 on 8.3% of rows, far outside its other values"
+     }
+    ],
+    "seconds": 0.02
+   },
+   "orders-051-r": {
+    "candidates": 1,
+    "needed": 1,
+    "covered": 1,
+    "wrong": 0,
+    "accept_all": 1.0,
+    "oracle": 1.0,
+    "rules": 1.0,
+    "steps": [
+     {
+      "fix": "missing_code",
+      "column": "col_7",
+      "value": 9999,
+      "reason": "col_7 holds 9999 on 3.6% of rows, far outside its other values"
+     }
+    ],
+    "seconds": 0.05
+   },
+   "daily-052": {
+    "candidates": 1,
+    "needed": 2,
+    "covered": 1,
+    "wrong": 0,
+    "accept_all": 0.5,
+    "oracle": 0.5,
+    "rules": 0.5,
+    "steps": [
+     {
+      "fix": "missing_code",
+      "column": "energy_load",
+      "value": -1,
+      "reason": "energy_load holds -1 on 3.0% of rows, far outside its other values"
+     }
+    ],
+    "seconds": 0.02
+   },
+   "panel-053": {
+    "candidates": 1,
+    "needed": 1,
+    "covered": 1,
+    "wrong": 0,
+    "accept_all": 1.0,
+    "oracle": 1.0,
+    "rules": 1.0,
+    "steps": [
+     {
+      "fix": "dedupe",
+      "reason": "6 rows repeat another row exactly"
+     }
+    ],
+    "seconds": 0.01
+   },
+   "orders-054": {
+    "candidates": 2,
+    "needed": 2,
+    "covered": 2,
+    "wrong": 0,
+    "accept_all": 1.0,
+    "oracle": 1.0,
+    "rules": 1.0,
+    "steps": [
+     {
+      "fix": "dedupe",
+      "reason": "28 rows repeat another row exactly"
+     },
+     {
+      "fix": "missing_code",
+      "column": "revenue",
+      "value": -999,
+      "reason": "revenue holds -999 on 8.0% of rows, far outside its other values"
+     }
+    ],
+    "seconds": 0.05
+   },
+   "daily-055-r": {
+    "candidates": 1,
+    "needed": 1,
+    "covered": 1,
+    "wrong": 0,
+    "accept_all": 1.0,
+    "oracle": 1.0,
+    "rules": 1.0,
+    "steps": [
+     {
+      "fix": "dedupe",
+      "reason": "32 rows repeat another row exactly"
+     }
+    ],
+    "seconds": 0.02
+   },
+   "panel-056": {
+    "candidates": 1,
+    "needed": 1,
+    "covered": 1,
+    "wrong": 0,
+    "accept_all": 1.0,
+    "oracle": 1.0,
+    "rules": 1.0,
+    "steps": [
+     {
+      "fix": "missing_code",
+      "column": "sales",
+      "value": -1,
+      "reason": "sales holds -1 on 4.7% of rows, far outside its other values"
+     }
+    ],
+    "seconds": 0.01
+   },
+   "orders-057-r": {
+    "candidates": 2,
+    "needed": 2,
+    "covered": 2,
+    "wrong": 0,
+    "accept_all": 1.0,
+    "oracle": 1.0,
+    "rules": 1.0,
+    "steps": [
+     {
+      "fix": "dedupe",
+      "reason": "39 rows repeat another row exactly"
+     },
+     {
+      "fix": "missing_code",
+      "column": "col_3",
+      "value": -1,
+      "reason": "col_3 holds -1 on 5.9% of rows, far outside its other values"
+     }
+    ],
+    "seconds": 0.04
+   },
+   "daily-058-r": {
+    "candidates": 0,
+    "needed": 1,
+    "covered": 0,
+    "wrong": 0,
+    "accept_all": 0.0,
+    "oracle": 0.0,
+    "rules": 0.0,
+    "steps": [],
+    "seconds": 0.02
+   },
+   "panel-059": {
+    "candidates": 1,
+    "needed": 1,
+    "covered": 1,
+    "wrong": 0,
+    "accept_all": 1.0,
+    "oracle": 1.0,
+    "rules": 1.0,
+    "steps": [
+     {
+      "fix": "dedupe",
+      "reason": "5 rows repeat another row exactly"
+     }
+    ],
+    "seconds": 0.01
+   }
+  }
+ }
+}
