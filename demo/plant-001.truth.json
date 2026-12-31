@@ -1,0 +1,29 @@
+{
+ "id": "plant-001",
+ "plants": [
+  {
+   "kind": "segment",
+   "columns": [
+    "group0",
+    "score0"
+   ],
+   "strength": 0.604065067402449
+  },
+  {
+   "kind": "trend",
+   "columns": [
+    "order_date",
+    "metric1"
+   ],
+   "strength": 0.28131050955860604
+  },
+  {
+   "kind": "segment",
+   "columns": [
+    "group2",
+    "score2"
+   ],
+   "strength": 0.700076072551826
+  }
+ ]
+}
